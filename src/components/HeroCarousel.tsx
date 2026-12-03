@@ -26,44 +26,12 @@ type Slide = {
   cta2Href: string;
   bg:      string;
   accentColor: string;
-  rightContent: "tdep" | "ltbt" | "nigeria" | "bts";
+  rightContent: "nigeria" | "bts";
   /** Real device photo. Place at public/devices/<filename>.png */
   imageSrc: string;
 };
 
 const SLIDES: Slide[] = [
-  {
-    id: "tdep",
-    kicker: "Our Initiative",
-    title1: "Teacher Digital",
-    title2: "Empowerment Scheme",
-    title2Color: "#f2760f",
-    body: "Equipping teachers with the right tools to teach, inspire and transform every classroom.",
-    pills: ["Affordable laptops", "Digital skills training", "Local technical support", "Built for Nigerian schools"],
-    pillIcon: ["laptop", "grad", "headset", "school"],
-    cta1: "Learn more", cta1Href: "/teacher-empowerment", cta1Style: "filled",
-    cta2: "Apply now",  cta2Href: "/apply",
-    bg: "linear-gradient(135deg, #0f0a05 0%, #1a0e06 40%, #2a1008 70%, #1a0906 100%)",
-    accentColor: "#f2760f",
-    rightContent: "tdep",
-    imageSrc: "/devices/rev_orion_laptop.png",
-  },
-  {
-    id: "ltbt",
-    kicker: "In Partnership With",
-    title1: "Let There Be",
-    title2: "Teachers",
-    title2Color: "#f5a623",
-    body: "Making quality teaching possible by putting powerful devices in the hands of teachers.",
-    pills: ["For every educator", "Bank-backed financing", "Classroom-ready devices", "Nationwide impact"],
-    pillIcon: ["grad", "wallet", "laptop", "flag"],
-    cta1: "Learn more", cta1Href: "/apply", cta1Style: "outline",
-    cta2: "", cta2Href: "",
-    bg: "linear-gradient(135deg, #050e1a 0%, #071628 40%, #0a1e35 70%, #060f1e 100%)",
-    accentColor: "#f5a623",
-    rightContent: "ltbt",
-    imageSrc: "/devices/rev_orion_laptop.png",
-  },
   {
     id: "nigeria",
     kicker: "Built in Nigeria",
@@ -74,7 +42,7 @@ const SLIDES: Slide[] = [
     pills: ["Nigerian OEM", "Local support", "Built to last", "Affordable"],
     pillIcon: ["flag", "headset", "shield", "wallet"],
     cta1: "Explore devices", cta1Href: "/products", cta1Style: "filled",
-    cta2: "Get a quote",    cta2Href: "/apply",
+    cta2: "Get a quote",    cta2Href: "/apply/school",
     bg: "linear-gradient(135deg, #030d07 0%, #051408 40%, #071c0c 70%, #040e06 100%)",
     accentColor: "#22c55e",
     rightContent: "nigeria",
@@ -305,8 +273,6 @@ export function HeroCarousel() {
   const s = SLIDES[current];
 
   const floatConfigs: Record<string, { y: number[]; duration: number }> = {
-    tdep:    { y: [0, -14, 0], duration: 5.5 },
-    ltbt:    { y: [0, -10, 0], duration: 5.0 },
     nigeria: { y: [0, -12, 0], duration: 6.0 },
     bts:     { y: [0, -10, 0], duration: 4.8 },
   };

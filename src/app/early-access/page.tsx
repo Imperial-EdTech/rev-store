@@ -98,8 +98,7 @@ export default function EarlyAccessPage() {
               Tell us what you&apos;re interested in
             </h1>
             <p className="mt-6 max-w-md text-lg leading-8 text-white/65">
-              Devices, financing, training, or the Teacher Empowerment Program. Tell us what you&apos;re interested
-              in, and we&apos;ll reach out.
+              Devices, training or school technology. Tell us what you&apos;re interested in, and we&apos;ll reach out.
             </p>
           </aside>
 
@@ -220,8 +219,8 @@ export default function EarlyAccessPage() {
                         />
                       </Field>
                       <p className="text-xs leading-5 text-slate-body/70">
-                        This registers your interest only — it doesn&apos;t commit you to financing or any specific
-                        program. We&apos;ll follow up with the right next step.
+                        This registers your interest only — it doesn&apos;t commit you to a purchase
+                        or any specific program. We&apos;ll follow up with the right next step.
                       </p>
                       {submitError ? (
                         <p className="rounded-xl border border-rev-orange/25 bg-rev-orange/5 px-4 py-3 text-sm font-semibold text-rev-orangeDeep">

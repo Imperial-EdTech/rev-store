@@ -24,9 +24,9 @@ const ACTIVITIES: { id?: string; what: string; data: string; why: string; basis:
     basis: "Performing our contract with you; legal obligation (records).",
   },
   {
-    what: "Applying for device financing",
+    what: "Past applications for device financing (no longer accepted on this website)",
     data: "Name, phone, email, gender, school, role, state and LGA, years of teaching, salary band, budget and repayment preference, and your answers on the form.",
-    why: "To assess your application and arrange financing with our financing partner and, where applicable, your sponsoring organisation.",
+    why: "To assess applications already received and manage any financing arranged through them, with our financing partner and, where applicable, your sponsoring organisation.",
     basis: "Steps you ask us to take before entering a contract; your consent for identity (KYC) checks.",
   },
   {
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
           <Section title="Who we share it with">
             <ul className="list-disc space-y-2 pl-5">
               <li><strong>Financing partners</strong>: licensed financial institutions that assess and provide financing, for financing applications only.</li>
-              <li><strong>Sponsoring organisations</strong>: if you apply through a partner programme, that partner can see your application.</li>
+              <li><strong>Sponsoring organisations</strong>: if you applied through a partner programme, we may share the progress of your application with that partner.</li>
               <li><strong>Service providers</strong> that host our website and database and help us run it. They act only on our instructions, under contract.</li>
               <li><strong>Authorities</strong>, when the law requires it.</li>
             </ul>
@@ -149,7 +149,8 @@ export default function PrivacyPage() {
             <p>
               Your data is stored in a database that the public cannot reach. Only our server can read or write it,
               and only authorised staff can view it, through a password-protected admin area. Connections to this
-              website are encrypted.
+              website are encrypted. To block spam and password guessing, we briefly keep a scrambled form of
+              your IP address.
             </p>
           </Section>
 
@@ -174,8 +175,8 @@ export default function PrivacyPage() {
 
           <Section title="Cookies and browser storage">
             <p>
-              We don&apos;t use advertising or tracking cookies. Your browser stores your shopping cart and display
-              preferences on your device so the site works as you&apos;d expect. That information isn&apos;t sent to us
+              We don&apos;t use advertising or tracking cookies. Your browser stores your shopping cart, your
+              checkout details (until you close the tab) and display preferences on your device so the site works as you&apos;d expect. That information isn&apos;t sent to us
               until you place an order.
             </p>
           </Section>

@@ -233,8 +233,8 @@ export function RevLearnSidebar() {
       <a href="https://revstore.revrica.com" target="_blank" rel="noopener noreferrer" style={{display:"block",margin:"0 .75rem .75rem",padding:"1rem",background:"linear-gradient(135deg,rgba(255,107,26,.12) 0%,rgba(74,14,16,.28) 100%)",border:"1px solid rgba(255,107,26,.2)",borderRadius:12,textDecoration:"none"}}>
         <p style={{margin:"0 0 .2rem",fontSize:".56rem",fontWeight:700,letterSpacing:".14em",textTransform:"uppercase",color:"rgba(255,255,255,.38)"}}>RevStore</p>
         <p style={{margin:"0 0 .3rem",fontSize:".8rem",fontWeight:800,color:"#fff",lineHeight:1.2}}>Own a Rev Laptop</p>
-        <p style={{margin:"0 0 .5rem",fontSize:".72rem",color:"rgba(255,255,255,.5)",lineHeight:1.4}}>From ₦15,000/month. Zero upfront.</p>
-        <span style={{fontSize:".72rem",fontWeight:700,color:"var(--rl-orange)"}}>Apply now →</span>
+        <p style={{margin:"0 0 .5rem",fontSize:".72rem",color:"rgba(255,255,255,.5)",lineHeight:1.4}}>Light laptops built for teaching.</p>
+        <span style={{fontSize:".72rem",fontWeight:700,color:"var(--rl-orange)"}}>Shop now →</span>
       </a>
       <div className="rl-sidebar-footer">
         {active ? (

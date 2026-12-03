@@ -15,7 +15,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; status: number; er
 export const notConfigured = {
   ok: false as const,
   status: 503,
-  error: "The database isn't configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
+  error: "The database isn't configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY.",
 };
 
 export function getDb(): SupabaseClient | null {
@@ -40,9 +40,31 @@ export function toResponse<T>(result: Result<T>, body: (value: T) => unknown, st
     : NextResponse.json({ error: result.error }, { status: result.status });
 }
 
-/** Reads a JSON body; null if it isn't valid JSON. */
-export async function readJson(request: Request): Promise<unknown> {
-  return request.json().catch(() => null);
+/** Largest body a public endpoint accepts. The biggest public form is a few kilobytes. */
+const MAX_BODY_BYTES = 64 * 1024;
+
+/** Reads a JSON body; null if it isn't valid JSON or is larger than `maxBytes`. */
+export async function readJson(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(text + decoder.decode());
+  } catch {
+    return null;
+  }
 }
 
 /**

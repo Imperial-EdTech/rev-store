@@ -13,8 +13,7 @@ function toPayload(req: LeadRequest) {
       contact: { full_name: req.fullName, email: req.email, phone: req.phone, job_title: req.role },
       source: "website_waitlist",
       source_detail: "Early-access waitlist",
-      intent: req.interests.some((i) => /financ|empowerment/i.test(i)) ? "financing"
-        : req.interests.includes("Buy a Laptop Outright") ? "buy_outright" : "general",
+      intent: req.interests.includes("Buy a Laptop Outright") ? "buy_outright" : "general",
       interests: req.interests,
       device_count: req.deviceCount ?? null,
       details: { organization: req.organization, role: req.role, notes: req.notes },
@@ -25,13 +24,12 @@ function toPayload(req: LeadRequest) {
     school: { name: req.schoolName },
     source: "school_enquiry",
     source_detail: "School device enquiry",
-    intent: req.financingInterest === "yes" || req.financingInterest === "maybe" ? "financing" : "bulk_purchase",
+    intent: "bulk_purchase",
     interests: req.deviceTypes.map((id) => labelOf(SCHOOL_DEVICE_TYPES, id)),
     device_count: req.estimatedCount ?? null,
     details: {
       role: req.role,
       purposes: req.purposes.map((id) => labelOf(SCHOOL_PURPOSES, id)),
-      financingInterest: req.financingInterest,
       comments: req.comments,
     },
   };

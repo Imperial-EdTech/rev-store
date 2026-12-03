@@ -15,6 +15,8 @@ function detailLines(l: Lead): string[] {
   const text = (k: string) => (typeof d[k] === "string" && d[k] ? (d[k] as string) : null);
   const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as string[]).join(", ") : text(k));
   return [
+    text("submittedName") && `Typed a different name: ${text("submittedName")}`,
+    text("submittedPhone") && `Typed a different phone: ${text("submittedPhone")}`,
     text("organization") && `Organisation: ${text("organization")}`,
     list("purposes") && `For: ${list("purposes")}`,
     text("financingInterest") && `Financing: ${text("financingInterest")}`,

@@ -237,6 +237,19 @@ export async function setLike(postId: string, liked: boolean): Promise<Result<{ 
   return ok({ likes: data as number });
 }
 
+// ─── Moderation (admin) ───────────────────────────────────────
+
+/** Permanently removes a post and its replies, or a single reply. */
+export async function deleteCommunityItem(kind: "post" | "comment", id: string): Promise<Result<void>> {
+  const db = getDb();
+  if (!db) return notConfigured;
+  const table = kind === "post" ? "revlearn_posts" : "revlearn_comments";
+  const { data, error } = await db.from(table).delete().eq("id", id).select("id");
+  if (error) return dbFailure(`revlearn: delete ${kind}`, error, `Could not delete the ${kind === "post" ? "post" : "reply"}.`);
+  if (!data.length) return { ok: false, status: 404, error: "Not found." };
+  return ok(undefined);
+}
+
 // ─── Thumbnails ───────────────────────────────────────────────
 
 /** Public Supabase Storage bucket for course thumbnails (created by the migration). */

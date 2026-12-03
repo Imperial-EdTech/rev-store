@@ -2,23 +2,19 @@
 
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
-  ArrowRight, FlaskConical, MessageCircle, ShoppingCart,
+  ArrowRight, FlaskConical, MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { BackToSchoolBanner } from "@/components/BackToSchoolBanner";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { PreOrderPopup } from "@/components/preorder-popup";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
-import { getCategory, getProduct, specSummary } from "@/lib/catalog";
+import { getCategory, getProduct } from "@/lib/catalog";
 import { WHATSAPP_NUMBER } from "@/lib/contact";
-import { FEATURES } from "@/lib/features";
 
 // ─── Helpers ──────────────────────────────────────────────────
-function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
-
 function DeviceImg({ src, alt, className, style }: {
   src: string; alt: string; className?: string; style?: React.CSSProperties;
 }) {
@@ -29,39 +25,6 @@ function DeviceImg({ src, alt, className, style }: {
     </div>
   );
   return <img alt={alt} className={className} onError={() => setFailed(true)} src={src} style={style} />;
-}
-
-// ─── Countdown ────────────────────────────────────────────────
-function Countdown() {
-  const endRef = useRef<number>(Date.now() + 9 * 3600 * 1000);
-  const [time, setTime] = useState({ h: "09", m: "00", s: "00" });
-  useEffect(() => {
-    const tick = () => {
-      const diff = Math.max(0, endRef.current - Date.now());
-      setTime({
-        h: String(Math.floor(diff / 3600000)).padStart(2, "0"),
-        m: String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0"),
-        s: String(Math.floor((diff % 60000) / 1000)).padStart(2, "0"),
-      });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="flex items-center gap-1">
-      {[{ val: time.h, label: "Hrs" }, { val: time.m, label: "Min" }, { val: time.s, label: "Sec" }].map((u, i) => (
-        <span key={u.label} className="flex items-center gap-1">
-          <span className="flex min-w-[36px] flex-col items-center justify-center rounded-lg px-2 py-1 tabular-nums"
-            style={{ background: "#1a1a1a", color: "#fff", fontSize: 14, fontWeight: 800, lineHeight: 1.15 }}>
-            {u.val}
-            <span style={{ fontSize: 8, fontWeight: 600, color: "rgba(255,255,255,0.4)", letterSpacing: "0.05em" }}>{u.label}</span>
-          </span>
-          {i < 2 && <span style={{ color: "rgba(255,255,255,0.3)", fontWeight: 700, fontSize: 12 }}>:</span>}
-        </span>
-      ))}
-    </div>
-  );
 }
 
 // ─── Trust icon ───────────────────────────────────────────────
@@ -77,33 +40,6 @@ function TrustIcon({ type }: { type: string }) {
   );
 }
 
-// ─── Deal products ────────────────────────────────────────────
-// Name, specs, price and image come from the catalogue (src/lib/catalog.ts);
-// only the marketing badge is set here.
-const DEAL_BADGES: [id: string, badge: string][] = [
-  ["orion", "Most Popular"],
-  ["aelia", "Pre-order"],
-  ["tab", "47% off"],
-  ["tab-4g", "New"],
-];
-
-const DEALS = DEAL_BADGES.flatMap(([id, badge]) => {
-  const p = getProduct(id);
-  if (!p || p.price === null || !p.image) return [];
-  const was = p.compareAtPrice ?? p.price;
-  return [{
-    id,
-    name: p.name,
-    spec: specSummary(p),
-    price: p.price,
-    was,
-    save: Math.round(((was - p.price) / was) * 100),
-    img: p.image,
-    badge,
-  }];
-});
-
-// ─── Section entrance animation wrapper ───────────────────────
 // ─── Featured devices ("Shop our devices", above Shop by category) ──
 // A few devices to show what we sell before the visitor picks a category.
 // No prices here on purpose; the product page has them.
@@ -130,9 +66,8 @@ function AnimatedSection({ children }: { children: React.ReactNode }) {
 
 // ─── WhatsApp Chat Button ──────────────────────────────────────
 const WA_MESSAGE = encodeURIComponent(
-  "Hi! I just visited the RevStore website and I'm interested in learning more about your devices and payment options. " +
-  "Could you please help me with information on the available laptops/tablets, pricing, and your financing plans? " +
-  "I'd love to find the best option for my needs. Thank you!"
+  "Hi! I just visited the RevStore website and I'd like to know more about your devices. " +
+  "Could you help me with the available laptops and tablets and their prices? Thank you!"
 );
 const WA_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WA_MESSAGE}`;
 
@@ -244,49 +179,31 @@ function WhatsAppButton() {
 // PAGE
 // ═══════════════════════════════════════════════════════════════
 export default function Home() {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
   return (
     <div style={{ background: "#f5f5f5", fontFamily: "'Plus Jakarta Sans','Inter Variable',ui-sans-serif,system-ui" }}>
-      <PreOrderPopup />
-
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap');
         .serve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .deals-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
         .shop-cat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
         .featured-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
         .featured-img { height: 210px; }
         .why-grid { display: grid; grid-template-columns: repeat(4,1fr); }
-        .programs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .trust-grid { display: grid; grid-template-columns: repeat(4,1fr); }
-        .financing-bar { display: flex; align-items: center; }
-        .top-info-bar { display: flex; }
-        .deals-header { display: flex; align-items: flex-end; justify-content: space-between; }
         .bulk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 1024px) {
-          .deals-grid { grid-template-columns: repeat(2,1fr) !important; }
           .shop-cat-grid { grid-template-columns: repeat(2,1fr) !important; }
           .featured-grid { grid-template-columns: repeat(2,1fr) !important; }
         }
         @media (max-width: 768px) {
           .serve-grid { grid-template-columns: 1fr !important; }
-          .deals-grid { grid-template-columns: 1fr 1fr !important; }
           .shop-cat-grid { grid-template-columns: 1fr 1fr !important; }
           .featured-grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
           .featured-img { height: 140px !important; padding: 12px !important; }
           .why-grid { grid-template-columns: 1fr 1fr !important; }
-          .programs-grid { grid-template-columns: 1fr !important; }
           .trust-grid { grid-template-columns: 1fr 1fr !important; }
-          .financing-bar { flex-direction: column !important; align-items: flex-start !important; gap: 14px !important; }
-          .top-info-bar { display: none !important; }
-          .deals-header { flex-direction: column; align-items: flex-start !important; gap: 12px !important; }
-          .newsletter-row { flex-direction: column; align-items: flex-start !important; gap: 14px !important; }
           .bulk-grid { grid-template-columns: 1fr !important; }
         }
         @media (max-width: 480px) {
-          .deals-grid { grid-template-columns: 1fr !important; }
           .why-grid { grid-template-columns: 1fr !important; }
           .trust-grid { grid-template-columns: 1fr !important; }
         }
@@ -304,73 +221,7 @@ export default function Home() {
         {/* 2. BACK TO SCHOOL BANNER */}
         <BackToSchoolBanner />
 
-        {/* WHO WE SERVE moved to /about page */}
-
-        {/* 3. LIMITED OFFERS (hidden while FEATURES.homepageOffers is off) */}
-        {FEATURES.homepageOffers && DEALS.length > 0 && (
-        <AnimatedSection>
-        <section style={{ background: "#f5f5f5", padding: "56px 20px" }}>
-          <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-            <div className="deals-header" style={{ marginBottom: 28 }}>
-              <div>
-                <h2 style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 28, color: "#111", letterSpacing: "-0.02em", margin: "0 0 4px" }}>
-                  Limited <span style={{ color: "#f2760f" }}>offers</span>
-                </h2>
-                <p style={{ fontSize: 13, color: "#6b7280", margin: 0 }}>Limited-time offers on our most popular devices.</p>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                <span style={{ fontSize: 12, color: "#6b7280" }}>Offer ends in</span>
-                <Countdown />
-              </div>
-            </div>
-            <div className="deals-grid">
-              {DEALS.map((p, idx) => (
-                <Link key={p.id} href={`/products/${p.id}`} style={{ textDecoration: "none" }}>
-                  <motion.div
-                    initial={{ opacity: 0, y: 28 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                    whileHover={{ y: -5, boxShadow: "0 16px 40px rgba(0,0,0,0.12)" }}
-                    style={{ background: "#fff", borderRadius: 16, border: "1px solid #ebebeb", overflow: "hidden", cursor: "pointer", height: "100%", display: "flex", flexDirection: "column" }}
-                  >
-                    <div style={{ padding: "14px 14px 0", position: "relative" }}>
-                      <div style={{ position: "absolute", top: 12, left: 12, background: "#f2760f", color: "#fff", fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 6, letterSpacing: "0.04em" }}>
-                        SAVE {p.save}%
-                      </div>
-                      {p.badge && (
-                        <div style={{ position: "absolute", top: 12, right: 12, background: "#111", color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 6 }}>
-                          {p.badge}
-                        </div>
-                      )}
-                      <div style={{ height: 148, display: "flex", alignItems: "center", justifyContent: "center", background: "#f9f9f9", borderRadius: 10, overflow: "hidden" }}>
-                        <DeviceImg alt={p.name} src={p.img} className="h-28 w-auto object-contain" />
-                      </div>
-                    </div>
-                    <div style={{ padding: "14px 16px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
-                      <h3 style={{ fontFamily: "Sora,sans-serif", fontWeight: 700, fontSize: 13.5, color: "#111", margin: "0 0 3px" }}>{p.name}</h3>
-                      <p style={{ fontSize: 11, color: "#9ca3af", margin: "0 0 10px", lineHeight: 1.5 }}>{p.spec}</p>
-                      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 12 }}>
-                        <span style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 18, color: "#f2760f" }}>{fmt(p.price)}</span>
-                        <span style={{ fontSize: 11.5, color: "#d1d5db", textDecoration: "line-through" }}>{fmt(p.was)}</span>
-                      </div>
-                      <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: "#374151" }}>View details →</span>
-                        <button style={{ width: 30, height: 30, borderRadius: 7, background: "#f2760f", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }} type="button">
-                          <ShoppingCart size={13} color="#fff" />
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-        </AnimatedSection>
-        )}
-
-        {/* 4a. SHOP OUR DEVICES */}
+        {/* 3. SHOP OUR DEVICES */}
         {FEATURED.length > 0 && (
         <AnimatedSection>
         <section style={{ background: "#fff", padding: "56px 20px" }}>
@@ -418,7 +269,7 @@ export default function Home() {
         </AnimatedSection>
         )}
 
-        {/* 4b. SHOP BY CATEGORY */}
+        {/* 4. SHOP BY CATEGORY */}
         <AnimatedSection>
         <section style={{ background: "#fff", padding: "56px 20px", borderTop: "1px solid #ebebeb" }}>
           <div style={{ maxWidth: 1240, margin: "0 auto" }}>
@@ -540,7 +391,7 @@ export default function Home() {
               {[
                 { icon: "shield",  title: "Quality devices",  sub: "Built to last in any environment" },
                 { icon: "headset", title: "Local support",     sub: "Real people, always within reach" },
-                { icon: "wallet",  title: "Easy payments",     sub: "From ₦15,000/month" },
+                { icon: "wallet",  title: "Pickup or delivery", sub: "Collect in Lagos or have it sent" },
                 { icon: "flag",    title: "Proudly Nigerian",  sub: "Designed and made locally" },
               ].map((item) => (
                 <div key={item.title} style={{ padding: "28px 24px", borderRight: "1px solid #f0f0f0", borderBottom: "1px solid #f0f0f0", display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
@@ -558,72 +409,13 @@ export default function Home() {
         </section>
         </AnimatedSection>
 
-        {/* 6. PROGRAMS MAKING AN IMPACT */}
-        <section style={{ background: "#f5f5f5", padding: "52px 20px" }}>
-          <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-            <h2 style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 26, color: "#111", margin: "0 0 24px", letterSpacing: "-0.02em" }}>
-              Programs making an <span style={{ color: "#f2760f" }}>impact</span>
-            </h2>
-            <div className="programs-grid" style={{ marginBottom: 16 }}>
-              <div style={{ borderRadius: 16, background: "linear-gradient(140deg,#1a2a38 0%,#0f1a22 100%)", padding: "32px 28px", position: "relative", overflow: "hidden", minHeight: 210, display: "flex", gap: 20, alignItems: "flex-start" }}>
-                <div style={{ flex: 1, zIndex: 2, position: "relative" }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.4)", letterSpacing: "0.16em", textTransform: "uppercase", marginBottom: 8 }}>In Partnership With</div>
-                  <h3 style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 22, color: "#fff", margin: "0 0 10px", lineHeight: 1.2 }}>Let There Be<br />Teachers</h3>
-                  <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", margin: "0 0 20px", lineHeight: 1.6 }}>Affordable laptops for teachers. Empowering every classroom.</p>
-                  <Link href="/apply?pathway=ltbt">
-                    <button style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "#f2760f", fontWeight: 700, fontSize: 13, cursor: "pointer", padding: 0 }} type="button">
-                      Learn more <ArrowRight size={12} />
-                    </button>
-                  </Link>
-                </div>
-                <div style={{ flexShrink: 0, width: 120, alignSelf: "flex-end" }}>
-                </div>
-              </div>
-              <div style={{ borderRadius: 16, background: "linear-gradient(140deg,#0f2a1a 0%,#061408 100%)", padding: "32px 28px", position: "relative", overflow: "hidden", minHeight: 210 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.4)", letterSpacing: "0.16em", textTransform: "uppercase", marginBottom: 8 }}>Our Initiative</div>
-                <h3 style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 22, color: "#fff", margin: "0 0 10px", lineHeight: 1.2 }}>Teacher Digital<br />Empowerment<br />Program</h3>
-                <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", margin: "0 0 20px", lineHeight: 1.6 }}>Equipping teachers with tools to teach, inspire and transform.</p>
-                <Link href="/teacher-empowerment">
-                  <button style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "#f2760f", fontWeight: 700, fontSize: 13, cursor: "pointer", padding: 0 }} type="button">
-                    Learn more <ArrowRight size={12} />
-                  </button>
-                </Link>
-              </div>
-            </div>
-            {/* Financing bar */}
-            <div className="financing-bar" style={{ borderRadius: 16, background: "#fff", border: "1px solid #ebebeb", padding: "22px 28px", gap: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, borderRight: "1px solid #f0f0f0", paddingRight: 28 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: "rgba(242,118,15,0.08)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2760f" strokeWidth="1.7" strokeLinecap="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-                </div>
-                <div>
-                  <p style={{ fontWeight: 700, fontSize: 13.5, color: "#111", margin: 0 }}>Flexible payment plans</p>
-                  <p style={{ fontSize: 12, color: "#6b7280", margin: 0 }}>Spread over up to 36 months.</p>
-                </div>
-              </div>
-              <div style={{ flex: 1, paddingLeft: 28, paddingRight: 28, borderRight: "1px solid #f0f0f0" }}>
-                <p style={{ fontSize: 12, color: "#6b7280", margin: "0 0 2px" }}>Starting from</p>
-                <p style={{ fontFamily: "Sora,sans-serif", fontWeight: 800, fontSize: 20, color: "#111", margin: 0 }}>₦15,000/month</p>
-              </div>
-              <div style={{ paddingLeft: 28 }}>
-                <Link href="/teacher-empowerment">
-                  <button style={{ display: "inline-flex", alignItems: "center", gap: 7, height: 42, padding: "0 22px", borderRadius: 100, border: "1.5px solid #f2760f", background: "#fff", fontSize: 13, fontWeight: 700, color: "#f2760f", cursor: "pointer" }} type="button">
-                    Explore plans <ArrowRight size={13} />
-                  </button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. BULK ORDERS FOR SCHOOLS */}
+        {/* 6. BULK ORDERS FOR SCHOOLS */}
         <BulkOrderSection />
-        
 
-        {/* 8. FREE TECH AUDIT */}
+        {/* 7. FREE TECH AUDIT */}
         <TechAuditSection />
 
-        {/* 9. TRUST BAR */}
+        {/* 8. TRUST BAR */}
         <section style={{ background: "#0f0f0f", padding: "16px 20px" }}>
           <div className="trust-grid" style={{ maxWidth: 1240, margin: "0 auto" }}>
             {[

@@ -12,7 +12,6 @@ import { CATEGORIES } from "@/lib/catalog";
 
 const PRIMARY_NAV: { label: string; href: string; match: (path: string) => boolean }[] = [
   { label: "Home", href: "/", match: (p) => p === "/" },
-  { label: "About", href: "/about", match: (p) => p.startsWith("/about") },
   { label: "Shop Now", href: "/products", match: (p) => p.startsWith("/products") },
 ];
 

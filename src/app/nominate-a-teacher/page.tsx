@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  ArrowRight, Award, BadgeCheck, BookOpen, ChevronDown, Heart, Laptop, Megaphone, ShieldCheck, Vote, Wallet,
+  ArrowRight, Award, BadgeCheck, BookOpen, ChevronDown, Heart, Laptop, Megaphone, ShieldCheck, Truck, Vote,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -24,7 +24,7 @@ const HOW = [
 
 const REV = [
   { icon: Laptop,      title: "Built for classrooms", body: "Light, splash-resistant laptops with long battery life, made for the way Nigerian teachers work." },
-  { icon: Wallet,      title: "Pay small, small",     body: "Spread the cost over monthly payments, from about ₦15,000 a month. No big upfront sum." },
+  { icon: Truck,       title: "Easy to get",          body: "Order online, then collect in Lagos or have it delivered." },
   { icon: BookOpen,    title: "RevLearn preloaded",   body: "Courses, lesson tools and resources for teachers, ready on day one, even offline." },
   { icon: ShieldCheck, title: "Backed locally",       body: "Warranty and a support team here in Nigeria who understand your power and network realities." },
 ];
@@ -226,7 +226,7 @@ function AboutRev() {
           </h2>
           <p className="mt-4 text-base leading-7 text-white/65 md:text-lg">
             Rev is Revrica&apos;s range of laptops and tablets, powered by Imperial Edtech, built so every teacher and
-            school can have the tools they deserve, without paying everything at once.
+            school can have the tools they deserve.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {REV.map(({ icon: Icon, title, body }) => (
@@ -243,7 +243,7 @@ function AboutRev() {
           </div>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/products"><Button>Get a Rev laptop <ArrowRight className="h-4 w-4" /></Button></Link>
-            <Link href="/teacher-empowerment"><Button variant="ghost">Teacher Empowerment Programme</Button></Link>
+            <Link href="/apply/school"><Button variant="ghost">Equip a school</Button></Link>
           </div>
         </Reveal>
       </div>
