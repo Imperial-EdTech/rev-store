@@ -1,16 +1,11 @@
 "use client";
 
-import {
-  AlertCircle,
-  Download,
-  ExternalLink,
-  Inbox,
-  Loader2,
-  RefreshCw,
-  Search
-} from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  EmptyState, ErrorState, LoadingState, Panel, StatCard, Table, formatDate, useAdminList
+} from "@/components/admin/kit";
 import { auditSections } from "@/lib/audit-data";
 import {
   aggregateProductFrequencies,
@@ -20,9 +15,6 @@ import {
 } from "@/lib/audit-scoring";
 import { roles } from "@/lib/data";
 import type { TechAuditRequest } from "@/lib/tech-audits/schema";
-import { adminFetch } from "@/lib/admin-fetch";
-
-type FetchState = "idle" | "loading" | "error" | "ready";
 
 // Product categories for colour grouping in the bar chart
 const PRODUCT_COLORS: Record<string, string> = {
@@ -43,36 +35,14 @@ function productColor(product: string) {
 }
 
 export function TechAuditView() {
-  const [requests, setRequests] = useState<TechAuditRequest[]>([]);
-  const [fetchState, setFetchState] = useState<FetchState>("idle");
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const { load, reload } = useAdminList<TechAuditRequest>("/api/admin/tech-audit", "requests");
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
-
-  async function loadRequests() {
-    setFetchState("loading");
-    setFetchError(null);
-    try {
-      const res = await adminFetch("/api/admin/tech-audit");
-      const body = await res.json();
-      if (!res.ok) {
-        setFetchError(body?.error ?? "Could not load requests.");
-        setFetchState("error");
-        return;
-      }
-      setRequests(body.requests);
-      setFetchState("ready");
-    } catch {
-      setFetchError("Could not reach the server. Check your connection.");
-      setFetchState("error");
-    }
-  }
-
-  useEffect(() => { loadRequests(); }, []);
+  const requests = useMemo(() => (load.state === "ready" ? load.data : []), [load]);
 
   const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
     return requests.filter((r) => {
-      const q = query.toLowerCase();
       const matchQ = [r.schoolName, r.contactName, r.email, r.phone]
         .join(" ").toLowerCase().includes(q);
       const matchR = roleFilter === "All" || r.role === roleFilter;
@@ -135,86 +105,37 @@ export function TechAuditView() {
 
   // ── States ──────────────────────────────────────────────────────────────────
 
-  if (fetchState === "error") {
-    return (
-      <div className="mt-8 flex items-start gap-4 rounded-2xl border border-white/15 bg-white/5 p-6">
-        <AlertCircle className="h-6 w-6 shrink-0 text-rev-orange" />
-        <div>
-          <p className="font-display text-lg font-bold text-white">Couldn't load tech audit requests</p>
-          <p className="mt-1 text-sm text-white/60">{fetchError}</p>
-          <button
-            className="focus-ring mt-4 inline-flex h-10 items-center rounded-full border border-white/20 bg-white/5 px-4 text-sm font-bold text-white"
-            onClick={loadRequests}
-            type="button"
-          >Try again</button>
-        </div>
-      </div>
-    );
-  }
-
-  if (fetchState === "loading" || fetchState === "idle") {
-    return (
-      <div className="mt-16 flex flex-col items-center gap-3 text-white/60">
-        <Loader2 className="h-7 w-7 animate-spin" />
-        <p>Loading tech audit requests…</p>
-      </div>
-    );
-  }
+  if (load.state === "loading") return <LoadingState label="Loading tech audit requests…" />;
+  if (load.state === "error") return <ErrorState message={load.error} onRetry={reload} />;
 
   if (requests.length === 0) {
     return (
-      <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-black/8 bg-white p-12 text-center shadow-sm">
-        <Inbox className="h-9 w-9 text-slate-body/40" />
-        <p className="font-display text-lg font-bold text-slate-ink">No tech audit submissions yet</p>
-        <p className="max-w-sm text-sm leading-6 text-slate-body">
-          Once schools complete the assessment at /tech-audit, their responses will appear here.
-        </p>
+      <div className="rounded-2xl border border-black/8 bg-white shadow-sm">
+        <EmptyState
+          body="Once schools complete the assessment at /tech-audit, their responses will appear here."
+          title="No tech audit submissions yet"
+        />
       </div>
     );
   }
 
   // ── Dashboard ────────────────────────────────────────────────────────────────
 
-  return (
-    <>
-      {/* Toolbar */}
-      <div className="mt-8 flex items-center justify-end gap-3">
-        <button
-          className="focus-ring inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 text-sm font-bold text-white transition hover:border-white/40 hover:bg-white/10"
-          onClick={loadRequests}
-          type="button"
-        >
-          <RefreshCw className="h-4 w-4" /> Refresh
-        </button>
-        <button
-          className="focus-ring inline-flex h-11 items-center gap-2 rounded-full bg-rev-orange px-5 text-sm font-bold text-white disabled:opacity-40"
-          disabled={filtered.length === 0}
-          onClick={exportExcel}
-          type="button"
-        >
-          <Download className="h-4 w-4" /> Export Excel
-        </button>
-      </div>
+  const gapsByWorst = [...sectionGapAvgs].sort((a, b) => b.avgGapScore - a.avgGapScore);
 
-      {/* Top-line stats */}
-      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Total Submissions", requests.length],
-          ["Most Triggered Product", top10Products[0]?.product ?? "—"],
-          ["Sections with Most Gaps", sectionGapAvgs.sort((a, b) => b.avgGapScore - a.avgGapScore)[0]?.sectionTitle.split(" ")[0] ?? "—"],
-          ["Unique Products Triggered", new Set(requests.flatMap((r) => r.topProducts)).size]
-        ].map(([label, value]) => (
-          <div className="rounded-[1.5rem] border border-black/8 bg-white p-6 shadow-sm" key={String(label)}>
-            <p className="font-display text-3xl font-extrabold text-slate-ink leading-tight">{value}</p>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.1em] text-slate-body/70">{label}</p>
-          </div>
-        ))}
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total submissions" value={requests.length} />
+        <StatCard label="Most triggered product" value={top10Products[0]?.product ?? "—"} />
+        <StatCard label="Section with most gaps" value={gapsByWorst[0]?.sectionTitle.split(" ")[0] ?? "—"} />
+        <StatCard label="Unique products triggered" value={new Set(requests.flatMap((r) => r.topProducts)).size} />
       </div>
 
       {/* Product frequencies + Section gaps */}
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Most triggered products */}
-        <div className="rounded-[1.5rem] border border-black/8 bg-white p-7 shadow-sm">
+        <div className="rounded-2xl border border-black/8 bg-white p-6 shadow-sm">
           <h2 className="font-display text-xl font-bold text-slate-ink">
             Most Triggered Products
           </h2>
@@ -245,15 +166,13 @@ export function TechAuditView() {
         </div>
 
         {/* Section gap averages */}
-        <div className="rounded-[1.5rem] border border-black/8 bg-white p-7 shadow-sm">
+        <div className="rounded-2xl border border-black/8 bg-white p-6 shadow-sm">
           <h2 className="font-display text-xl font-bold text-slate-ink">Section Gap Averages</h2>
           <p className="mt-1 text-sm text-slate-body/70">
             Average gap score per section across all schools (higher = more gaps)
           </p>
           <div className="mt-5 space-y-4">
-            {[...sectionGapAvgs]
-              .sort((a, b) => b.avgGapScore - a.avgGapScore)
-              .map((s) => {
+            {gapsByWorst.map((s) => {
                 const priority = sectionPriority(s.avgGapScore);
                 const section = auditSections.find((sec) => sec.id === s.sectionId);
                 return (
@@ -289,7 +208,7 @@ export function TechAuditView() {
       </div>
 
       {/* Role breakdown */}
-      <div className="mt-6 rounded-[1.5rem] border border-black/8 bg-white p-7 shadow-sm">
+      <div className="rounded-2xl border border-black/8 bg-white p-6 shadow-sm">
         <h2 className="font-display text-xl font-bold text-slate-ink">Role Breakdown</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {["Teacher", "School Owner", "School Administrator", "Parent", "Education Professional", "Other"].map(
@@ -312,74 +231,61 @@ export function TechAuditView() {
         </div>
       </div>
 
-      {/* Submissions table */}
-      <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-black/8 bg-white shadow-sm">
-        <div className="border-b border-black/8 p-6">
-          <div className="grid gap-3 md:grid-cols-[1fr_220px]">
-            <label className="relative">
-              <Search className="absolute left-4 top-3.5 h-5 w-5 text-slate-body/50" />
-              <input
-                className="focus-ring h-12 w-full rounded-xl border border-black/12 bg-white pl-12 pr-4 text-sm text-slate-ink placeholder:text-slate-body/50"
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search school, contact, email…"
-                value={query}
-              />
-            </label>
-            <select
-              className="focus-ring h-12 rounded-xl border border-black/12 bg-white px-4 text-sm text-slate-ink"
-              onChange={(e) => setRoleFilter(e.target.value)}
-              value={roleFilter}
-            >
-              {["All", ...roles].map((r) => <option key={r}>{r}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1040px] text-left text-sm">
-            <thead className="bg-black/3 text-xs uppercase tracking-[0.1em] text-slate-body/70">
-              <tr>
-                {["School", "Contact", "Email", "Role", "Top Recommendations", "Date", "Report"].map((h) => (
-                  <th className="px-6 py-4" key={h}>{h}</th>
-                ))}
+      <Panel
+        canExport={filtered.length > 0}
+        filters={
+          <select
+            aria-label="Filter by role"
+            className="focus-ring h-9 rounded-full border border-black/12 bg-white px-3 text-xs font-bold text-slate-body"
+            onChange={(e) => setRoleFilter(e.target.value)}
+            value={roleFilter}
+          >
+            {["All", ...roles].map((r) => <option key={r} value={r}>{r === "All" ? "All roles" : r}</option>)}
+          </select>
+        }
+        onExport={exportExcel}
+        onQuery={setQuery}
+        onRefresh={reload}
+        placeholder="School, contact, email…"
+        query={query}
+      >
+        {filtered.length === 0 ? (
+          <p className="p-10 text-center text-sm text-slate-body">No submissions match this filter.</p>
+        ) : (
+          <Table headings={["School", "Contact", "Role", "Top recommendations", "Date", "Report"]} minWidth={980}>
+            {filtered.map((item) => (
+              <tr className="border-t border-black/5 align-top hover:bg-black/[0.012]" key={item.id}>
+                <td className="px-5 py-4 font-bold text-slate-ink">{item.schoolName}</td>
+                <td className="px-5 py-4">
+                  <p className="font-bold text-slate-ink">{item.contactName}</p>
+                  <a className="mt-0.5 block text-xs text-slate-body hover:text-rev-orange" href={`mailto:${item.email}`}>{item.email}</a>
+                  {item.phone && <a className="mt-0.5 block text-xs text-slate-body hover:text-rev-orange" href={`tel:${item.phone}`}>{item.phone}</a>}
+                </td>
+                <td className="px-5 py-4 text-slate-ink">{item.role}</td>
+                <td className="px-5 py-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(item.topProducts ?? []).slice(0, 3).map((p) => (
+                      <span className="inline-block rounded-full bg-rev-orange/10 px-2.5 py-1 text-[11px] font-bold text-rev-orange" key={p}>
+                        {p}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td className="px-5 py-4 text-xs text-slate-body">{formatDate(item.createdAt, false)}</td>
+                <td className="px-5 py-4">
+                  <Link
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rev-orange/30 px-3 py-1.5 text-xs font-bold text-rev-orange transition hover:bg-rev-orange hover:text-white"
+                    href={`/admin/tech-audit/${item.id}`}
+                    target="_blank"
+                  >
+                    View <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filtered.map((item) => (
-                <tr className="border-t border-black/6 align-top" key={item.id}>
-                  <td className="px-6 py-5 font-bold text-slate-ink">{item.schoolName}</td>
-                  <td className="px-6 py-5 text-slate-body">{item.contactName}</td>
-                  <td className="px-6 py-5 text-slate-body">{item.email}</td>
-                  <td className="px-6 py-5 text-slate-ink">{item.role}</td>
-                  <td className="px-6 py-5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {(item.topProducts ?? []).slice(0, 3).map((p) => (
-                        <span
-                          key={p}
-                          className="inline-block rounded-full bg-rev-orange/10 px-2.5 py-1 text-[11px] font-bold text-rev-orange"
-                        >
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-6 py-5 text-slate-body">
-                    {new Date(item.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-5">
-                    <Link
-                      className="inline-flex items-center gap-1.5 rounded-full border border-rev-orange/30 px-3 py-1.5 text-xs font-bold text-rev-orange transition hover:bg-rev-orange hover:text-white"
-                      href={`/admin/tech-audit/${item.id}`}
-                      target="_blank"
-                    >
-                      View <ExternalLink className="h-3 w-3" />
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
+            ))}
+          </Table>
+        )}
+      </Panel>
+    </div>
   );
 }
