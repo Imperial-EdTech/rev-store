@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revrica Store design: Mobile Product</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>body{margin:0}a{color:inherit;text-decoration:none}h1,h2,h3{font-family:Sora,sans-serif;font-weight:600;margin:0;letter-spacing:-0.015em}p{margin:0}</style>
+</head>
+<body>
+<div style="width: 390px; height: 1190px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; background: #fff; color: #171313; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px"><a href="mobile-home.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 21px">←</a><strong style="font-weight: 600; font-size: 14px">Laptops</strong><span style="width: 44px"></span></div>
+<div style="background: #F5F3F1; height: 280px; display: flex; align-items: center; justify-content: center"><img src="../../../public/devices/rev_orion_laptop.png" alt="Rev Orion laptop" style="max-width: 94%; max-height: 94%; filter: drop-shadow(0 16px 14px rgba(40,20,10,0.25))"></div>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; flex: 1">
+<h1 style="font-size: 24px">Rev Orion 12″ laptop</h1>
+<div style="background: #FFE9CC; border-radius: 20px; padding: 16px"><p style="font-family: 'Plus Jakarta Sans', sans-serif; display: flex; gap: 10px; align-items: baseline"><strong style="font-size: 30px; font-weight: 800">₦280,000</strong><s style="color: #5F5755">₦350,000</s></p><p style="font-size: 13px; color: #5A463A">Christmas price until 22 December</p></div>
+<div style="display: flex; gap: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 14px"><span style="flex: 1; border: 2px solid #4A0E10; border-radius: 8px; padding: 13px; text-align: center">12″ Orion</span><span style="flex: 1; border: 1px solid #D9D1CB; border-radius: 8px; padding: 14px; text-align: center">14″ Aelia</span></div>
+<p style="font-size: 14px; line-height: 24px; color: #3F3835">Under a kilo, with a splash-resistant keyboard and up to 8 hours on a charge.</p>
+<dl style="margin: 0; border: 1px solid #E7E2DF; border-radius: 20px; font-size: 14px"><div style="display: flex; padding: 13px 16px"><dt style="width: 110px; color: #5F5755">Software</dt><dd style="margin: 0">Windows 11 and Office</dd></div><div style="display: flex; padding: 13px 16px; border-top: 1px solid #E7E2DF"><dt style="width: 110px; color: #5F5755">Tracking</dt><dd style="margin: 0">MDM</dd></div><div style="display: flex; padding: 13px 16px; border-top: 1px solid #E7E2DF"><dt style="width: 110px; color: #5F5755">Memory</dt><dd style="margin: 0">4GB · 128GB</dd></div><div style="display: flex; padding: 13px 16px; border-top: 1px solid #E7E2DF"><dt style="width: 110px; color: #5F5755">Screen</dt><dd style="margin: 0">11.6″ HD</dd></div><div style="display: flex; padding: 13px 16px; border-top: 1px solid #E7E2DF"><dt style="width: 110px; color: #5F5755">Weight</dt><dd style="margin: 0">0.98 kg</dd></div><div style="display: flex; padding: 13px 16px; border-top: 1px solid #E7E2DF"><dt style="width: 110px; color: #5F5755">Warranty</dt><dd style="margin: 0">[TERM]</dd></div></dl>
+<a href="mobile-sale.html" style="background: #171313; color: #fff; border-radius: 20px; padding: 16px; font-size: 14px"><strong style="font-family: Sora, sans-serif; font-weight: 600; font-size: 16px">Free Rev Tab for the first 10</strong><br><span style="color: #F3C46B">Register →</span></a>
+</main>
+<div style="border-top: 1px solid #E7E2DF; padding: 12px 16px 20px; display: flex; gap: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800"><a href="https://wa.me/2348136117759" style="border: 1px solid #171313; border-radius: 8px; padding: 15px 16px">WhatsApp</a><button type="button" style="flex: 1; border: 0; border-radius: 8px; background: #FF6B1A; color: #171313; font: inherit; font-size: 15px">Add to cart</button></div>
+</div>
+<script>
+(function () {
+  function tick() {
+    var left = Math.max(0, new Date('2026-12-22T23:59:59+01:00') - Date.now());
+    var v = { days: Math.floor(left / 86400000), hours: Math.floor(left / 3600000) % 24, mins: Math.floor(left / 60000) % 60 };
+    document.querySelectorAll('[data-countdown]').forEach(function (el) {
+      el.textContent = String(v[el.dataset.countdown]).padStart(2, '0');
+    });
+  }
+  tick(); setInterval(tick, 30000);
+})();
+</script>
+</body>
+</html>
