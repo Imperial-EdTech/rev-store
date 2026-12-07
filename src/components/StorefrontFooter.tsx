@@ -16,6 +16,7 @@ const COLUMNS: { heading: string; links: [string, string][] }[] = [
       ["Tablets", "/products?category=tablets"],
       ["Mini PCs", "/products?category=mini-pcs"],
       ["All-in-Ones", "/products?category=all-in-ones"],
+      ["Interactive boards", "/products?category=boards"],
     ],
   },
   {

@@ -70,6 +70,7 @@
 .rv-page h3 {
   font-family: Sora, var(--font-display), sans-serif;
   letter-spacing: -0.02em;
+  font-weight: 700;
   margin: 0;
 }
 .rv-page p {
@@ -572,14 +573,22 @@
 /* ── Counters ── */
 .rv-counters {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 20px;
-  padding-top: 40px;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 16px;
+  margin-top: -56px;
+  position: relative;
+  z-index: 6;
+}
+.rv-counters .rv-tabs {
+  order: 1;
+}
+.rv-counters .rv-cd {
+  order: 2;
 }
 .rv-cd {
   background: var(--cream);
   color: #171313;
-  border-radius: 28px;
+  border-radius: 24px;
   padding: 28px 32px;
   display: flex;
   flex-wrap: wrap;
@@ -676,15 +685,15 @@
 .rv-tabs {
   background: var(--pine);
   color: #fff;
-  border-radius: 28px;
-  padding: 24px 32px;
+  border-radius: 24px;
+  padding: 20px 32px;
   display: flex;
   align-items: center;
   gap: 24px;
   overflow: hidden;
 }
 .rv-tabs img {
-  height: 120px;
+  height: 150px;
   width: auto;
   transform: rotate(8deg);
   filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.4));
@@ -694,17 +703,17 @@
   flex: 1;
 }
 .rv-tabs h2 {
-  font-size: 22px;
+  font-size: 24px;
 }
 .rv-tabs p {
-  font-size: 13px;
+  font-size: 14px;
   color: #cfe3d9;
   margin-top: 4px;
 }
 .rv-tabs .rv-btn {
-  margin-top: 14px;
-  min-height: 44px;
-  padding: 11px 22px;
+  margin-top: 16px;
+  min-height: 0;
+  padding: 13px 26px;
   font-size: 14px;
 }
 .rv-tabs-count {
@@ -1740,4 +1749,104 @@
 
 [data-theme="dark"] .rv-page {
   color-scheme: dark;
+}
+
+/* Counters: gift icon in the countdown card */
+.rv-cd-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+/* Home deals: free-tab card and "see every deal" tile */
+.rv-freetab {
+  background: var(--pine);
+  color: #fff;
+  border-radius: 24px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rv-freetab-media {
+  background: radial-gradient(ellipse at 50% 40%, #1e6b4f, #0e3b2b 75%);
+  border-radius: 16px;
+  height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rv-freetab-media img {
+  max-height: 82%;
+  width: auto;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.38));
+}
+.rv-freetab-body {
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-freetab-body h3 {
+  font-size: 20px;
+}
+.rv-freetab-body p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cfe3d9;
+}
+.rv-freetab-body strong {
+  font-family: Sora, sans-serif;
+  font-size: 24px;
+  color: var(--gold);
+}
+.rv-freetab-body .rv-btn {
+  margin-top: 4px;
+  min-height: 0;
+  padding: 14px;
+  font-size: 16px;
+}
+.rv-seeall {
+  background: #4a0e10;
+  color: #fff;
+  border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: 300px;
+}
+.rv-seeall strong {
+  font-family: Sora, sans-serif;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.rv-seeall span {
+  color: var(--gold);
+  font-weight: 800;
+}
+.rv-board-art {
+  position: absolute;
+  right: 8%;
+  bottom: 70px;
+  height: 56%;
+  max-width: 70%;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.38));
+}
+
+.rv-cat-contain {
+  position: absolute;
+  right: 8%;
+  bottom: 70px;
+  height: 56%;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.38));
+}
+
+@media (max-width: 900px) {
+  .rv-slide-media .rv-slide-extra {
+    display: none;
+  }
 }

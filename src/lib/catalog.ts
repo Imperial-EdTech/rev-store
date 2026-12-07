@@ -12,7 +12,7 @@ import { isSaleActive, saleAwarePrice } from "@/lib/sale";
 
 export type StockStatus = "in_stock" | "on_request" | "out_of_stock";
 
-export type CategoryId = "laptops" | "tablets" | "mini-pcs" | "all-in-ones";
+export type CategoryId = "laptops" | "tablets" | "mini-pcs" | "all-in-ones" | "boards";
 
 export type Spec = { label: string; value: string };
 
@@ -41,6 +41,7 @@ export const CATEGORIES: { id: CategoryId; label: string; singular: string }[] =
   { id: "tablets", label: "Tablets", singular: "Tablet" },
   { id: "mini-pcs", label: "Mini PCs", singular: "Mini PC" },
   { id: "all-in-ones", label: "All-in-Ones", singular: "All-in-One" },
+  { id: "boards", label: "Interactive boards", singular: "Interactive board" },
 ];
 
 const IMG = (file: string) => `/devices/catalog/${file}.webp`;

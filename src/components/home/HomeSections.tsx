@@ -26,13 +26,16 @@ type Slide = {
 };
 
 const laptopImg = (
-  <Image alt="Rev Orion laptop" height={400} priority sizes="540px" src="/devices/rev_orion_laptop.png" style={{ right: "11%", top: "46%", marginTop: -215, width: 540 }} width={540} />
+  <Image alt="Rev Orion laptop" height={400} priority sizes="540px" src="/design/hero-orion.webp" style={{ right: "11%", top: "46%", marginTop: -215, width: 540 }} width={540} />
 );
 const tabImg = (
-  <Image alt="Back of the Rev Tab" height={380} priority sizes="300px" src="/devices/rev_tablet.png" style={{ right: "17%", top: "46%", marginTop: -190, height: 380, width: "auto" }} width={260} />
+  <Image alt="Back of the Rev Tab" height={380} priority sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "17%", top: "46%", marginTop: -190, height: 380, width: "auto" }} width={260} />
 );
 const bulkImg = (
-  <Image alt="Rev laptops for schools and teams" height={400} sizes="500px" src="/devices/catalog/pr5-14r5.webp" style={{ right: "8%", top: "46%", marginTop: -200, width: 500, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={500} />
+  <>
+    <Image alt="" className="rv-slide-extra" height={150} sizes="190px" src="/design/mini-pc-cutout.webp" style={{ right: "40%", bottom: 84, width: 190, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={190} />
+    <Image alt="Rev Nova laptop" height={400} sizes="500px" src="/design/rev-nova.webp" style={{ right: "8%", top: "46%", marginTop: -200, width: 500, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={500} />
+  </>
 );
 
 function slides(sale: boolean): Slide[] {
@@ -231,9 +234,12 @@ function Counters() {
     <div className="rv-wrap">
       <div aria-label="Sale counters" className="rv-counters" role="region">
         <section aria-label="Sale countdown" className="rv-cd">
-          <div>
+          <div className="rv-cd-head">
+            <GiftIcon />
+            <div>
             <h2>Christmas Sale closes in</h2>
             <p>Ends Tuesday, 22 December 2026</p>
+            </div>
           </div>
           <div className="rv-cd-units" role="timer">
             {units.map(([v, label]) => (
@@ -248,10 +254,10 @@ function Counters() {
           </div>
         </section>
         <section aria-label="Free Rev Tabs" className="rv-tabs">
-          <Image alt="Rev Tab" height={120} src="/devices/rev_tablet.png" width={80} />
+          <Image alt="Rev Tab" height={150} src="/design/rev-tab-back.webp" width={100} />
           <div className="rv-tabs-body">
             <h2>Free Rev Tabs left</h2>
-            <p>Updates live</p>
+            <p>Updates live as spots are claimed</p>
             <Link className="rv-btn rv-btn-gold" href="/sale">
               {spots === 0 ? "See the sale" : "Claim a spot"}
             </Link>
@@ -267,11 +273,26 @@ function Counters() {
   );
 }
 
-const TILES = [
-  { label: "Laptops", cta: "Shop laptops", href: "/products?category=laptops", img: "/devices/rev_orion_laptop.png", bg: "#6B2A2E" },
-  { label: "Tablets", cta: "Shop tablets", href: "/products?category=tablets", img: "/devices/rev_tablet.png", bg: "#0E3B2B" },
-  { label: "Mini PCs", cta: "Shop mini PCs", href: "/products?category=mini-pcs", img: "/devices/catalog/db19c-i5.webp", bg: "#2A2D33" },
-  { label: "All-in-Ones", cta: "Shop all-in-ones", href: "/products?category=all-in-ones", img: "/devices/catalog/sh4-2731.webp", bg: "#1B2436" },
+function GiftIcon() {
+  return (
+    <svg aria-hidden height="120" style={{ flex: "none" }} viewBox="0 0 120 120" width="120">
+      <ellipse cx="60" cy="112" fill="rgba(0,0,0,.12)" rx="44" ry="6" />
+      <rect fill="#D9272E" height="56" rx="6" width="84" x="18" y="52" />
+      <rect fill="#B71C22" height="20" rx="5" width="96" x="12" y="38" />
+      <rect fill="#F3C46B" height="70" width="14" x="53" y="38" />
+      <path d="M60 38C40 34 30 12 44 10 56 9 60 30 60 38ZM60 38C80 34 90 12 76 10 64 9 60 30 60 38Z" fill="#F3C46B" stroke="#C99A3E" strokeWidth="2" />
+      <circle cx="60" cy="38" fill="#E5B055" r="7" />
+    </svg>
+  );
+}
+
+type Tile = { label: string; cta: string; href: string; img: string; bg: string; fit: "cover" | "contain"; pos?: string };
+const TILES: Tile[] = [
+  { label: "Laptops", cta: "Shop laptops", href: "/products?category=laptops", img: "/design/tile-laptops.jpg", bg: "#C9B79F", fit: "cover", pos: "50% 40%" },
+  { label: "Tablets", cta: "Shop tablets", href: "/products?category=tablets", img: "/design/tile-tablets.webp", bg: "#0E3B2B", fit: "contain" },
+  { label: "Mini PCs", cta: "Shop mini PCs", href: "/products?category=mini-pcs", img: "/design/tile-mini-pcs.jpg", bg: "#2A2D33", fit: "cover", pos: "50% 50%" },
+  { label: "All-in-Ones", cta: "Shop all-in-ones", href: "/products?category=all-in-ones", img: "/design/tile-all-in-ones.jpg", bg: "#1B2436", fit: "cover", pos: "50% 45%" },
+  { label: "Interactive boards", cta: "Shop boards", href: "/products?category=boards", img: "/design/tile-boards.webp", bg: "#2B2F45", fit: "contain" },
 ];
 
 function Categories() {
@@ -281,8 +302,12 @@ function Categories() {
       <div className="rv-cats">
         {TILES.map((t) => (
           <Link className="rv-cat" href={t.href} key={t.label} style={{ background: t.bg }}>
-            <div className="rv-cat-bg">
-              <Image alt="" fill sizes="(max-width: 900px) 50vw, 480px" src={t.img} style={{ objectFit: "contain", objectPosition: "75% 62%", padding: "70px 24px 80px" }} />
+            <div className="rv-cat-bg" style={{ background: t.bg }}>
+              {t.fit === "cover" ? (
+                <Image alt={t.label} fill sizes="(max-width: 900px) 50vw, 640px" src={t.img} style={{ objectFit: "cover", objectPosition: t.pos }} />
+              ) : (
+                <Image alt={t.label} className="rv-cat-contain" height={300} sizes="260px" src={t.img} width={300} />
+              )}
             </div>
             <div className="rv-cat-shade" />
             <strong>{t.label}</strong>
@@ -297,23 +322,44 @@ function Categories() {
 function Deals({ sale }: { sale: boolean }) {
   const laptops = ["orion", "aelia", "pr5-14r5", "dn79c-140m-csr02"].map((id) => getProduct(id)!).filter(Boolean);
   const shown = sale ? laptops.slice(0, 2) : laptops;
+  const tab = getProduct("rev-tab") ?? getProduct("tab");
   return (
     <section className="rv-section rv-wrap">
       <div className="rv-sec-head">
         <h2 className="rv-h2">{sale ? "Christmas deals" : "Popular laptops"}</h2>
-        <Link className="rv-link" href="/products?category=laptops">
-          See all laptops
+        <Link className="rv-link" href={sale ? "/sale" : "/products?category=laptops"}>
+          {sale ? "See sale terms" : "See all laptops"}
         </Link>
       </div>
-      <div className={sale ? "rv-grid2" : "rv-grid4"} style={sale ? { maxWidth: 960 } : undefined}>
+      <div className="rv-grid4">
         {shown.map((p) => (
           <StoreCard
             blurb={p.id === "orion" ? "Compact and light, for teachers who move between classrooms." : p.id === "aelia" ? "More screen for administrators and senior staff." : undefined}
             key={p.id}
             product={p}
-            showChips={sale}
           />
         ))}
+        {sale && (
+          <>
+            <article className="rv-freetab">
+              <Link aria-label="Rev Tab 10″" className="rv-freetab-media" href="/sale">
+                <Image alt="Rev Tab" height={300} sizes="260px" src="/design/rev-tab-back.webp" width={200} />
+              </Link>
+              <div className="rv-freetab-body">
+                <h3>Rev Tab 10″</h3>
+                <p>Free for the first 10 to register.</p>
+                <strong>Free</strong>
+                <Link className="rv-btn rv-btn-gold" href="/sale">
+                  Claim a spot
+                </Link>
+              </div>
+            </article>
+            <Link className="rv-seeall" href="/products?category=laptops">
+              <strong>See every Christmas deal</strong>
+              <span>Shop the sale →</span>
+            </Link>
+          </>
+        )}
       </div>
     </section>
   );
