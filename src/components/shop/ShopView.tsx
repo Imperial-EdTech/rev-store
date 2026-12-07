@@ -27,6 +27,16 @@ const COPY: Record<string, { intro: string; about: string; faqs: [string, string
     ],
   },
 };
+COPY.boards = {
+  intro: "Large touch displays for classrooms, meeting rooms and training spaces.",
+  about: "Every board comes with a pen and wall-mounting brackets. Choose the size that fits your room, and order one or a board for every classroom.",
+  faqs: [
+    ["Which sizes are available?", "The Rev TE-1100 PRO comes in 65″, 75″ and 86″."],
+    ["What comes in the box?", "Power cord, HDMI cable, USB cable, remote controller, NFC card, writing pen and wall-mounting brackets."],
+    ["Can a school order in bulk?", "Yes. Send us the quantity and we will reply with a quote."],
+    ["Is there local support?", "Yes, in Ikeja, Lagos and on WhatsApp."],
+  ],
+};
 const GENERIC_FAQS: [string, string][] = [
   ["Can a school order in bulk?", "Yes. Every device is available for bulk and institutional orders. Send us the quantity and we will reply with a quote."],
   ["Is there local support?", "Yes, in Ikeja, Lagos and on WhatsApp."],

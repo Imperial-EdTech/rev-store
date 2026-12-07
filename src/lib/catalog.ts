@@ -36,6 +36,8 @@ export type Product = {
   summary?: string;
   /** One-line pitch shown on cards. */
   blurb?: string;
+  /** Chips for cards and the product page, when the specs don't produce good ones. */
+  chips?: string[];
   /** Longer line under the name on the product page. */
   lede?: string;
   /** "Made for…" block on the product page. */
@@ -381,6 +383,28 @@ const CATALOGUE: readonly Product[] = [
       { label: "In the box", value: "Charger, keyboard, mouse, mouse pad" },
     ],
   },
+  {
+    id: "te-1100-pro",
+    name: "Rev TE-1100 PRO",
+    blurb: "A 4K touch board for classrooms and meeting rooms.",
+    lede: "A 4K touch board for classrooms and meeting rooms. Choose 65″, 75″ or 86″. Includes a pen and wall-mounting brackets.",
+    story: { title: "Teach, present and write on one screen", text: "A large touch display for lessons, meetings and training rooms. Order one, or a board for every classroom, with a bulk quote." },
+    chips: ["4K UHD", "Android 16", "8 GB RAM", "WiFi 6", "Bluetooth 5.2"],
+    category: "boards",
+    price: null,
+    stock: "on_request",
+    image: "/design/tile-boards.webp",
+    specs: [
+      { label: "Sizes", value: "65″ · 75″ · 86″" },
+      { label: "Display", value: "4K UHD" },
+      { label: "Built-in system", value: "Android 16.0 (2.2 GHz), 8 GB RAM" },
+      { label: "Wi-Fi", value: "WiFi 6 (802.11ac)" },
+      { label: "Bluetooth", value: "5.2" },
+      { label: "Ports", value: "RJ45, HDMI 2.0 (4K@60Hz), Type-C (OTG), USB 2.0, USB 3.0 (for touch), RS232, MIC, TF card" },
+      { label: "Compatible systems", value: "Windows, Mac OS, Android, Chrome OS, Linux (HID support)" },
+      { label: "In the box", value: "Power cord, HDMI cable, USB cable, remote controller, NFC card, writing pen, wall-mounting brackets" },
+    ],
+  },
 ];
 
 /** Rev laptops ship with Office and can be tracked with MDM, so buying one needs the buyer's agreement. */
@@ -511,6 +535,7 @@ function chipClean(value: string): string {
 
 /** Up to three short chips for a product card: display, processor, memory and storage. */
 export function chipSpecs(p: Product): string[] {
+  if (p.chips) return p.chips;
   const out: string[] = [];
   const display = specValue(p, "Display");
   const cpu = specValue(p, "Processor");

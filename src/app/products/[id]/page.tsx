@@ -27,7 +27,10 @@ export default function ProductDetailPage() {
   }
 
   const category = getCategory(product.category);
-  const related = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const sameCategory = PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  // A category with a single product (the interactive board) shows a mix of Rev devices instead.
+  const mixed = sameCategory.length === 0;
+  const related = mixed ? ["orion", "tab", "db19c-i5", "sh4-2731"].map((id) => getProduct(id)).filter((p): p is NonNullable<typeof p> => Boolean(p)) : sameCategory;
 
   return (
     <div className="rv-page">
@@ -36,8 +39,8 @@ export default function ProductDetailPage() {
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="rv-wrap" style={{ paddingBottom: 80, display: "flex", flexDirection: "column", gap: 28 }}>
           <div className="rv-sec-head">
-            <h2 className="rv-h2" id="related-heading">More Rev {category.label.toLowerCase().replace("pcs", "PCs")}</h2>
-            <Link className="rv-link" href={`/products?category=${category.id}`}>See all {category.label.toLowerCase()}</Link>
+            <h2 className="rv-h2" id="related-heading">{mixed ? "More from Rev" : `More Rev ${category.label.toLowerCase().replace("pcs", "PCs")}`}</h2>
+            <Link className="rv-link" href={mixed ? "/products" : `/products?category=${category.id}`}>{mixed ? "See all devices" : `See all ${category.label.toLowerCase()}`}</Link>
           </div>
           <div className="rv-grid4">
             {related.map((p) => <StoreCard key={p.id} product={p} />)}
