@@ -27,8 +27,8 @@ export function StoreCard({ product, blurb, showChips = false, photoHeight }: {
   return (
     <article className="rv-card">
       <Link aria-label={`View ${displayName(product)}`} className="rv-card-media" href={href} style={photoHeight ? { height: photoHeight } : undefined}>
-        {product.image ? (
-          <Image alt={displayName(product)} height={360} sizes="(max-width: 900px) 80vw, 320px" src={product.image} width={420} />
+        {product.image ?? product.gallery?.[0] ? (
+          <Image alt={displayName(product)} height={360} sizes="(max-width: 900px) 80vw, 320px" src={(product.image ?? product.gallery?.[0])!} width={420} />
         ) : (
           <span className="rv-note">Photo available on request</span>
         )}

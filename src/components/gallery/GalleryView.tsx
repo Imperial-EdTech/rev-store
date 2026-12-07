@@ -22,7 +22,7 @@ function VideoCard({ v, large = false }: { v: GalleryVideo; large?: boolean }) {
       {!large && (
         <>
           <strong style={{ fontSize: 17, lineHeight: 1.35 }}>{v.title}</strong>
-          <span className="rv-note">{v.category} · {v.length}</span>
+          <span className="rv-note">{v.category}{v.length ? ` · ${v.length}` : ""}</span>
         </>
       )}
     </a>
@@ -42,7 +42,7 @@ export function GalleryView() {
         <div className="rv-wrap">
           <span className="rv-eyebrow">Gallery and videos</span>
           <h1>See Rev at work, in class and at home</h1>
-          <p>Unboxings, tips and the people using Rev every day.</p>
+          <p>Films from Revrica, and the people using Rev every day.</p>
         </div>
       </section>
       <main className="rv-main rv-wrap" style={{ paddingTop: 48, paddingBottom: 72, gap: 56 }}>
@@ -71,7 +71,7 @@ export function GalleryView() {
         {rest.length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             <div className="rv-filters" role="group" aria-label="Filter videos">
-              {(["All", ...VIDEO_CATEGORIES] as const).map((c) => (
+              {(["All", ...VIDEO_CATEGORIES.filter((c) => rest.some((v) => v.category === c))] as const).map((c) => (
                 <button aria-pressed={filter === c} className="rv-pillbtn" key={c} onClick={() => setFilter(c)} type="button">
                   {c}
                 </button>
@@ -98,11 +98,23 @@ export function GalleryView() {
           </section>
         )}
 
+        {SOCIAL.instagramUrl && (
+          <section className="rv-youtube">
+            <div>
+              <h2 style={{ fontSize: 28 }}>Follow Revrica on Instagram</h2>
+              <p className="rv-muted" style={{ marginTop: 6 }}>Photos from classrooms and offices at {SOCIAL.instagramHandle}.</p>
+            </div>
+            <a className="rv-btn" href={SOCIAL.instagramUrl} rel="noopener noreferrer" target="_blank">
+              Follow on Instagram
+            </a>
+          </section>
+        )}
+
         {SOCIAL.youtubeChannelUrl && (
           <section className="rv-youtube">
             <div>
               <h2 style={{ fontSize: 28 }}>More on our YouTube channel</h2>
-              <p className="rv-muted" style={{ marginTop: 6 }}>New videos every week.</p>
+              <p className="rv-muted" style={{ marginTop: 6 }}>More films from Revrica.</p>
             </div>
             <a className="rv-btn" href={SOCIAL.youtubeChannelUrl} rel="noopener noreferrer" style={{ background: "#E5383B", color: "#fff" }} target="_blank">
               Subscribe on YouTube

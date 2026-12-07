@@ -36,7 +36,7 @@ export default function ProductDetailPage() {
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="rv-wrap" style={{ paddingBottom: 80, display: "flex", flexDirection: "column", gap: 28 }}>
           <div className="rv-sec-head">
-            <h2 className="rv-h2" id="related-heading">More Rev {category.label.toLowerCase()}</h2>
+            <h2 className="rv-h2" id="related-heading">More Rev {category.label.toLowerCase().replace("pcs", "PCs")}</h2>
             <Link className="rv-link" href={`/products?category=${category.id}`}>See all {category.label.toLowerCase()}</Link>
           </div>
           <div className="rv-grid4">

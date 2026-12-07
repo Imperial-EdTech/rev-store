@@ -1,11 +1,12 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { Instagram, MessageCircle, Youtube } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Icicles } from "@/components/Festive";
 import { StoreLogo } from "@/components/StoreLogo";
 import { CONTACT, whatsappLink } from "@/lib/contact";
+import { SOCIAL as SOCIAL_LINKS } from "@/lib/gallery";
 import { useSale } from "@/lib/use-sale";
 
 const COLUMNS: { heading: string; links: [string, string][] }[] = [
@@ -72,9 +73,11 @@ function Newsletter({ christmas }: { christmas: boolean }) {
 }
 
 const SOCIAL: { label: string; href: string; icon: typeof MessageCircle }[] = [
+  ...(SOCIAL_LINKS.instagramUrl ? [{ label: "Instagram", href: SOCIAL_LINKS.instagramUrl, icon: Instagram }] : []),
+  ...(SOCIAL_LINKS.youtubeChannelUrl ? [{ label: "YouTube", href: SOCIAL_LINKS.youtubeChannelUrl, icon: Youtube }] : []),
   { label: "WhatsApp", href: whatsappLink("Hi Revrica, I have a question about RevStore."), icon: MessageCircle },
 ];
-// Instagram, Facebook, X and YouTube links are added here once the handles are confirmed (see the design notes).
+// Facebook and X are added here once those accounts are confirmed.
 
 /** Shared storefront footer: newsletter band, icicle edge in the Christmas season, four columns and a bottom bar. */
 export function StorefrontFooter() {

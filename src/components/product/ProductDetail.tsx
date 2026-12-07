@@ -6,7 +6,7 @@ import { useState } from "react";
 import { GiftTag } from "@/components/Festive";
 import { MAX_QTY_PER_LINE, useCart } from "@/lib/cart/cart-context";
 import {
-  BULK_ORDER_LABEL, STOCK_LABEL, chipSpecs, discountPercent, displayName, formatNaira, getCategory, getProduct,
+  BULK_ORDER_LABEL, STOCK_LABEL, chipSpecs, discountPercent, displayName, formatNaira, getCategory, getProduct, PRODUCTS,
   isMdmTracked, isPurchasable, productEnquiryMessage, specValue, type Product,
 } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/contact";
@@ -53,6 +53,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const onSale = saving > 0;
   const rev = REV_LAPTOPS.includes(product.id);
   const inCart = cart.qtyOf(product.id) > 0;
+  const siblings = PRODUCTS.filter((p) => p.name === product.name && p.category === product.category && p.variant);
   const photos = product.gallery?.length ? product.gallery : product.image ? [product.image] : [];
   const endDate = new Date(SALE_ENDS_AT).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
   const enquiry = whatsappLink(productEnquiryMessage(product));
@@ -87,8 +88,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div>
-            <span style={{ color: "var(--link)", fontWeight: 800, fontSize: 14 }}>Rev {category.label.toLowerCase()}</span>
-            <h1 style={{ fontSize: 44, lineHeight: 1.08, marginTop: 8 }}>{displayName(product)}</h1>
+            <span style={{ color: "var(--link)", fontWeight: 800, fontSize: 14 }}>Rev {category.label.toLowerCase().replace("pcs", "PCs")}{product.variant ? ` · ${product.variant}` : ""}</span>
+            <h1 style={{ fontSize: 44, lineHeight: 1.08, marginTop: 8 }}>{product.name}</h1>
             <p className="rv-muted" style={{ fontSize: 17, lineHeight: 1.6, marginTop: 12 }}>{product.lede ?? LEDE[product.id] ?? product.summary}</p>
           </div>
 
@@ -124,6 +125,16 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="rv-chips">
             {chips.map((c) => <span className="rv-chip" key={c} style={{ fontSize: 13, padding: "7px 14px" }}>{c}</span>)}
           </div>
+
+          {siblings.length > 1 && (
+            <div aria-label="Configuration" role="group" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {siblings.map((v) => (
+                <Link aria-current={v.id === product.id ? "page" : undefined} className="rv-pillbtn" href={`/products/${v.id}`} key={v.id}>
+                  {v.variant}
+                </Link>
+              ))}
+            </div>
+          )}
 
           <BuyControls product={product} qty={qty} setQty={setQty} />
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>

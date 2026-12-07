@@ -1916,3 +1916,28 @@ details[open] > .rv-faq-q::after {
     width: 64px;
   }
 }
+
+/* Share your Rev wall */
+.rv-share {
+  background: var(--bg);
+  padding: 72px 0;
+}
+.rv-wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.rv-wall a {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+}
+@media (max-width: 900px) {
+  .rv-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rv-wall a:nth-child(n + 4) {
+    display: none;
+  }
+}

@@ -116,7 +116,7 @@ const CATALOGUE: readonly Product[] = [
     category: "tablets",
     price: null,
     stock: "on_request",
-    image: "/devices/rev_tablet.png",
+    image: "/design/rev-tab-back.webp",
     summary: "Quad-core ARM, 3GB RAM, 32GB storage, Android 13",
     specs: [
       { label: "Display", value: "10.1″ IPS LCD (1280 × 800)" },
@@ -138,7 +138,7 @@ const CATALOGUE: readonly Product[] = [
     category: "tablets",
     price: null,
     stock: "on_request",
-    image: "/devices/rev_tablet.png",
+    image: "/design/rev-tab-back.webp",
     summary: "Octa-core ARM, 4GB RAM, 64GB storage, 4G LTE, Android 13",
     specs: [
       { label: "Display", value: "10.1″ IPS FHD (1920 × 1200)" },
@@ -277,9 +277,10 @@ const CATALOGUE: readonly Product[] = [
   // ── Mini PCs ───────────────────────────────────────────────
   {
     id: "db19c-i5",
+    gallery: ["/design/tile-mini-pcs.jpg", "/design/mini-pc-photo.jpg", "/design/mini-pc-cutout.webp", "/design/mini-pc-side.webp"],
     lede: "Compact desktop power for shared labs and offices. Choose the i5 or i3 configuration.",
     story: { title: "Full desktop performance, minimal footprint", text: "The DB19C sits on a desk or behind a screen and runs shared labs, offices and everyday workstation tasks. Order one, or a full lab, with a bulk quote." },
-    name: "DB19C",
+    name: "Rev DB19C",
     variant: "i5 configuration",
     category: "mini-pcs",
     price: null,
@@ -295,7 +296,10 @@ const CATALOGUE: readonly Product[] = [
   },
   {
     id: "db19c-i3",
-    name: "DB19C",
+    lede: "Compact desktop power for shared labs and offices. Choose the i5 or i3 configuration.",
+    story: { title: "Full desktop performance, minimal footprint", text: "The DB19C sits on a desk or behind a screen and runs shared labs, offices and everyday workstation tasks. Order one, or a full lab, with a bulk quote." },
+    gallery: ["/design/tile-mini-pcs.jpg", "/design/mini-pc-photo.jpg", "/design/mini-pc-cutout.webp", "/design/mini-pc-side.webp"],
+    name: "Rev DB19C",
     variant: "i3 configuration",
     category: "mini-pcs",
     price: null,
@@ -313,15 +317,17 @@ const CATALOGUE: readonly Product[] = [
   // ── All-in-One desktops ────────────────────────────────────
   {
     id: "sh4-2731",
+    gallery: ["/design/tile-all-in-ones.jpg", "/design/aio-front.webp", "/design/aio-desk.webp"],
     lede: "A big 27″ screen with the computer built in. Great for admin desks, offices and classrooms. Three configurations are available.",
     story: { title: "One screen, one cable, no clutter", text: "The computer is built into the display, so a desk needs only the all-in-one and a power cable. Order one, or a full office or lab, with a bulk quote." },
-    name: "SH4-2731",
+    name: "Rev IND2731",
     variant: "27″ all-in-one",
     category: "all-in-ones",
     price: null,
     stock: "on_request",
     image: IMG("sh4-2731"),
     specs: [
+      { label: "Model code", value: "SH4-2731" },
       { label: "Processor", value: "Intel Core i3-14100, 3.5 GHz" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "256 GB SSD" },
@@ -333,13 +339,17 @@ const CATALOGUE: readonly Product[] = [
   },
   {
     id: "aio-238-celeron",
-    name: "All-in-One 23.8″",
+    lede: "A big 27″ screen with the computer built in. Great for admin desks, offices and classrooms. Three configurations are available.",
+    story: { title: "One screen, one cable, no clutter", text: "The computer is built into the display, so a desk needs only the all-in-one and a power cable. Order one, or a full office or lab, with a bulk quote." },
+    gallery: ["/design/tile-all-in-ones.jpg", "/design/aio-front.webp", "/design/aio-desk.webp"],
+    name: "Rev IND6900",
     variant: "Celeron configuration",
     category: "all-in-ones",
     price: null,
     stock: "on_request",
     image: null, // Catalogue: "Photo available on request"
     specs: [
+      { label: "Model code", value: "All-in-One 23.8″ (Celeron)" },
       { label: "Processor", value: "Intel Celeron G6900T" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "256 GB SSD" },
@@ -351,13 +361,17 @@ const CATALOGUE: readonly Product[] = [
   },
   {
     id: "desktop-rinvaad",
-    name: "DESKTOP-RINVAAD",
+    lede: "A big 27″ screen with the computer built in. Great for admin desks, offices and classrooms. Three configurations are available.",
+    story: { title: "One screen, one cable, no clutter", text: "The computer is built into the display, so a desk needs only the all-in-one and a power cable. Order one, or a full office or lab, with a bulk quote." },
+    gallery: ["/design/tile-all-in-ones.jpg", "/design/aio-front.webp", "/design/aio-desk.webp"],
+    name: "Rev CN100",
     variant: "23.8″ all-in-one",
     category: "all-in-ones",
     price: null,
     stock: "on_request",
     image: IMG("desktop-rinvaad"),
     specs: [
+      { label: "Model code", value: "DESKTOP-RINVAAD" },
       { label: "Processor", value: "Intel Core i5-10400, 2.9 GHz" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "512 GB SSD" },

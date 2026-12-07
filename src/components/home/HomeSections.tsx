@@ -9,6 +9,7 @@ import { GalleryStrip } from "@/components/home/GalleryStrip";
 import { StoreCard } from "@/components/shop/StoreCard";
 import { formatNaira, getProduct } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/contact";
+import { SOCIAL } from "@/lib/gallery";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 
@@ -383,6 +384,43 @@ function PhotoBand() {
   );
 }
 
+const WALL = [
+  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#5B1A1E,#2A0708)" },
+  { src: "/design/tile-mini-pcs.jpg", bg: "linear-gradient(160deg,#0E3B2B,#082418)" },
+  { src: "/design/tile-all-in-ones.jpg", bg: "linear-gradient(160deg,#7A1820,#3A0B0D)" },
+  { src: "/design/mini-pc-photo.jpg", bg: "linear-gradient(160deg,#3A2A22,#1C1210)" },
+  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#4A0E10,#14573F)" },
+];
+
+/** "Share your Rev": links to the Revrica Instagram. Hidden until the account link is set in lib/gallery.ts. */
+function ShareWall() {
+  if (!SOCIAL.instagramUrl) return null;
+  return (
+    <section className="rv-share">
+      <div className="rv-wrap" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div className="rv-sec-head">
+          <div>
+            <h2 className="rv-h2">Share your Rev</h2>
+            <p className="rv-muted" style={{ marginTop: 6, maxWidth: 620, lineHeight: 1.5 }}>
+              Post a photo with your Rev and tag {SOCIAL.instagramHandle} for a chance to be featured.
+            </p>
+          </div>
+          <a className="rv-btn rv-btn-outline" href={SOCIAL.instagramUrl} rel="noopener noreferrer" target="_blank">
+            Follow on Instagram
+          </a>
+        </div>
+        <div className="rv-wall">
+          {WALL.map((w, i) => (
+            <a aria-label="Revrica on Instagram" href={SOCIAL.instagramUrl!} key={i} rel="noopener noreferrer" style={{ background: w.bg }} target="_blank">
+              <Image alt="" fill sizes="(max-width: 900px) 33vw, 260px" src={w.src} style={{ objectFit: "cover" }} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** The home page, in the order of the Christmas design. The Christmas parts come off by date (see lib/sale.ts). */
 export function HomeSections() {
   const { active: sale, christmas } = useSale();
@@ -394,6 +432,7 @@ export function HomeSections() {
       <Categories />
       <GalleryStrip />
       <PhotoBand />
+      <ShareWall />
     </main>
   );
 }
