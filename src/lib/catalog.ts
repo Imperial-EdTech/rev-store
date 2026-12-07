@@ -8,6 +8,8 @@
  * so a price change here is picked up everywhere, including in saved carts.
  */
 
+import { isSaleActive, saleAwarePrice } from "@/lib/sale";
+
 export type StockStatus = "in_stock" | "on_request" | "out_of_stock";
 
 export type CategoryId = "laptops" | "tablets" | "mini-pcs" | "all-in-ones";
@@ -43,15 +45,14 @@ export const CATEGORIES: { id: CategoryId; label: string; singular: string }[] =
 
 const IMG = (file: string) => `/devices/catalog/${file}.webp`;
 
-export const PRODUCTS: readonly Product[] = [
+const CATALOGUE: readonly Product[] = [
   // ── Rev devices (own brand) ────────────────────────────────
   // Laptop and tablet specs: previous product pages and programme material.
   {
     id: "orion",
     name: "Rev Orion 12″",
     category: "laptops",
-    price: 290_000,
-    compareAtPrice: 350_000,
+    price: 350_000,
     stock: "in_stock",
     image: "/devices/rev_orion_laptop.png",
     summary: "Intel Celeron N4020, 4GB RAM, 128GB eMMC, Windows 11",
@@ -75,8 +76,7 @@ export const PRODUCTS: readonly Product[] = [
     id: "aelia",
     name: "Rev Aelia 14″",
     category: "laptops",
-    price: 340_000,
-    compareAtPrice: 400_000,
+    price: 400_000,
     stock: "in_stock",
     image: "/devices/rev_orion_laptop.png", // Same photo as the Orion until an Aelia photo exists.
     summary: "Intel Celeron N4020, 4GB RAM, 128GB eMMC, Windows 11",
@@ -341,6 +341,26 @@ export const PRODUCTS: readonly Product[] = [
     ],
   },
 ];
+
+/** Products in the Christmas sale. Their `price` above is the regular price. */
+const IN_SALE = new Set(["orion", "aelia"]);
+
+/**
+ * Sale products get live `price` and `compareAtPrice` getters that read the
+ * clock on every access, so the discount switches off at SALE_ENDS_AT
+ * everywhere (order totals on the server included) with no redeploy. Don't
+ * spread or clone a product: that would freeze the values.
+ */
+function withSalePricing(p: Product): Product {
+  if (!IN_SALE.has(p.id) || p.price === null) return p;
+  const regular = p.price;
+  return Object.defineProperties({ ...p }, {
+    price: { enumerable: true, get: () => saleAwarePrice(regular) },
+    compareAtPrice: { enumerable: true, get: () => (isSaleActive() ? regular : undefined) },
+  });
+}
+
+export const PRODUCTS: readonly Product[] = CATALOGUE.map(withSalePricing);
 
 // ── Lookups & helpers ───────────────────────────────────────
 

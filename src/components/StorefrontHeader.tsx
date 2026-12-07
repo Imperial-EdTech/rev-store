@@ -1,18 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Search, ShoppingCart } from "lucide-react";
+import { ArrowRight, Menu, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { RevricaLogo } from "@/components/brand";
-import { CartButton } from "@/components/cart/CartButton";
+import { RevricaLogo, StoreLogo } from "@/components/brand";
+import styles from "@/components/StorefrontHeader.module.css";
+import { useSale } from "@/lib/use-sale";
 import { useCart } from "@/lib/cart/cart-context";
 import { CATEGORIES } from "@/lib/catalog";
 
 const PRIMARY_NAV: { label: string; href: string; match: (path: string) => boolean }[] = [
   { label: "Home", href: "/", match: (p) => p === "/" },
-  { label: "Shop Now", href: "/products", match: (p) => p.startsWith("/products") },
+  { label: "All devices", href: "/products", match: (p) => p.startsWith("/products") },
 ];
 
 /** Category links derive from the catalogue. */
@@ -96,28 +97,18 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-// ─── Props ────────────────────────────────────────────────────
-interface StorefrontHeaderProps {
-  /** Show the maroon "Welcome to RevStore" strip. Defaults to true. */
-  showInfoBar?: boolean;
-  /** Show the desktop category sub-nav below the main bar. Defaults to false. */
-  showCategoryNav?: boolean;
-}
-
+// ─── Header ───────────────────────────────────────────────────
 /**
- * Shared storefront header, used by every storefront page including the homepage.
- *
- * Layout:
- *   1. Maroon top strip  "Welcome to RevStore by Revrica" (optional)
- *   2. Sticky white bar  logo · centred nav · search · cart
+ * Shared storefront header: sale strip, logo, wide search, Cart, then the
+ * maroon category bar. The sale strip and the sale link disappear on their
+ * own when the sale ends. The props are kept so existing pages still compile.
  */
-export function StorefrontHeader({
-  showInfoBar = true,
-  showCategoryNav = false,
-}: StorefrontHeaderProps) {
+export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNav?: boolean } = {}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname() ?? "/";
   const router = useRouter();
+  const { count, hydrated } = useCart();
+  const { active: saleActive } = useSale();
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,151 +116,76 @@ export function StorefrontHeader({
     router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
   }
 
-  return (
-    <>
-      <style>{`
-        .sh2-desktop { display: flex; }
-        .sh2-mobile  { display: none; }
-        .sh2-search  { display: block; }
-        .sh2-topbar  { display: block; }
-        .sh2-link { padding: 10px 22px; display: flex; align-items: center; font-size: 14.5px; font-weight: 700;
-          color: #1a1a1a; white-space: nowrap; border-radius: 10px; transition: background .15s, color .15s; }
-        .sh2-link:hover, .sh2-link[aria-current="page"] { background: rgba(90,16,22,0.06); color: #5a1016; }
-        .sh2-input { width: 100%; height: 44px; border-radius: 11px; border: 1.5px solid #e8e8e8; background: #fafafa;
-          padding: 0 16px 0 40px; font-size: 13px; color: #111; outline: none; transition: border-color .15s; }
-        .sh2-input:focus { border-color: #5a1016; background: #fff; }
-        @media (max-width: 768px) {
-          .sh2-desktop { display: none !important; }
-          .sh2-mobile  { display: flex !important; }
-          .sh2-search  { display: none !important; }
-          .sh2-topbar  { display: none !important; }
-        }
-      `}</style>
+  const showCount = hydrated && count > 0;
+  const cartLabel = showCount ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart";
 
+  return (
+    <header className={styles.sticky}>
       <MobileMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
-      {/* ── Top info bar ── */}
-      {showInfoBar && (
-        <div
-          className="sh2-topbar"
-          style={{ background: "#4a0e10", padding: "9px 20px", textAlign: "center" }}
-        >
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: "rgba(255,255,255,0.92)", letterSpacing: "0.01em" }}>
-            Welcome to{" "}
-            <span style={{ fontWeight: 800, color: "#fff" }}>RevStore</span>
-            <span style={{ color: "rgba(255,255,255,0.55)", fontWeight: 400 }}> by Revrica</span>
-          </span>
+      {saleActive && (
+        <div className={styles.strip}>
+          <span className={styles.stripHideSm}>Rev Christmas Sale: 20% off Rev Orion and Rev Aelia</span>
+          <span className={styles.stripGold}>First 10 to register get a free Rev Tab</span>
+          <Link className={`${styles.stripLink} ${styles.stripHideSm}`} href="/sale">
+            Register now
+          </Link>
         </div>
       )}
 
-      {/* ── Sticky main header ── */}
-      <header
-        style={{
-          background: "#fff",
-          borderBottom: "1px solid #e8e8e8",
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          boxShadow: "0 1px 12px rgba(0,0,0,0.05)",
-        }}
-      >
-        <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 28px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 20, height: 82 }}>
-
-            {/* Hamburger — mobile only */}
-            <button
-              className="sh2-mobile"
-              onClick={() => setMobileMenuOpen(true)}
-              style={{
-                height: 40, width: 40,
-                alignItems: "center", justifyContent: "center",
-                borderRadius: 10, border: "1.5px solid #e8e8e8",
-                background: "transparent", cursor: "pointer", flexShrink: 0,
-              }}
-              type="button"
-              aria-label="Open menu"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-
-            {/* Logo */}
-            <div style={{ flexShrink: 0 }}>
-              <RevricaLogo variant="light" />
-            </div>
-
-            {/* Primary nav — desktop, centred */}
-            <nav
-              className="sh2-desktop"
-              style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 4 }}
-            >
-              {PRIMARY_NAV.map(({ label, href, match }) => (
-                <Link
-                  key={label}
-                  aria-current={match(pathname) ? "page" : undefined}
-                  className="sh2-link"
-                  href={href}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Search — desktop only; submits to /products?q= */}
-            <form
-              className="sh2-search"
-              onSubmit={onSearch}
-              role="search"
-              style={{ flex: 1, maxWidth: 420, position: "relative" }}
-            >
-              <Search
-                aria-hidden
-                size={15}
-                style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "#bbb" }}
-              />
-              <input
-                aria-label="Search products"
-                className="sh2-input"
-                name="q"
-                placeholder="Search laptops, tablets, accessories..."
-                type="search"
-              />
-            </form>
-
-            {/* Cart — always visible; pushed right on mobile */}
-            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center" }}>
-              <CartButton />
-            </div>
+      <div className={styles.bar}>
+        <div className={styles.barInner}>
+          <button aria-label="Open menu" className={styles.menuBtn} onClick={() => setMobileMenuOpen(true)} type="button">
+            <Menu aria-hidden size={22} />
+          </button>
+          <div className={styles.logoWide}>
+            <StoreLogo />
+          </div>
+          <div className={styles.logoCompact}>
+            <StoreLogo compact />
           </div>
 
-          {/* Optional category sub-nav */}
-          {showCategoryNav && (
-            <nav
-              className="sh2-desktop"
-              style={{
-                alignItems: "center", gap: 4, height: 40,
-                borderTop: "1px solid #f0f0f0", overflowX: "auto",
-              }}
-            >
-              {CATEGORY_NAV.map(([label, href]) => (
-                <Link
-                  key={label}
-                  href={href}
-                  style={{
-                    padding: "0 12px", height: "100%",
-                    display: "flex", alignItems: "center",
-                    fontSize: 12.5, fontWeight: 600,
-                    color: "#374151", whiteSpace: "nowrap", textDecoration: "none",
-                  }}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
+          <form className={styles.search} onSubmit={onSearch} role="search">
+            <input
+              aria-label="Search products"
+              className={styles.searchInput}
+              name="q"
+              placeholder="Search laptops, tablets, mini PCs"
+              type="search"
+            />
+            <button className={styles.searchBtn} type="submit">
+              Search
+            </button>
+          </form>
+
+          <Link aria-label={cartLabel} className={styles.cart} href="/cart">
+            <ShoppingCart aria-hidden className={styles.cartIcon} size={20} />
+            <span className={styles.cartLabel}>Cart</span>
+            {showCount && <span className={styles.cartCount}>{count > 9 ? "9+" : count}</span>}
+          </Link>
+        </div>
+      </div>
+
+      <nav aria-label="Store" className={styles.nav}>
+        <div className={styles.navInner}>
+          <Link aria-current={pathname === "/products" ? "page" : undefined} className={styles.navLink} href="/products">
+            All devices
+          </Link>
+          {CATEGORY_NAV.map(([label, href]) => (
+            <Link key={label} className={styles.navLink} href={href}>
+              {label}
+            </Link>
+          ))}
+          <Link className={styles.navLink} href="/apply/school">
+            Schools and business
+          </Link>
+          {saleActive && (
+            <Link className={`${styles.navLink} ${styles.navSale}`} href="/sale">
+              Christmas Sale · 20% off
+            </Link>
           )}
         </div>
-      </header>
-    </>
+      </nav>
+    </header>
   );
 }
