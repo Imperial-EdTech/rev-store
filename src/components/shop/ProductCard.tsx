@@ -1,76 +1,68 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { clsx } from "clsx";
-import { discountPercent, formatNaira, getCategory, priceLabel, specSummary, type Product } from "@/lib/catalog";
-import { ProductAction, ProductImage, StockPill } from "./primitives";
-import styles from "./shop.module.css";
+import { useCart } from "@/lib/cart/cart-context";
+import {
+  discountPercent, displayName, formatNaira, isPurchasable, productEnquiryMessage, specSummary, STOCK_LABEL,
+  type Product,
+} from "@/lib/catalog";
+import { whatsappLink } from "@/lib/contact";
+import styles from "./product-card.module.css";
 
-export function ProductCard({
-  product,
-  view,
-  onQuickView,
-}: {
-  product: Product;
-  view: "grid" | "list";
-  /** When provided, the card shows a Quick view button. */
-  onQuickView?: (product: Product) => void;
-}) {
+/** Product card for the shop and "more like this" grids. */
+export function ProductCard({ product }: { product: Product }) {
+  const cart = useCart();
   const href = `/products/${product.id}`;
-  const category = getCategory(product.category);
-  const discount = discountPercent(product);
+  const off = discountPercent(product);
+  const inCart = cart.qtyOf(product.id) > 0;
+  const priced = product.price !== null;
+  const stockClass = product.stock === "in_stock" ? styles.stockOk : styles.stockMuted;
 
   return (
-    <article className={clsx(styles.card, view === "list" && styles.cardList)}>
-      <div className={styles.cardMedia}>
-        <Link aria-label={`View ${product.name}`} className={styles.cardMediaLink} href={href} tabIndex={-1}>
-          <ProductImage
-            product={product}
-            sizes={view === "list" ? "220px" : "(min-width: 1100px) 260px, (min-width: 520px) 45vw, 90vw"}
-          />
-        </Link>
-        <StockPill className={styles.cardPill} status={product.stock} />
-        {discount > 0 && <span className={styles.cardDiscount}>{discount}% OFF</span>}
-        {onQuickView && (
-          <button
-            // Explicit label: on touch screens the visible text is hidden (icon only).
-            aria-label={`Quick view ${product.name}`}
-            className={styles.quickView}
-            onClick={() => onQuickView(product)}
-            type="button"
-          >
-            <Eye aria-hidden size={15} />
-            <span aria-hidden>Quick view</span>
-          </button>
+    <article className={styles.card}>
+      <Link aria-label={`View ${displayName(product)}`} className={`${styles.media} ${product.image && priced ? styles.mediaTint : ""}`} href={href}>
+        {product.image ? (
+          <Image alt="" className={styles.img} height={180} sizes="260px" src={product.image} width={240} />
+        ) : (
+          <span className={styles.noPhoto}>Photo available on request</span>
         )}
-      </div>
-
-      <div className={styles.cardBody}>
-        <p className={styles.cardCategory}>{category.label}</p>
-        <h3 className={styles.cardName}>
-          <Link href={href}>{product.name}</Link>
+        {off > 0 && <span className={styles.badge}>-{off}%</span>}
+      </Link>
+      <div className={styles.body}>
+        <h3 className={styles.name}>
+          <Link href={href}>{displayName(product)}</Link>
         </h3>
-        {product.variant && <p className={styles.cardVariant}>{product.variant}</p>}
-        <p className={styles.cardSpecs} title={specSummary(product)}>
-          {specSummary(product)}
+        <p className={styles.spec}>{specSummary(product)}</p>
+        <p className={styles.priceRow}>
+          {priced ? (
+            <>
+              <strong className={styles.price}>{formatNaira(product.price!)}</strong>
+              {product.compareAtPrice && (
+                <s className={styles.was}>
+                  <span className={styles.srOnly}>Regular price </span>
+                  {formatNaira(product.compareAtPrice)}
+                </s>
+              )}
+            </>
+          ) : (
+            <strong className={`${styles.price} ${styles.priceMuted}`}>Price on request</strong>
+          )}
         </p>
-
-        <div className={styles.cardFooter}>
-          <div className={styles.cardPriceRow}>
-            <p className={clsx(styles.cardPrice, product.price === null && styles.cardPriceMuted, discount > 0 && styles.cardPriceSale)}>
-              {priceLabel(product)}
-            </p>
-            {product.price !== null && product.compareAtPrice && product.compareAtPrice > product.price && (
-              <s className={styles.cardCompare}>
-                <span className={styles.srOnly}>Regular price </span>
-                {formatNaira(product.compareAtPrice)}
-              </s>
-            )}
-            {discount > 0 && <span className={styles.cardPercent}>-{discount}%</span>}
-          </div>
-          <ProductAction product={product} />
-        </div>
+        <p className={`${styles.stock} ${stockClass}`}>{STOCK_LABEL[product.stock]}</p>
+        {isPurchasable(product) ? (
+          inCart ? (
+            <Link className={`${styles.action} ${styles.actionDone}`} href="/cart">In your cart · View cart</Link>
+          ) : (
+            <button className={`${styles.action} ${styles.actionBuy}`} onClick={() => cart.add(product.id, 1)} type="button">
+              Add to cart
+            </button>
+          )
+        ) : (
+          <a className={`${styles.action} ${styles.actionAsk}`} href={whatsappLink(productEnquiryMessage(product))} rel="noopener noreferrer" target="_blank">
+            {priced ? "Ask a question" : "Ask for price"}
+          </a>
+        )}
       </div>
     </article>
   );

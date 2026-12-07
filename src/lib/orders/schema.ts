@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_QTY_PER_LINE } from "@/lib/cart/limits";
+import { isMdmTracked } from "@/lib/catalog";
 import type { OrderStatus } from "@/lib/statuses";
 import { emailAddress, phoneNumber } from "@/lib/validation";
 
@@ -15,6 +16,8 @@ export const buyerSchema = z
     email: emailAddress,
     fulfillment: z.enum(["pickup", "delivery"]),
     address: z.string().trim().max(500),
+    /** Agreement to MDM device tracking. Only required when the order has a tracked device. */
+    mdmConsent: z.boolean().default(false),
   })
   .superRefine((b, ctx) => {
     if (b.fulfillment === "delivery" && b.address.length < 8) {
@@ -28,14 +31,24 @@ export const buyerSchema = z
 
 export type Buyer = z.infer<typeof buyerSchema>;
 
-export const orderRequestSchema = z.object({
-  clientKey: z.string().uuid(),
-  buyer: buyerSchema,
-  items: z
-    .array(z.object({ productId: z.string().min(1).max(80), qty: z.number().int().min(1).max(MAX_QTY_PER_LINE) }))
-    .min(1)
-    .max(20),
-});
+export const orderRequestSchema = z
+  .object({
+    clientKey: z.string().uuid(),
+    buyer: buyerSchema,
+    items: z
+      .array(z.object({ productId: z.string().min(1).max(80), qty: z.number().int().min(1).max(MAX_QTY_PER_LINE) }))
+      .min(1)
+      .max(20),
+  })
+  .superRefine((o, ctx) => {
+    if (o.items.some((i) => isMdmTracked(i.productId)) && !o.buyer.mdmConsent) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["buyer", "mdmConsent"],
+        message: "Confirm that you understand this device uses MDM tracking",
+      });
+    }
+  });
 
 export type OrderRequest = z.infer<typeof orderRequestSchema>;
 

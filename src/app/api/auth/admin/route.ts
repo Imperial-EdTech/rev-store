@@ -4,6 +4,8 @@ import { adminSignInProblem, checkAdminPassword, failedLoginDelay } from "@/lib/
 import {
   ADMIN_COOKIE, SESSION_TTL_SECONDS, readCookie, sessionCookieOptions, signSession, verifySession,
 } from "@/lib/auth/session";
+import { readJson } from "@/lib/db";
+import { rateLimit } from "@/lib/rate-limit";
 
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
 
@@ -18,7 +20,10 @@ export async function POST(request: Request) {
   const problem = adminSignInProblem();
   if (problem) return NextResponse.json({ error: problem }, { status: 503 });
 
-  const parsed = loginSchema.safeParse(await request.json().catch(() => null));
+  const limited = await rateLimit(request, "login");
+  if (limited) return limited;
+
+  const parsed = loginSchema.safeParse(await readJson(request));
   if (!parsed.success || !(await checkAdminPassword(parsed.data.password))) {
     await failedLoginDelay();
     return NextResponse.json({ error: "Incorrect password." }, { status: 401 });

@@ -1,0 +1,37 @@
+.strip { background: #2A0708; color: #FBEBD0; font-size: 13px; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; text-align: center; padding: 10px 24px; }
+.stripGold { color: #F3C46B; }
+.stripLink { color: #fff; text-decoration: underline; }
+.bar { color-scheme: light; background: #fff; }
+.barInner { max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 16px 32px; }
+.search { flex: 1 1 320px; display: flex; border: 2px solid #4A0E10; border-radius: 999px; overflow: hidden; margin: 0; }
+.searchInput { flex: 1; min-width: 0; border: 0; padding: 0 20px; height: 44px; font: inherit; font-size: 14px; outline: none; background: #fff; color: #171313; }
+.searchBtn { border: 0; background: #4A0E10; color: #fff; font: inherit; font-weight: 800; font-size: 13px; padding: 0 22px; cursor: pointer; }
+.cart { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #FF6B1A; color: #1D0B02; font-size: 14px; font-weight: 800; }
+.cartCount { background: #2A0708; color: #fff; border-radius: 999px; padding: 1px 8px; }
+.cartIcon { display: none; }
+.menuBtn { display: none; }
+.nav { background: #4A0E10; color: #fff; }
+.navInner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 0 32px; font-size: 14px; font-weight: 700; }
+.navLink { padding: 14px 0; color: #fff; }
+.navLink:hover, .navLink[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+.navSale { margin-left: auto; color: #F3C46B; }
+.logoWide { display: block; }
+.logoCompact { display: none; }
+.sticky { position: sticky; top: 0; z-index: 100; }
+
+@media (max-width: 820px) {
+  .strip { font-size: 12px; padding: 10px; }
+  .stripHideSm { display: none; }
+  .barInner { flex-wrap: wrap; padding: 10px 16px 14px; gap: 8px; }
+  .menuBtn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px; border: 0; background: transparent; color: #171313; cursor: pointer; }
+  .logoWide { display: none; }
+  .logoCompact { display: block; margin: 0 auto; }
+  .cart { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; position: relative; margin-left: 0; }
+  .cartLabel { display: none; }
+  .cartIcon { display: block; }
+  .cartCount { position: absolute; top: -4px; right: -4px; font-size: 11px; padding: 1px 6px; }
+  .search { order: 5; flex: 1 1 100%; border: 1px solid #E7E2DF; background: #F5F3F1; }
+  .searchBtn { display: none; }
+  .searchInput { background: transparent; height: 44px; }
+  .nav { display: none; }
+}

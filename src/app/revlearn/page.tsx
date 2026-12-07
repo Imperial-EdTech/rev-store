@@ -52,8 +52,7 @@ function MotivationalQuote({ name }: { name?: string }) {
 
 // ── RevStore carousel ──────────────────────────────────────────
 const AD_SLIDES = [
-  { id: "tdep", kicker: "Teacher Digital Empowerment Programme", headline: "Own a Rev Laptop from ₦15,000/month", sub: "Zero upfront. Bank-backed. Built for Nigerian teachers.", cta: "Apply now", href: "https://revstore.revrica.com/apply", bg: "linear-gradient(135deg,#1a0507 0%,#4a0e10 55%,#6b1518 100%)" },
-  { id: "ltbt", kicker: "Let There Be Teachers Laptop Scheme", headline: "Member of Let There Be Teachers?", sub: "Apply through your scheme for exclusive terms.", cta: "Apply as member", href: "https://revstore.revrica.com/apply", bg: "linear-gradient(135deg,#0d0920 0%,#1a1040 55%,#2d1a6e 100%)" },
+  { id: "laptops", kicker: "RevStore", headline: "Rev laptops for the classroom", sub: "Light, splash-resistant laptops for teachers and students.", cta: "Shop laptops", href: "https://revstore.revrica.com/products?category=laptops", bg: "linear-gradient(135deg,#1a0507 0%,#4a0e10 55%,#6b1518 100%)" },
   { id: "store", kicker: "RevStore", headline: "Tablets. Smartboards. Servers.", sub: "Browse the full range of Revrica hardware.", cta: "Browse devices", href: "https://revstore.revrica.com", bg: "linear-gradient(135deg,#061510 0%,#0d2a18 55%,#1a4a2a 100%)" },
 ];
 

@@ -6,6 +6,8 @@ import { invalidRequest, readJson, toResponse } from "@/lib/db";
 import { deleteSchema } from "./schema";
 import { deleteRow, saveRow, type ContentKind } from "./server";
 
+export const ADMIN_MAX_BODY_BYTES = 1024 * 1024;
+
 type Saved = Parameters<typeof saveRow>[0];
 
 /**
@@ -17,7 +19,7 @@ export function adminContentRoutes<K extends Saved>(kind: K, schema: z.ZodType<P
     async POST(request: Request) {
       const denied = await requireAdmin(request);
       if (denied) return denied;
-      const parsed = schema.safeParse(await readJson(request));
+      const parsed = schema.safeParse(await readJson(request, ADMIN_MAX_BODY_BYTES));
       if (!parsed.success) return invalidRequest(parsed.error, { withField: true });
       return toResponse(await saveRow(kind, parsed.data), () => ({ ok: true }));
     },

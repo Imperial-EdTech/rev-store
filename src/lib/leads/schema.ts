@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { interests, roles } from "@/lib/data";
 import {
-  FINANCING_INTEREST, SCHOOL_DEVICE_TYPES, SCHOOL_PURPOSES, SCHOOL_ROLES,
+  SCHOOL_DEVICE_TYPES, SCHOOL_PURPOSES, SCHOOL_ROLES,
   type SchoolDeviceTypeId, type SchoolPurposeId,
 } from "@/lib/school-enquiry";
 import type { LeadStatus } from "@/lib/statuses";
@@ -39,7 +39,6 @@ export const schoolLeadSchema = z.object({
   deviceTypes: z.array(z.enum(deviceTypeIds)).min(1, "Select at least one device type"),
   estimatedCount: optionalCount("Enter a whole number of devices"),
   purposes: z.array(z.enum(purposeIds)).min(1, "Select at least one purpose"),
-  financingInterest: z.enum(FINANCING_INTEREST).optional(),
   comments: optionalText(2000),
 });
 

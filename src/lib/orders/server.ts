@@ -1,5 +1,5 @@
 import "server-only";
-import { displayName, getProduct, isPurchasable } from "@/lib/catalog";
+import { displayName, getProduct, isMdmTracked, isPurchasable } from "@/lib/catalog";
 import { dbFailure, getDb, notConfigured, type Result } from "@/lib/db";
 import type { OrderStatus } from "@/lib/statuses";
 import type { Order, OrderLine, OrderRequest } from "./schema";
@@ -51,6 +51,8 @@ export async function saveOrder(request: OrderRequest): Promise<Result<{ ref: st
         phone: buyer.phone,
         fulfillment: buyer.fulfillment,
         address: buyer.fulfillment === "delivery" ? buyer.address : null,
+        // Only recorded when the order really has a tracked device.
+        mdm_consent: buyer.mdmConsent && request.items.some((i) => isMdmTracked(i.productId)),
       },
       lines: priced.value.lines.map((l) => ({
         product_id: l.productId,

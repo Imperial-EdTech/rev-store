@@ -1,10 +1,10 @@
 import "server-only";
 import { dbFailure, getDb, notConfigured, type Result } from "@/lib/db";
 
-export type StatusEntity = "order" | "application" | "lead";
+export type StatusEntity = "order" | "lead";
 
 /**
- * Changes the status of an order, application or lead. The database records
+ * Changes the status of an order or lead. The database records
  * the change (with who made it) in the person's activity timeline.
  *
  * `actor`: who made the change. Admin is one shared login for now, so this is

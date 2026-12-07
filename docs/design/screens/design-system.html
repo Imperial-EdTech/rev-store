@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revrica Store design: Design System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>body{margin:0}h1,h2{font-family:Sora,sans-serif;margin:0;letter-spacing:-0.02em}p{margin:0}</style>
+</head>
+<body>
+<div style="width: 1200px; height: 900px; box-sizing: border-box; padding: 56px; display: flex; flex-direction: column; gap: 36px; font-family: 'Plus Jakarta Sans', sans-serif; background: #F5F3F1; color: #171313">
+<h1 style="font-size: 36px">Revrica Store: final design system</h1>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 18px">Colour</h2>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 700">
+<div><div style="height: 96px; border-radius: 14px; background: #4A0E10; margin-bottom: 8px"></div>Rev maroon<br>#4A0E10</div>
+<div><div style="height: 96px; border-radius: 14px; background: #2A0708; margin-bottom: 8px"></div>Deep<br>#2A0708</div>
+<div><div style="height: 96px; border-radius: 14px; background: #FF6B1A; margin-bottom: 8px"></div>Buy orange<br>#FF6B1A</div>
+<div><div style="height: 96px; border-radius: 14px; background: #F3C46B; margin-bottom: 8px"></div>Festive gold<br>#F3C46B</div>
+<div><div style="height: 96px; border-radius: 14px; background: #171313; margin-bottom: 8px"></div>Ink<br>#171313</div>
+<div><div style="height: 96px; border-radius: 14px; background: #146C43; margin-bottom: 8px"></div>Stock green<br>#146C43</div>
+<div><div style="height: 96px; border-radius: 14px; background: #FFFFFF; border: 1px solid #D8D1CD; box-sizing: border-box; margin-bottom: 8px"></div>Card on<br>#F5F3F1</div>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 12px"><h2 style="font-size: 18px">Type</h2><p style="font-family: Sora, sans-serif; font-size: 52px; font-weight: 800; letter-spacing: -1px">Sora for headlines and prices</p><p style="font-size: 18px">Plus Jakarta Sans for body, labels and buttons.</p></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 18px">Buttons and badges</h2><div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-weight: 800"><span style="background: #FF6B1A; color: #1D0B02; padding: 16px 30px; border-radius: 999px">Add to cart</span><span style="background: #171313; color: #fff; padding: 16px 30px; border-radius: 999px">View product</span><span style="border: 1.5px solid #171313; padding: 14.5px 28px; border-radius: 999px">Request quote</span><span style="background: #4A0E10; color: #F3C46B; padding: 8px 14px; border-radius: 999px; font-size: 13px">−20%</span><span style="background: #E4F2EA; color: #146C43; padding: 8px 14px; border-radius: 999px; font-size: 13px">In stock</span></div></section>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="font-size: 18px">Rules</h2><p>Orange means buy. Gold is only for the Christmas sale and comes off afterwards.</p><p>Product photos sit on a quiet stage; cards have 20 to 28 px corners and no heavy shadows.</p><p>Touch targets are at least 44 px. Text in [brackets] is information still needed from you.</p></section>
+</div>
+<script>
+(function () {
+  function tick() {
+    var left = Math.max(0, new Date('2026-12-22T23:59:59+01:00') - Date.now());
+    var v = { days: Math.floor(left / 86400000), hours: Math.floor(left / 3600000) % 24, mins: Math.floor(left / 60000) % 60 };
+    document.querySelectorAll('[data-countdown]').forEach(function (el) {
+      el.textContent = String(v[el.dataset.countdown]).padStart(2, '0');
+    });
+  }
+  tick(); setInterval(tick, 30000);
+})();
+</script>
+</body>
+</html>
