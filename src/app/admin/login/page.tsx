@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import { SiteHeader } from "@/components/shell";
+import { AdminHeader } from "@/components/admin/admin-header";
 
 /** Only same-site paths are allowed as a return destination (prevents open redirects). */
 function safeNext(value: string | null): string {
@@ -41,7 +41,7 @@ function AdminLogin() {
 
   return (
     <>
-      <SiteHeader />
+      <AdminHeader signOut={false} />
       <main className="maroon-glow relative flex min-h-screen items-center py-16">
         <div className="noise-overlay" />
         <section className="container-x relative z-10">
@@ -49,7 +49,7 @@ function AdminLogin() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-rev-orange">Revrica Admin</p>
             <h1 className="mt-3 font-display text-3xl font-extrabold text-slate-ink">Sign in</h1>
             <p className="mt-3 leading-7 text-slate-body">
-              Enter the admin password to manage orders, leads and RevLearn content.
+              Enter the admin password to manage orders, applications, leads and RevLearn content.
             </p>
             <form className="mt-6 space-y-4" onSubmit={onSubmit}>
               <label className="block">
