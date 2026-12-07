@@ -2336,3 +2336,8 @@ details[open] > .rv-faq-q::after {
     transform: scale(1.03);
   }
 }
+
+/* No white strip under the footer: it sticks to the bottom on short pages and the page behind it matches */
+.rv-footer { margin-top: auto; }
+html:has(.rv-page) { background: #2a0708; }
+.rv-page { background: var(--bg); }
