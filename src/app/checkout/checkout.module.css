@@ -1,3 +1,7 @@
+.sentCheck { display: grid; gap: 10px; justify-items: start; margin-top: 16px; padding: 16px; border: 1px solid var(--rs-line-strong); border-radius: var(--rs-radius); background: var(--rs-warn-tint); color: var(--rs-ink-2); font-size: 14px; }
+.sentCheck p { margin: 0; }
+.sentCheck small { color: var(--rs-ink-2); }
+
 .page {
   min-height: 100vh; background: var(--rs-page); color: var(--rs-ink);
   color-scheme: light; font-family: var(--font-sans);

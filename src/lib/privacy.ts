@@ -10,7 +10,7 @@ import { CONTACT } from "@/lib/contact";
  * NOMINATION_NOTICE_VERSION in src/lib/nominations/schema.ts.
  */
 export const PRIVACY = {
-  lastUpdated: "8 October 2026",
+  lastUpdated: "3 December 2026",
   /** CONFIRM: the legal entity that decides why and how the data is used (the "data controller"). */
   controller: "Revrica Technologies Limited",
   /** Partner named alongside the controller in campaign copy. */

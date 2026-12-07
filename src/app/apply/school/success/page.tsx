@@ -43,7 +43,7 @@ export default function SchoolSuccessPage() {
             transition={{ duration: 0.5, delay: 0.18, ease: E }}
             style={{ fontSize: 15, color: "rgba(255,255,255,0.58)", lineHeight: 1.7, margin: "0 0 40px", maxWidth: 480, marginLeft: "auto", marginRight: "auto" }}
           >
-            Thank you for submitting your school&apos;s details. Our team will review what you need and reach out within one business day with device options, pricing and financing details.
+            Thank you for submitting your school&apos;s details. Our team will review what you need and reach out within one business day with device options and pricing.
           </motion.p>
 
           {/* Tech audit CTA card */}

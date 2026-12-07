@@ -1,12 +1,13 @@
 "use client";
 
-import { Award, ClipboardCheck, GraduationCap, LogOut, ShoppingBag, Users } from "lucide-react";
+import { Award, ClipboardCheck, GraduationCap, LogOut, MessageSquare, ShoppingBag, Users } from "lucide-react";
 import { useState } from "react";
 import { ApplicationsView } from "@/components/admin/applications-view";
+import { CommunityView } from "@/components/admin/community-view";
 import { LeadsView } from "@/components/admin/leads-view";
 import { NominationsView } from "@/components/admin/nominations-view";
 import { OrdersView } from "@/components/admin/orders-view";
-import { SiteHeader } from "@/components/shell";
+import { AdminHeader } from "@/components/admin/header";
 import { TechAuditView } from "@/components/tech-audit-view";
 import { signOutAdmin } from "@/lib/admin-fetch";
 
@@ -16,6 +17,7 @@ const TABS = [
   { id: "leads", label: "Leads", Icon: Users },
   { id: "tech-audit", label: "Tech Audit", Icon: ClipboardCheck },
   { id: "nominations", label: "Nominations", Icon: Award },
+  { id: "community", label: "Community", Icon: MessageSquare },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -28,7 +30,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <SiteHeader />
+      <AdminHeader />
       <main className="maroon-glow relative min-h-screen py-10">
         <div className="noise-overlay" />
         <div className="container-x relative z-10">
@@ -36,7 +38,7 @@ export default function AdminPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-rev-orange">Revrica Admin</p>
               <h1 className="mt-3 font-display text-4xl font-extrabold text-white md:text-5xl">Dashboard</h1>
-              <p className="mt-2 text-sm text-white/50">Orders, financing applications, leads, tech audits and teacher nominations in one place.</p>
+              <p className="mt-2 text-sm text-white/50">Orders, leads, tech audits, teacher nominations, community posts and past financing applications in one place.</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-white/12 bg-white/5 p-1.5" role="tablist">
@@ -69,6 +71,7 @@ export default function AdminPage() {
             {tab === "leads" && <LeadsView />}
             {tab === "tech-audit" && <TechAuditView />}
             {tab === "nominations" && <NominationsView />}
+            {tab === "community" && <CommunityView />}
           </div>
         </div>
       </main>

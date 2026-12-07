@@ -38,8 +38,9 @@ export async function submitTechAudit(s: TechAuditSubmission): Promise<Result<{ 
   return { ok: true, value: { id: data.id as string } };
 }
 
+// `*` so audits still load before 20261203000000_security_hardening.sql adds submitted_contact.
 const AUDIT_SELECT = `
-  id, contact_role, device_estimate, answers, triggered_products, top_products, section_gaps, notes, created_at,
+  *,
   contacts ( full_name, email, phone ),
   organizations ( name )`;
 
@@ -49,6 +50,7 @@ type AuditRow = {
   section_gaps: TechAuditRequest["sectionGaps"]; notes: string | null; created_at: string;
   contacts: { full_name: string; email: string | null; phone: string | null };
   organizations: { name: string } | null;
+  submitted_contact?: { name: string | null; phone: string | null } | null;
 };
 
 /** Mapped to the shape the existing tech-audit screens use. */
@@ -56,9 +58,9 @@ function toRequest(r: AuditRow): TechAuditRequest {
   return {
     id: r.id,
     schoolName: r.organizations?.name ?? "",
-    contactName: r.contacts.full_name,
+    contactName: r.submitted_contact?.name ?? r.contacts.full_name,
     email: r.contacts.email ?? "",
-    phone: r.contacts.phone ?? "",
+    phone: r.submitted_contact?.phone ?? r.contacts.phone ?? "",
     role: r.contact_role as TechAuditRequest["role"],
     deviceEstimate: r.device_estimate,
     answers: r.answers,

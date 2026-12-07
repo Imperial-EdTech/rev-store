@@ -1,5 +1,4 @@
 import "server-only";
-import { PARTNERS, type Partner } from "@/lib/partners";
 import { sessionSecretProblem } from "./session";
 
 /**
@@ -38,16 +37,7 @@ export async function checkAdminPassword(input: string): Promise<boolean> {
   return safeEqual(input, expected);
 }
 
-/** Returns the partner whose passcode matches, or null. Partners with no passcode set are skipped. */
-export async function findPartnerByPasscode(input: string): Promise<Partner | null> {
-  for (const partner of PARTNERS) {
-    const expected = process.env[partner.passcodeEnv];
-    if (expected && (await safeEqual(input, expected))) return partner;
-  }
-  return null;
-}
-
-/** Slows down wrong guesses. Not a substitute for real rate limiting (see README note). */
+/** Slows down wrong guesses. Not a substitute for real rate limiting. */
 export function failedLoginDelay(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 600));
 }

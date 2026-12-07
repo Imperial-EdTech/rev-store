@@ -1,6 +1,4 @@
 export const interests = [
-  "Teacher Empowerment Program",
-  "Laptop Financing",
   "Buy a Laptop Outright",
   "Tablets",
   "Smartboards",

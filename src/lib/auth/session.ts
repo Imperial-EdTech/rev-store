@@ -1,5 +1,5 @@
 /**
- * Signed session tokens for the admin dashboard and the partner portal.
+ * Signed session tokens for the admin dashboard.
  *
  * A token is `<payload>.<signature>`: base64url JSON plus an HMAC-SHA256 of it,
  * keyed with AUTH_SESSION_SECRET. The browser holds it in an httpOnly cookie,
@@ -10,15 +10,12 @@
  * is ever valid.
  */
 
-export type Session =
-  | { role: "admin"; exp: number }
-  | { role: "partner"; partnerId: string; exp: number };
+export type Session = { role: "admin"; exp: number };
 
-/** Session payload as supplied by the caller: every Session variant minus `exp`. */
-export type SessionClaims = Session extends infer S ? (S extends Session ? Omit<S, "exp"> : never) : never;
+/** Session payload as supplied by the caller. */
+export type SessionClaims = Omit<Session, "exp">;
 
 export const ADMIN_COOKIE = "rs_admin_session";
-export const PARTNER_COOKIE = "rs_partner_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 
 const encoder = new TextEncoder();
@@ -63,7 +60,7 @@ function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
 export async function signSession(claims: SessionClaims): Promise<string> {
   const key = await hmacKey("sign");
   if (!key) throw new Error(sessionSecretProblem() ?? "AUTH_SESSION_SECRET is not usable.");
-  const payload: Session = { ...claims, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS } as Session;
+  const payload: Session = { ...claims, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS };
   const body = toBase64Url(encoder.encode(JSON.stringify(payload)));
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(body)));
   return `${body}.${toBase64Url(sig)}`;
@@ -84,7 +81,7 @@ export async function verifySession(token: string | undefined | null): Promise<S
     if (!ok) return null;
     const session = JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as Session;
     if (typeof session.exp !== "number" || session.exp < Date.now() / 1000) return null;
-    if (session.role !== "admin" && session.role !== "partner") return null;
+    if (session.role !== "admin") return null;
     return session;
   } catch {
     return null;

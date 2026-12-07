@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import { SiteHeader } from "@/components/shell";
+import { AdminHeader } from "@/components/admin/header";
 
 /** Only same-site paths are allowed as a return destination (prevents open redirects). */
 function safeNext(value: string | null): string {
@@ -41,7 +41,7 @@ function AdminLogin() {
 
   return (
     <>
-      <SiteHeader />
+      <AdminHeader />
       <main className="maroon-glow relative flex min-h-screen items-center py-16">
         <div className="noise-overlay" />
         <section className="container-x relative z-10">

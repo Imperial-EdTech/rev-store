@@ -14,18 +14,6 @@ export type CategoryId = "laptops" | "tablets" | "mini-pcs" | "all-in-ones";
 
 export type Spec = { label: string; value: string };
 
-/**
- * One Teacher Empowerment repayment option. Figures are the programme's
- * published numbers, not recalculated here.
- */
-export type FinancingPlan = {
-  months: number;
-  /** Monthly repayment in naira (kobo precision). */
-  monthly: number;
-  /** Programme profit rate over the whole term, as published. */
-  rate: string;
-};
-
 export type Product = {
   /** URL-safe, stable id. Used in /products/[id] and in saved carts; never rename. */
   id: string;
@@ -44,8 +32,6 @@ export type Product = {
   specs: Spec[];
   /** Short spec line for cards; falls back to processor, memory, storage. */
   summary?: string;
-  /** Teacher Empowerment Programme repayment plans. Presence = eligible for financing. */
-  financing?: FinancingPlan[];
 };
 
 export const CATEGORIES: { id: CategoryId; label: string; singular: string }[] = [
@@ -59,8 +45,7 @@ const IMG = (file: string) => `/devices/catalog/${file}.webp`;
 
 export const PRODUCTS: readonly Product[] = [
   // ── Rev devices (own brand) ────────────────────────────────
-  // Laptop specs and repayment plans: Teacher Empowerment programme.
-  // Tablet specs: previous product pages.
+  // Laptop and tablet specs: previous product pages and programme material.
   {
     id: "orion",
     name: "Rev Orion 12″",
@@ -70,11 +55,6 @@ export const PRODUCTS: readonly Product[] = [
     stock: "in_stock",
     image: "/devices/rev_orion_laptop.png",
     summary: "Intel Celeron N4020, 4GB RAM, 128GB eMMC, Windows 11",
-    financing: [
-      { months: 12, monthly: 34_120.49, rate: "16.98%" },
-      { months: 24, monthly: 19_569.49, rate: "34.19%" },
-      { months: 36, monthly: 14_858.05, rate: "52.83%" },
-    ],
     specs: [
       { label: "Display", value: "11.6″ HD LCD (1366 × 768)" },
       { label: "Processor", value: "Intel® Celeron N4020 (up to 2.8GHz)" },
@@ -100,11 +80,6 @@ export const PRODUCTS: readonly Product[] = [
     stock: "in_stock",
     image: "/devices/rev_orion_laptop.png", // Same photo as the Orion until an Aelia photo exists.
     summary: "Intel Celeron N4020, 4GB RAM, 128GB eMMC, Windows 11",
-    financing: [
-      { months: 12, monthly: 38_993.33, rate: "16.98%" },
-      { months: 24, monthly: 22_365.0, rate: "34.19%" },
-      { months: 36, monthly: 16_981.11, rate: "52.83%" },
-    ],
     specs: [
       { label: "Display", value: "14.0″ HD LCD (1366 × 768)" },
       { label: "Processor", value: "Intel® Celeron N4020 (up to 2.8GHz)" },
@@ -394,11 +369,6 @@ export function discountPercent(p: Product): number {
   return Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100);
 }
 
-/** Lowest monthly repayment across a product's plans, if it's financeable. */
-export function lowestMonthly(p: Product): FinancingPlan | undefined {
-  return p.financing?.reduce((low, plan) => (plan.monthly < low.monthly ? plan : low));
-}
-
 export function specValue(p: Product, label: string): string | undefined {
   return p.specs.find((s) => s.label === label)?.value;
 }
@@ -435,7 +405,7 @@ const NAIRA_KOBO = new Intl.NumberFormat("en-NG", {
   maximumFractionDigits: 2,
 });
 
-/** Naira with kobo, e.g. "₦34,120.49". For repayment figures, which aren't whole naira. */
+/** Naira with kobo, e.g. "₦34,120.49". For past repayment figures in the admin dashboard. */
 export function formatNairaKobo(amount: number): string {
   return NAIRA_KOBO.format(amount);
 }

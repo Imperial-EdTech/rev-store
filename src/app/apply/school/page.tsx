@@ -5,7 +5,7 @@
 //
 // Short, purposeful form for school owners / administrators.
 // Captures: contact, school name, role, devices needed,
-// purpose, financing interest, comments.
+// purpose, comments.
 // Submits to /api/leads → /apply/school/success.
 // ═══════════════════════════════════════════════════════════════
 
@@ -58,7 +58,6 @@ export default function SchoolApplyPage() {
     deviceTypes: [] as string[],
     estimatedCount: "",
     purposes: [] as string[],
-    financingInterest: "" as "" | "yes" | "no" | "maybe",
     comments: "",
   });
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
@@ -89,7 +88,6 @@ export default function SchoolApplyPage() {
       deviceTypes: form.deviceTypes,
       estimatedCount: form.estimatedCount,
       purposes: form.purposes,
-      financingInterest: form.financingInterest || undefined,
       comments: form.comments,
     };
   }
@@ -145,7 +143,7 @@ export default function SchoolApplyPage() {
             Let&apos;s equip your school.
           </h1>
           <p style={{ fontSize: 14.5, color: "rgba(255,255,255,0.5)", lineHeight: 1.65, margin: "0 0 36px", maxWidth: 500 }}>
-            Tell us what you need. We&apos;ll reach out within one business day with options, pricing and available financing.
+            Tell us what you need. We&apos;ll reach out within one business day with options and pricing.
           </p>
 
           {/* Form card */}
@@ -235,30 +233,7 @@ export default function SchoolApplyPage() {
                 </div>
               </div>
 
-              {/* Section 4: Financing */}
-              <div>
-                <p style={{ fontFamily: SORA, fontWeight: 800, fontSize: 15, color: "#111", margin: "0 0 6px" }}>
-                  4. Are you interested in our financing option?
-                </p>
-                <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px" }}>
-                  Buy Now, Pay Later — spread the cost of devices over 12, 24 or 36 months.
-                </p>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  {(["yes", "maybe", "no"] as const).map(opt => {
-                    const labels = { yes: "Yes, definitely", maybe: "I'd like to know more", no: "Prefer to pay outright" };
-                    const checked = form.financingInterest === opt;
-                    return (
-                      <button key={opt} type="button" onClick={() => setF("financingInterest", opt)}
-                        style={{ height: 40, padding: "0 18px", borderRadius: 100, border: checked ? "2px solid #581319" : "2px solid #e8e8e8", background: checked ? "#581319" : "#fff", color: checked ? "#fff" : "#374151", fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.18s", display: "flex", alignItems: "center", gap: 7 }}>
-                        {checked && <Check size={12} strokeWidth={3} />}
-                        {labels[opt]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Section 5: Comments */}
+              {/* Section 4: Comments */}
               <Field label="Anything else we should know?" optional>
                 <textarea
                   style={{ ...inp, height: "auto", minHeight: 90, padding: "12px 14px", resize: "vertical" }}

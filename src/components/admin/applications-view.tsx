@@ -1,21 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { APPLICANT_TYPE_LABEL, type FinancingApplication } from "@/lib/applications/schema";
+import { APPLICANT_TYPE_LABEL, type FinancingApplication } from "@/lib/applications/types";
 import { formatNairaKobo } from "@/lib/catalog";
 import { APPLICATION_STATUS, type ApplicationStatus } from "@/lib/statuses";
 import {
-  ContactCell, EmptyState, ErrorState, FilterPill, LoadingState, Panel, StatCard, StatusSelect, Table,
-  exportToExcel, formatDate, patchStatus, useAdminList,
+  ContactCell, EmptyState, ErrorState, FilterPill, LoadingState, Panel, StatCard, Table,
+  exportToExcel, formatDate, useAdminList,
 } from "./kit";
 
 type Pathway = FinancingApplication["applicantType"] | "all";
 
 const answer = (a: FinancingApplication, key: string) => (typeof a.answers[key] === "string" ? (a.answers[key] as string) : "");
 
-/** Admin → Applications: financing applications and their review status. */
+/** Admin → Applications: past financing applications, read-only. */
 export function ApplicationsView() {
-  const { load, reload, setData } = useAdminList<FinancingApplication>("/api/admin/applications", "applications");
+  const { load, reload } = useAdminList<FinancingApplication>("/api/admin/applications", "applications");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<ApplicationStatus | "all">("all");
   const [pathway, setPathway] = useState<Pathway>("all");
@@ -36,13 +36,6 @@ export function ApplicationsView() {
         .join(" ").toLowerCase().includes(q)));
   }, [apps, query, status, pathway]);
 
-  async function update(id: string, next: ApplicationStatus) {
-    const body = await patchStatus(`/api/admin/applications/${id}`, next);
-    if (!body?.application) return false;
-    setData((list) => list.map((a) => (a.id === id ? (body.application as FinancingApplication) : a)));
-    return true;
-  }
-
   if (load.state === "loading") return <LoadingState label="Loading applications…" />;
   if (load.state === "error") return <ErrorState message={load.error} onRetry={reload} />;
 
@@ -50,6 +43,8 @@ export function ApplicationsView() {
 
   return (
     <div className="space-y-5">
+      <p className="text-sm text-white/55">Financing is no longer offered on the site. These past applications are kept for reference and export.</p>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Applications" value={apps.length} />
         <StatCard label="To review" value={counts.submitted + counts.under_review + counts.documents_requested} sub="Submitted, reviewing or waiting on documents" />
@@ -93,7 +88,7 @@ export function ApplicationsView() {
         query={query}
       >
         {apps.length === 0 ? (
-          <EmptyState body="Teacher Empowerment applications appear here as they're submitted." title="No applications yet" />
+          <EmptyState body="Financing is no longer offered, so no new applications arrive here." title="No past applications" />
         ) : filtered.length === 0 ? (
           <p className="p-10 text-center text-sm text-slate-body">No applications match this filter.</p>
         ) : (
@@ -129,14 +124,8 @@ export function ApplicationsView() {
                   {answer(a, "whyLaptop") && <p className="mt-1 line-clamp-3 italic" title={answer(a, "whyLaptop")}>“{answer(a, "whyLaptop")}”</p>}
                 </td>
                 <td className="w-[210px] px-5 py-4">
-                  <StatusSelect
-                    changedAt={a.statusChangedAt}
-                    label={`Status for application ${a.ref}`}
-                    onChange={(next) => update(a.id, next)}
-                    options={APPLICATION_STATUS.list}
-                    tone={APPLICATION_STATUS.tone}
-                    value={a.status}
-                  />
+                  <p className="font-bold text-slate-ink">{APPLICATION_STATUS.label(a.status)}</p>
+                  <p className="mt-1 text-xs text-slate-body/60">Since {formatDate(a.statusChangedAt)}</p>
                 </td>
               </tr>
             ))}

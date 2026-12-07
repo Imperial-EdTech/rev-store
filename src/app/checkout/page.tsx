@@ -5,10 +5,11 @@ import {
   ArrowLeft, Check, CheckCircle2, ChevronRight, Copy, Mail, MessageCircle, Package, Truck,
 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { clsx } from "clsx";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { useCart } from "@/lib/cart/cart-context";
+import { useCheckoutSession, type OrderSnapshot } from "@/lib/checkout/use-checkout-session";
 import { displayName, formatNaira } from "@/lib/catalog";
 import { BANK_ACCOUNT, CONTACT, mailtoLink, whatsappLink } from "@/lib/contact";
 import { buyerSchema, type Buyer, type OrderLine } from "@/lib/orders/schema";
@@ -18,10 +19,9 @@ import styles from "./checkout.module.css";
 // ─── Types ────────────────────────────────────────────────────
 type BuyerErrors = Partial<Record<keyof Buyer, string>>;
 
-/** The saved order as confirmed by the server (prices recalculated there). */
-type OrderSnapshot = { ref: string; lines: OrderLine[]; total: number };
+/** What the confirmation screen shows after the cart and saved checkout are cleared. */
+type Sent = { order: OrderSnapshot; buyer: Buyer; message: string };
 
-const EMPTY_BUYER: Buyer = { name: "", phone: "", email: "", fulfillment: "pickup", address: "" };
 const STEPS = ["Your details", "Payment", "Confirmation"] as const;
 
 // ─── Helpers ──────────────────────────────────────────────────
@@ -95,20 +95,18 @@ function Field({
 // ─── Page ─────────────────────────────────────────────────────
 export default function CheckoutPage() {
   const cart = useCart();
-  const [buyer, setBuyer] = useState<Buyer>(EMPTY_BUYER);
+  const checkout = useCheckoutSession(cart);
   const [errors, setErrors] = useState<BuyerErrors>({});
-  const [order, setOrder] = useState<OrderSnapshot | null>(null);
-  const [done, setDone] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  // One key per checkout visit: resubmitting after "Edit details" updates the
-  // same order on the server instead of creating a duplicate.
-  const clientKey = useRef<string | null>(null);
 
-  const step = done ? 2 : order ? 1 : 0;
+  const buyer = sent?.buyer ?? checkout.buyer;
+  const order = sent?.order ?? checkout.order;
+  const step = sent ? 2 : order ? 1 : 0;
 
   function update<K extends keyof Buyer>(key: K, value: Buyer[K]) {
-    setBuyer((b) => ({ ...b, [key]: value }));
+    checkout.setBuyer(key, value);
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
@@ -127,24 +125,29 @@ export default function CheckoutPage() {
     }
     setErrors({});
 
-    clientKey.current ??= crypto.randomUUID();
+    // One key per checkout: resubmitting after "Edit details" or a refresh
+    // updates the same order on the server instead of creating a duplicate.
+    const clientKey = checkout.clientKey ?? crypto.randomUUID();
+    checkout.update({ clientKey });
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          clientKey: clientKey.current,
+          clientKey,
           buyer: parsed.data,
           items: cart.items.map((i) => ({ productId: i.product.id, qty: i.qty })),
         }),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body?.order) {
+        // 409: that order is already confirmed (or an item changed), so the next try starts afresh.
+        if (res.status === 409) checkout.update({ clientKey: null });
         setSubmitError(body?.error ?? "We couldn’t place your order. Please try again.");
         return;
       }
-      setOrder({ ref: body.order.ref, lines: body.order.items, total: body.order.total });
+      checkout.update({ order: { ref: body.order.ref, lines: body.order.items, total: body.order.total }, opened: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setSubmitError("We couldn’t reach our server. Check your connection and try again.");
@@ -153,14 +156,21 @@ export default function CheckoutPage() {
     }
   }
 
-  /** The order is complete once the confirmation is sent, so the cart can be emptied. */
-  function markSent() {
+  /** Opening WhatsApp or email doesn't mean it was sent, so nothing is cleared yet. */
+  function markOpened() {
+    checkout.update({ opened: true });
+  }
+
+  /** The customer says it's sent: only now are the cart and saved checkout emptied. */
+  function confirmSent() {
+    if (!order) return;
+    setSent({ order, buyer, message: buildOrderMessage(order, buyer) });
     cart.clear();
-    setDone(true);
+    checkout.reset();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const message = order ? buildOrderMessage(order, buyer) : "";
+  const message = sent?.message ?? (order ? buildOrderMessage(order, buyer) : "");
   // Used only if saving the order fails, so the customer can still reach us.
   const fallbackMessage = [
     "Hi Revrica! I'd like to order:",
@@ -172,7 +182,7 @@ export default function CheckoutPage() {
   const mailHref = order ? mailtoLink(`RevStore order ${order.ref}`, message) : "#";
 
   // ── Guards ──
-  if (!cart.hydrated && !order) {
+  if (!checkout.ready) {
     return (
       <div className={styles.page}>
         <StorefrontHeader showInfoBar={false} />
@@ -353,17 +363,27 @@ export default function CheckoutPage() {
                   )}
 
                   <div className={styles.sendButtons}>
-                    <a className={styles.whatsappButton} href={waHref} onClick={markSent} rel="noopener noreferrer" target="_blank">
+                    <a className={styles.whatsappButton} href={waHref} onClick={markOpened} rel="noopener noreferrer" target="_blank">
                       <MessageCircle aria-hidden size={18} />
                       {BANK_ACCOUNT ? "I’ve paid, send confirmation on WhatsApp" : "Send order on WhatsApp"}
                     </a>
-                    <a className={styles.secondaryButton} href={mailHref} onClick={markSent}>
+                    <a className={styles.secondaryButton} href={mailHref} onClick={markOpened}>
                       <Mail aria-hidden size={16} /> Send by email instead
                     </a>
                   </div>
 
+                  {checkout.opened && (
+                    <div className={styles.sentCheck} role="status">
+                      <p><strong>Did your message send?</strong> We can only process your order once we receive it.</p>
+                      <button className={styles.primaryButton} onClick={confirmSent} type="button">
+                        <Check aria-hidden size={16} /> Yes, I’ve sent it
+                      </button>
+                      <small>Not yet? Use a button above to try again. Your cart is still saved.</small>
+                    </div>
+                  )}
+
                   <div className={styles.actions}>
-                    <button className={styles.backLink} onClick={() => setOrder(null)} type="button">
+                    <button className={styles.backLink} onClick={() => checkout.update({ order: null, opened: false })} type="button">
                       <ArrowLeft aria-hidden size={15} /> Edit details
                     </button>
                   </div>
@@ -376,7 +396,7 @@ export default function CheckoutPage() {
                   <CheckCircle2 aria-hidden className={styles.doneIcon} size={44} />
                   <h2 className={styles.cardTitle}>Order {order.ref} sent</h2>
                   <p className={styles.cardLead}>
-                    We’ve opened your confirmation message. Once you send it, our team will reply on WhatsApp to confirm
+                    Thank you. Once your message reaches us, our team will reply to confirm
                     your order{buyer.fulfillment === "delivery" ? " and delivery" : " and pickup"}.
                   </p>
                   <p className={styles.resend}>

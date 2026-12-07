@@ -5,13 +5,11 @@ import { clsx } from "clsx";
 import { useCart } from "@/lib/cart/cart-context";
 import { BULK_ORDER_LABEL, discountPercent, formatNaira, isPurchasable, type Product } from "@/lib/catalog";
 import { ProductAction, QtyStepper } from "./primitives";
-import { RepaymentPlans } from "./RepaymentPlans";
 import styles from "./purchase.module.css";
 
 /**
- * Price, quantity, buy/enquire button and (for financeable products) the
- * repayment plans. Shared by the product page and the quick-view modal so
- * both always behave the same.
+ * Price, quantity and buy/enquire button. Shared by the product page and the
+ * quick-view modal so both always behave the same.
  */
 export function PurchasePanel({ product, compact = false }: { product: Product; compact?: boolean }) {
   const cart = useCart();
@@ -60,8 +58,6 @@ export function PurchasePanel({ product, compact = false }: { product: Product; 
           <ProductAction product={product} qty={qtyToAdd} size="lg" />
         </div>
       </div>
-
-      {product.financing && <RepaymentPlans compact={compact} product={product} />}
     </div>
   );
 }

@@ -25,7 +25,6 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SiteHeader } from "@/components/shell";
 import { adminFetch } from "@/lib/admin-fetch";
 import { allQuestions, auditSections, type AuditOption } from "@/lib/audit-data";
 import { scoreAudit, sectionPriority, type AuditScore } from "@/lib/audit-scoring";

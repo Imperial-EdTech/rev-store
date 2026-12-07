@@ -1,20 +1,12 @@
 "use client";
 
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { RevricaLogo } from "@/components/brand";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, whatsappLink } from "@/lib/contact";
 
 const MAROON = "#4a0e10";
 
 const FOOTER_LINKS = {
-  "Customer Service": [
-    ["FAQ",                "/faq"],
-    ["Warranty Policy",    "/warranty"],
-    ["Privacy Policy",     "/privacy"],
-    ["Terms & Conditions", "/terms"],
-  ],
   "Shop": [
     ["All Products",  "/products"],
     ["Laptops",       "/products?category=laptops"],
@@ -22,12 +14,16 @@ const FOOTER_LINKS = {
     ["All-in-Ones",   "/products?category=all-in-ones"],
     ["Mini PCs",      "/products?category=mini-pcs"],
   ],
-  "Information": [
-    ["About Us",             "/about"],
-    ["Teacher Empowerment",  "/teacher-empowerment"],
-    ["Apply for Financing",  "/apply"],
-    ["Find a Store",         "#"],
-    ["Contact Us",           "#"],
+  "Schools & Teachers": [
+    ["School Orders",       "/apply/school"],
+    ["Free Tech Audit",     "/tech-audit"],
+    ["Nominate a Teacher",  "/nominate-a-teacher"],
+    ["Join the Waitlist",   "/early-access"],
+  ],
+  "Customer Service": [
+    ["Chat on WhatsApp",  whatsappLink("Hi Revrica, I have a question about RevStore.")],
+    ["Email Support",     `mailto:${CONTACT.supportEmail}`],
+    ["Privacy Policy",    "/privacy"],
   ],
 };
 
@@ -35,14 +31,10 @@ const FOOTER_LINKS = {
  * Shared storefront footer — matches the homepage design exactly.
  *
  * Layout:
- *   1. White main body   — brand column (logo · phone · address · socials)
- *                          + Customer Service / Shop / Information link columns
- *   2. Light grey bottom bar — copyright + payment badges
+ *   1. White main body   — brand column (logo · phone · address) + link columns
+ *   2. Light grey bottom bar — copyright
  */
 export function StorefrontFooter() {
-  const [email,      setEmail]      = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
   return (
     <footer style={{ fontFamily: "'Plus Jakarta Sans','Inter Variable',ui-sans-serif,system-ui" }}>
 
@@ -87,70 +79,6 @@ export function StorefrontFooter() {
                 <a href={`mailto:${CONTACT.supportEmail}`} style={{ color: "inherit", textDecoration: "none" }}>{CONTACT.supportEmail}</a>
               </p>
             </div>
-
-            {/* Newsletter */}
-            <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "#111", margin: "0 0 10px" }}>Newsletter</p>
-              <div style={{ display: "flex" }}>
-                <input
-                  type="email"
-                  placeholder="Your email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  onKeyDown={e => { if (e.key === "Enter" && email) setSubscribed(true); }}
-                  style={{
-                    flex: 1, height: 40,
-                    borderRadius: "100px 0 0 100px",
-                    border: "1.5px solid #e8e8e8",
-                    borderRight: "none",
-                    background: "#fafafa",
-                    padding: "0 14px",
-                    fontSize: 12.5, color: "#374151", outline: "none",
-                    boxSizing: "border-box",
-                  }}
-                />
-                <button
-                  onClick={() => { if (email) setSubscribed(true); }}
-                  type="button"
-                  style={{
-                    height: 40, padding: "0 16px",
-                    borderRadius: "0 100px 100px 0",
-                    border: "1.5px solid #e8e8e8",
-                    borderLeft: "none",
-                    background: MAROON,
-                    color: "#fff",
-                    fontSize: 11.5, fontWeight: 800,
-                    cursor: "pointer",
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  {subscribed ? "Done ✓" : "Subscribe"}
-                </button>
-              </div>
-            </div>
-
-            {/* Social icons */}
-            <div style={{ display: "flex", gap: 8 }}>
-              {[
-                { Icon: Facebook,  label: "Facebook" },
-                { Icon: Instagram, label: "Instagram" },
-                { Icon: Twitter,   label: "X / Twitter" },
-                { Icon: Youtube,   label: "YouTube" },
-              ].map(({ Icon, label }) => (
-                <a key={label} href="#" aria-label={label}
-                  style={{
-                    width: 36, height: 36, borderRadius: "50%",
-                    background: "#374151",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    textDecoration: "none", flexShrink: 0,
-                  }}>
-                  <Icon size={15} color="#fff" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Link columns */}
@@ -189,29 +117,6 @@ export function StorefrontFooter() {
           <p style={{ fontSize: 12.5, color: "#9ca3af", margin: 0 }}>
             © {new Date().getFullYear()} RevStore by Revrica — All rights reserved
           </p>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {[
-              { name: "Paystack",    initial: "P" },
-              { name: "Flutterwave", initial: "F" },
-            ].map(({ name, initial }) => (
-              <div key={name} style={{
-                display: "flex", alignItems: "center", gap: 6,
-                padding: "5px 12px", background: "#fff",
-                borderRadius: 7, border: "1px solid #e8e8e8",
-              }}>
-                <div style={{
-                  width: 18, height: 18, borderRadius: 4,
-                  background: MAROON,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}>
-                  <span style={{ fontSize: 9, fontWeight: 900, color: "#fff" }}>{initial}</span>
-                </div>
-                <span style={{ fontSize: 11.5, fontWeight: 800, color: "#374151", letterSpacing: "0.02em" }}>
-                  {name}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
