@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Headset, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -138,16 +138,16 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
         touchX.current = e.touches[0].clientX;
         setPaused(true);
       }}
-      style={{ display: "grid" }}
     >
+      <div className="rv-track" style={{ transform: `translateX(-${i * 100}%)` }}>
       {list.map((s, n) => (
         <div
           aria-hidden={n !== i}
           aria-label={`${n + 1} of ${list.length}`}
           aria-roledescription="slide"
-          className="rv-slide"
+          className={`rv-slide${n === i ? " is-active" : ""}`}
           key={s.title}
-          style={{ background: s.bg, gridArea: "1 / 1", opacity: n === i ? 1 : 0, transition: "opacity .4s", pointerEvents: n === i ? "auto" : "none" }}
+          style={{ background: s.bg, pointerEvents: n === i ? "auto" : "none" }}
         >
           <div className="rv-slide-glow" />
           <div className="rv-slide-inner">
@@ -164,6 +164,7 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
           {christmas && s.ornament && <Ornament bottom={s.ornament[1]} top={s.ornament[0]} />}
         </div>
       ))}
+      </div>
       {christmas && <Snow />}
       <button aria-label="Previous offer" className="rv-arrow" onClick={() => go(i - 1)} style={{ left: 8 }} type="button">
         <ChevronLeft aria-hidden size={22} />
@@ -369,7 +370,7 @@ function Deals({ sale }: { sale: boolean }) {
 function PhotoBand() {
   return (
     <section className="rv-photoband" style={{ marginTop: 96 }}>
-      <div className="rv-photoband-inner">
+      <div className="rv-photoband-inner rv-band-split">
         <div style={{ maxWidth: 560, display: "flex", flexDirection: "column", gap: 18 }}>
           <h2 style={{ fontFamily: "Sora, sans-serif" }}>Built for the way Nigeria works and learns</h2>
           <p>Every Rev comes with local support in Ikeja, Lagos and on WhatsApp.</p>
@@ -377,6 +378,18 @@ function PhotoBand() {
             <a className="rv-btn rv-btn-white" href={whatsappLink("Hi Revrica, I have a question about RevStore.")} rel="noopener noreferrer" target="_blank">
               Talk to us
             </a>
+          </div>
+        </div>
+        <div className="rv-assure">
+          <div className="rv-assure-card">
+            <Headset aria-hidden size={30} />
+            <strong>Local support</strong>
+            <p>In Ikeja, Lagos and on WhatsApp.</p>
+          </div>
+          <div className="rv-assure-card">
+            <ShieldCheck aria-hidden size={30} />
+            <strong>2 years warranty</strong>
+            <p>Ask us about cover for your Rev.</p>
           </div>
         </div>
       </div>

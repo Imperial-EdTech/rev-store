@@ -147,6 +147,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="rv-bullets">
             <div><i /><div><strong>Local support</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>In Ikeja, Lagos and on WhatsApp.</p></div></div>
             <div><i /><div><strong>Bulk and school orders</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>Send us the quantity and we reply with a quote.</p></div></div>
+            <div><i /><div><strong>2 years warranty</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>Ask us about cover for your Rev.</p></div></div>
             {rev && (
               <div><i /><div><strong>Tracking with MDM</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>The owner, school or business can keep track of the laptop. <Link className="rv-link" href="/privacy#mdm">Read how it works</Link>.</p></div></div>
             )}

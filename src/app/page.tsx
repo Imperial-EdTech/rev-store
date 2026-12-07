@@ -7,9 +7,7 @@ export default function Home() {
     <div className="rv-page">
       <StorefrontHeader />
       <HomeSections />
-      <div style={{ marginTop: 96 }}>
-        <StorefrontFooter />
-      </div>
+      <StorefrontFooter />
     </div>
   );
 }

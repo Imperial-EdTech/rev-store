@@ -63,7 +63,7 @@ const CATALOGUE: readonly Product[] = [
     id: "orion",
     lede: "Compact and light, for teachers who move between classrooms. Windows 11 Home and a charger in the box.",
     story: { title: "Made for teachers on the move", text: "The Orion is the smallest Rev laptop. It fits in a bag between lessons and runs everyday school work: documents, lesson slides, video calls and the web." },
-    gallery: ["/design/hero-orion.webp", "/design/orion-card.webp", "/design/tile-laptops.jpg"],
+    gallery: ["/design/hero-orion.webp", "/design/orion-card.webp"],
     name: "Rev Orion 12″",
     blurb: "Compact and light, for teachers who move between classrooms.",
     category: "laptops",

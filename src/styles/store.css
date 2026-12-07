@@ -1941,3 +1941,398 @@ details[open] > .rv-faq-q::after {
     display: none;
   }
 }
+
+
+/* ══════════ Layout tweaks (round 2) ══════════ */
+.rv-counters {
+  grid-template-columns: 1.55fr 1fr;
+}
+.rv-counters .rv-cd {
+  order: 1;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 24px 28px;
+}
+.rv-counters .rv-tabs {
+  order: 2;
+  padding: 20px 28px;
+  gap: 18px;
+}
+.rv-cd-head svg {
+  width: 92px;
+  height: 92px;
+}
+.rv-cd-head h2 {
+  font-size: 22px;
+}
+.rv-cd-units {
+  gap: 12px;
+  margin-left: auto;
+}
+.rv-counters .rv-tabs img {
+  height: 130px;
+}
+.rv-counters .rv-tabs h2 {
+  font-size: 22px;
+}
+@media (max-width: 1180px) {
+  .rv-counters {
+    grid-template-columns: 1fr;
+  }
+  .rv-counters .rv-cd {
+    flex-wrap: wrap;
+  }
+}
+
+/* Photo band: the line on the left, local support and warranty side by side on the right */
+.rv-band-split {
+  justify-content: space-between;
+  gap: 48px;
+}
+.rv-assure {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  width: min(100%, 520px);
+  flex: none;
+}
+.rv-assure-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 22px;
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #fff;
+}
+.rv-assure-card svg {
+  color: var(--gold);
+}
+.rv-assure-card strong {
+  font-family: Sora, sans-serif;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.rv-assure-card p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #f1dedb;
+}
+@media (max-width: 900px) {
+  .rv-photoband {
+    height: auto;
+    padding: 56px 0;
+  }
+  .rv-band-split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .rv-assure {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .rv-assure-card {
+    padding: 20px 16px;
+  }
+  .rv-assure-card strong {
+    font-size: 17px;
+  }
+}
+
+/* Hero carousel slides sideways */
+.rv-track {
+  display: flex;
+}
+.rv-track > .rv-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* ══════════ Motion ══════════ */
+:root {
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.rv-btn,
+.rv-card,
+.rv-freetab,
+.rv-seeall,
+.rv-assure-card,
+.rv-tabs,
+.rv-cd,
+.rv-footer-cols a,
+.rv-thumb {
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+.rv-btn {
+  position: relative;
+  overflow: hidden;
+}
+.rv-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveal (see ScrollReveal.tsx) */
+  .rv-reveal {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    transition:
+      opacity 0.9s var(--ease) var(--d, 0ms),
+      transform 0.9s var(--ease) var(--d, 0ms);
+  }
+  .rv-reveal.rv-in {
+    opacity: 1;
+    transform: none;
+  }
+  .rv-cat.rv-reveal {
+    transition:
+      opacity 0.9s var(--ease) var(--d, 0ms),
+      transform 0.9s var(--ease) var(--d, 0ms),
+      flex-grow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Opening animation */
+  @keyframes rv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rv-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rv-media-in {
+    from {
+      opacity: 0;
+      scale: 0.86;
+      rotate: -3deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes rv-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  @keyframes rv-pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.12) rotate(-4deg);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes rv-wiggle {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    25% {
+      rotate: -7deg;
+    }
+    60% {
+      rotate: 5deg;
+    }
+  }
+  .rv-header {
+    animation: rv-drop 0.7s var(--ease) both;
+  }
+  .rv-track {
+    transition: transform 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  .rv-slide .rv-slide-text > * {
+    opacity: 0;
+  }
+  .rv-slide.is-active .rv-slide-text > * {
+    animation: rv-rise 0.9s var(--ease) both;
+  }
+  .rv-slide.is-active .rv-slide-text > :nth-child(1) {
+    animation-delay: 0.25s;
+  }
+  .rv-slide.is-active .rv-slide-text > :nth-child(2) {
+    animation-delay: 0.4s;
+  }
+  .rv-slide.is-active .rv-slide-text > :nth-child(3) {
+    animation-delay: 0.58s;
+  }
+  .rv-slide.is-active .rv-slide-text > :nth-child(4) {
+    animation-delay: 0.75s;
+  }
+  .rv-slide .rv-slide-media img {
+    opacity: 0;
+  }
+  .rv-slide.is-active .rv-slide-media img {
+    animation:
+      rv-media-in 1.1s var(--ease) 0.3s both,
+      rv-float 6s ease-in-out 1.6s infinite;
+  }
+  .rv-slide.is-active .rv-slide-media img:nth-child(2) {
+    animation-delay: 0.5s, 1.9s;
+  }
+  .rv-slide .rv-ornament {
+    opacity: 0;
+    transition: opacity 0.6s 0.5s;
+  }
+  .rv-slide.is-active .rv-ornament {
+    opacity: 1;
+    animation: rv-pop 0.9s var(--ease) 0.9s both;
+  }
+  .rv-counters > * {
+    animation: rv-rise 1s var(--ease) 0.6s both;
+  }
+  .rv-counters > :nth-child(2) {
+    animation-delay: 0.78s;
+  }
+  .rv-cd-head svg {
+    animation: rv-float 5s ease-in-out infinite;
+  }
+  .rv-counters .rv-tabs img,
+  .rv-freetab-media img {
+    animation: rv-float 6.5s ease-in-out infinite;
+  }
+
+  /* Hover */
+  .rv-page .rv-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 44px rgba(42, 7, 8, 0.2);
+  }
+  .rv-card-media img {
+    transition: transform 0.6s var(--ease);
+  }
+  .rv-card:hover .rv-card-media img {
+    transform: scale(1.08) rotate(-1.2deg);
+  }
+  .rv-card:hover .rv-gifttag,
+  .rv-card:hover .rv-pill-off {
+    animation: rv-wiggle 0.7s ease-in-out;
+  }
+  .rv-freetab:hover,
+  .rv-seeall:hover,
+  .rv-assure-card:hover {
+    transform: translateY(-8px);
+  }
+  .rv-seeall span {
+    transition: transform 0.3s var(--ease);
+  }
+  .rv-seeall:hover span {
+    transform: translateX(8px);
+  }
+  .rv-tabs:hover,
+  .rv-cd:hover {
+    transform: translateY(-4px);
+  }
+  .rv-btn:hover {
+    transform: translateY(-2px);
+  }
+  .rv-btn:hover::after {
+    transform: translateX(130%);
+    transition: transform 0.7s var(--ease);
+  }
+  .rv-btn:active {
+    transform: scale(0.96);
+  }
+  .rv-footer-cols a:hover {
+    transform: translateX(5px);
+    color: var(--gold);
+  }
+  .rv-footer-cols li a {
+    display: inline-block;
+  }
+  .rv-nav a {
+    border-bottom: 0;
+    background: linear-gradient(var(--accent-line), var(--accent-line)) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.35s var(--ease);
+  }
+  .rv-nav a:hover,
+  .rv-nav a[aria-current="page"] {
+    background-size: 100% 2px;
+  }
+  .rv-cat-bg img,
+  .rv-cat-contain {
+    transition: transform 0.7s var(--ease);
+  }
+  .rv-cat:hover .rv-cat-contain {
+    transform: scale(1.1) translateY(-6px);
+  }
+  .rv-wall a img {
+    transition: transform 0.7s var(--ease);
+  }
+  .rv-wall a:hover img {
+    transform: scale(1.1);
+  }
+  .rv-thumb:hover {
+    transform: translateY(-3px);
+  }
+  .rv-stage img {
+    transition: transform 0.6s var(--ease);
+  }
+  .rv-stage:hover img {
+    transform: scale(1.04);
+  }
+  .rv-vitem:not([data-pos="0"]):not([data-pos="far"]):hover {
+    opacity: 0.95;
+    transform: scale(1.1) translateY(-4px);
+    z-index: 3;
+  }
+  .rv-vitem[data-pos="0"]:hover {
+    transform: scale(1.035);
+  }
+  .rv-vitem {
+    transition:
+      left 0.5s var(--ease),
+      top 0.5s var(--ease),
+      width 0.5s var(--ease),
+      height 0.5s var(--ease),
+      opacity 0.4s,
+      transform 0.45s var(--ease);
+  }
+  .rv-play {
+    transition: transform 0.35s var(--ease);
+  }
+  .rv-vitem:hover .rv-play {
+    transform: scale(1.18);
+  }
+  .rv-video,
+  .rv-video + * {
+    transition: transform 0.5s var(--ease);
+  }
+  a:hover > .rv-video {
+    transform: scale(1.03);
+  }
+}
