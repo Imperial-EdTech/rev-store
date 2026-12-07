@@ -4,10 +4,10 @@ import { StorefrontHeader } from "@/components/StorefrontHeader";
 
 export default function Home() {
   return (
-    <div style={{ background: "#F5F3F1", color: "#171313", fontFamily: "'Plus Jakarta Sans','Inter Variable',ui-sans-serif,system-ui" }}>
+    <div className="rv-page">
       <StorefrontHeader />
       <HomeSections />
-      <div style={{ marginTop: 48 }}>
+      <div style={{ marginTop: 96 }}>
         <StorefrontFooter />
       </div>
     </div>

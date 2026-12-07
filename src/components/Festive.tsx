@@ -1,0 +1,91 @@
+"use client";
+
+import { useSale } from "@/lib/use-sale";
+
+const BULBS = ["#E5383B", "#F3C46B", "#3FA66B", "#5BA3E8"];
+
+/** A string of sparse lights for the top strip: one bulb every 150px, twinkling in turn. */
+export function Lights({ small = false }: { small?: boolean }) {
+  const w = small ? 130 : 300;
+  const h = small ? 26 : 32;
+  const count = small ? 4 : 7;
+  return (
+    <div aria-hidden className="rv-lights" style={{ height: h }}>
+      <div style={{ display: "flex", flex: "none" }}>
+        {Array.from({ length: count }, (_, i) => (
+          <svg height={h} key={i} style={{ flex: "none" }} viewBox={`0 0 ${w} ${h}`} width={w}>
+            <path d={`M0 2Q${w / 2} ${h - 2} ${w} 2`} fill="none" stroke="#7a4a3c" strokeWidth="1.5" />
+            {(small ? [0.5] : [0.25, 0.75]).map((pos, j) => (
+              <g className={`rv-bulb rv-d${(i * 2 + j) % 4}`} key={j}>
+                <rect fill="#7a4a3c" height={h < 30 ? 3.5 : 4} width="3" x={w * pos - 1.5} y={h < 30 ? 11.5 : 14.2} />
+                <ellipse cx={w * pos} cy={h < 30 ? 19.5 : 23.5} fill={BULBS[(i * 2 + j) % 4]} rx={h < 30 ? 3.4 : 3.8} ry={h < 30 ? 4.8 : 5.2} />
+              </g>
+            ))}
+          </svg>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Icicle edge along the top of the footer. */
+export function Icicles({ fill }: { fill: string }) {
+  return (
+    <svg aria-hidden className="rv-icicles" height="22" width="100%">
+      <defs>
+        <pattern height="22" id="rv-ic" patternUnits="userSpaceOnUse" width="60">
+          <path d="M0 0H60V4C60 14 50 20 30 20S0 14 0 4Z" fill={fill} />
+        </pattern>
+      </defs>
+      <rect fill="url(#rv-ic)" height="22" width="100%" />
+    </svg>
+  );
+}
+
+/** A few slow flakes inside a hero. Hidden for people who ask for less motion (see store.css). */
+export function Snow() {
+  const flakes = [
+    [6, 4, 11, -2], [17, 3, 14, -9], [30, 5, 9, -5], [44, 3, 13, -1],
+    [58, 4, 16, -12], [70, 3, 10, -7], [82, 5, 12, -3], [92, 3, 15, -10],
+  ];
+  return (
+    <div aria-hidden className="rv-snow">
+      {flakes.map(([left, size, dur, delay], i) => (
+        <span key={i} style={{ left: `${left}%`, width: size, height: size, animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+      ))}
+    </div>
+  );
+}
+
+/** Dangling gold ornament that swings gently from the top of a hero slide. */
+export function Ornament({ top, bottom }: { top: string; bottom: string }) {
+  return (
+    <div aria-hidden className="rv-ornament">
+      <svg height="230" viewBox="0 0 108 230" width="108">
+        <path d="M54 0V104" stroke="#C9A24A" strokeWidth="2" />
+        <rect fill="#C9A24A" height="16" rx="4" width="22" x="43" y="98" />
+        <circle cx="54" cy="166" fill="#F3C46B" r="52" />
+        <path d="M20 148a40 40 0 0 1 36-30" fill="none" stroke="#fff" strokeLinecap="round" strokeOpacity=".55" strokeWidth="5" />
+      </svg>
+      <div className="rv-ornament-text">
+        <span>{top}</span>
+        <small>{bottom}</small>
+      </div>
+    </div>
+  );
+}
+
+/** Slanted gift tag for the discount on a product photo. */
+export function GiftTag({ children, big = false }: { children: string; big?: boolean }) {
+  const { christmas } = useSale();
+  if (!christmas) return <span className="rv-pill-off">{children}</span>;
+  return (
+    <span className={`rv-gifttag${big ? " rv-gifttag-big" : ""}`}>
+      <i className="rv-gifttag-string" />
+      <span className="rv-gifttag-body">
+        {children}
+        <i className="rv-gifttag-hole" />
+      </span>
+    </span>
+  );
+}

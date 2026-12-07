@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { interests, roles } from "@/lib/data";
@@ -34,12 +34,22 @@ export default function EarlyAccessPage() {
     handleSubmit,
     trigger,
     watch,
+    setValue,
     formState: { errors, isSubmitting }
   } = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { kind: "waitlist", role: "Teacher", interests: [] }
   });
   const watchedInterests = watch("interests") ?? [];
+
+  // The footer's "Get deal updates" form sends its email and WhatsApp number here.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const email = q.get("email");
+    const phone = q.get("phone");
+    if (email) setValue("email", email);
+    if (phone) setValue("phone", phone);
+  }, [setValue]);
 
   async function nextStep(event?: React.MouseEvent) {
     event?.preventDefault();

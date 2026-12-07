@@ -1,9 +1,7 @@
-import { Noto_Serif, Poppins } from "next/font/google";
+import { Noto_Serif } from "next/font/google";
 import Link from "next/link";
 
 const serif = Noto_Serif({ subsets: ["latin"], weight: ["700", "800"], style: ["normal", "italic"] });
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["700", "800"] });
 
 const ORANGE = "#E2701E";
 
@@ -84,34 +82,6 @@ export function RevricaLogo({
           SHOP THE BEST DEALS
         </text>
       </svg>
-    </Link>
-  );
-}
-
-
-/** Header logo of the redesign: orange R mark, "Revrica" wordmark and "STORE". */
-export function StoreLogo({ compact = false }: { compact?: boolean }) {
-  const size = compact ? 32 : 44;
-  return (
-    <Link
-      aria-label="Revrica Store home"
-      href="/"
-      style={{ display: "inline-flex", alignItems: "center", gap: compact ? 8 : 10, color: "#171313" }}
-    >
-      <svg aria-hidden width={size} height={size} viewBox="0 0 64 64">
-        <rect width="64" height="64" rx="16" fill={ORANGE} />
-        <text x="27" y="46" textAnchor="middle" fontFamily={poppins.style.fontFamily} fontWeight={800} fontSize="38" fill="#000">R</text>
-        <circle cx="49" cy="16" r="6.5" fill="#000" />
-        <path d="M45.5 16h7" stroke={ORANGE} strokeWidth="2" />
-      </svg>
-      <span style={{ fontFamily: poppins.style.fontFamily, fontWeight: 700, fontSize: compact ? 21 : 27, letterSpacing: -0.5 }}>
-        Revrica
-      </span>
-      {!compact && (
-        <span style={{ borderLeft: "2px solid #000", paddingLeft: 12, marginLeft: 6, fontSize: 13, fontWeight: 800, letterSpacing: "0.18em" }}>
-          STORE
-        </span>
-      )}
     </Link>
   );
 }

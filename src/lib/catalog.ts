@@ -455,3 +455,29 @@ export function priceLabel(p: Product): string {
 export function productEnquiryMessage(p: Product): string {
   return `Hi Revrica, I'd like a quote for the ${displayName(p)} (${specSummary(p)}). Please share the price, minimum order quantity (MOQ) and availability.`;
 }
+
+/** Strip the fine print from a spec so it fits a small chip: no brackets, ®, "LCD" or extra options. */
+function chipClean(value: string): string {
+  return value
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/[®™]/g, "")
+    .replace(/\s+LCD\b/i, "")
+    .replace(/\s+with .*$/i, "")
+    .replace(/\s+\+\s+.*$/, "")
+    .replace(/(\d)(GB|TB)\b/g, "$1 $2")
+    .trim();
+}
+
+/** Up to three short chips for a product card: display, processor, memory and storage. */
+export function chipSpecs(p: Product): string[] {
+  const out: string[] = [];
+  const display = specValue(p, "Display");
+  const cpu = specValue(p, "Processor");
+  const mem = specValue(p, "Memory");
+  const storage = specValue(p, "Storage");
+  if (display) out.push(chipClean(display));
+  if (cpu) out.push(chipClean(cpu));
+  const memStore = [mem && chipClean(mem).replace(/\s+LPDDR\d.*/i, ""), storage && chipClean(storage)].filter(Boolean).join(" · ");
+  if (memStore) out.push(memStore);
+  return out.slice(0, 3);
+}

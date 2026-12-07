@@ -1,217 +1,292 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { useCart } from "@/lib/cart/cart-context";
-import { discountPercent, formatNaira, getProduct, type Product } from "@/lib/catalog";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Ornament, Snow } from "@/components/Festive";
+import { GalleryStrip } from "@/components/home/GalleryStrip";
+import { StoreCard } from "@/components/shop/StoreCard";
+import { formatNaira, getProduct } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/contact";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
-import styles from "./home.module.css";
 
 const ORION = getProduct("orion")!;
 const AELIA = getProduct("aelia")!;
 
-const WORK_ROWS = [
-  { name: "Orion · Mrs Adeyemi", place: "Staff room", status: "Seen today", ok: true },
-  { name: "Aelia · Accounts", place: "Front office", status: "Seen today", ok: true },
-  { name: "Rev Tab · Primary 5", place: "Outside school", status: "Check on it", ok: false },
-];
+type Slide = {
+  bg: string;
+  eyebrow: string;
+  title: string;
+  body: ReactNode;
+  cta: { label: string; href: string; tone: "gold" | "white" };
+  media: ReactNode;
+  ornament?: [string, string];
+};
 
-const CATEGORY_TILES = [
-  { label: "Laptops", href: "/products?category=laptops", img: "/devices/catalog/pr5-14r5.webp", dark: false },
-  { label: "Tablets", href: "/products?category=tablets", img: "/devices/rev_tablet.png", dark: true },
-  { label: "Mini PCs", href: "/products?category=mini-pcs", img: "/devices/catalog/db19c-i5.webp", dark: false },
-  { label: "All-in-Ones", href: "/products?category=all-in-ones", img: "/devices/catalog/sh4-2731.webp", dark: false },
-];
+const laptopImg = (
+  <Image alt="Rev Orion laptop" height={400} priority sizes="540px" src="/devices/rev_orion_laptop.png" style={{ right: "11%", top: "46%", marginTop: -215, width: 540 }} width={540} />
+);
+const tabImg = (
+  <Image alt="Back of the Rev Tab" height={380} priority sizes="300px" src="/devices/rev_tablet.png" style={{ right: "17%", top: "46%", marginTop: -190, height: 380, width: "auto" }} width={260} />
+);
+const bulkImg = (
+  <Image alt="Rev laptops for schools and teams" height={400} sizes="500px" src="/devices/catalog/pr5-14r5.webp" style={{ right: "8%", top: "46%", marginTop: -200, width: 500, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={500} />
+);
 
-function Hero({ saleActive }: { saleActive: boolean }) {
-  return (
-    <section className={styles.hero}>
-      <div className={styles.heroText}>
-        {saleActive && <span style={{ color: "#F3C46B", fontWeight: 800, fontSize: 15 }}>Rev Christmas Sale</span>}
-        <h1 className={`${styles.display} ${styles.heroTitle}`}>
-          {saleActive ? "20% off the laptops made for work and school." : "Laptops made for work and school."}
-        </h1>
-        <p className={styles.p} style={{ fontSize: 17, lineHeight: 1.6, color: "#F1DEDB", maxWidth: 480 }}>
-          Rev Orion 12″ from <strong style={{ color: "#fff" }}>{formatNaira(ORION.price!)}</strong> and Rev Aelia 14″ from{" "}
-          <strong style={{ color: "#fff" }}>{formatNaira(AELIA.price!)}</strong>, with Office included.
-        </p>
-        <div className={styles.btnRow}>
-          <Link className={styles.btnBuy} href="/products/orion">
-            {saleActive ? "Shop the sale" : "Shop laptops"}
-          </Link>
-          {saleActive && (
-            <Link className={styles.btnGoldOutline} href="/sale">
-              Register for a free Rev Tab
-            </Link>
-          )}
-        </div>
-        {saleActive && <p className={styles.p} style={{ fontSize: 13, color: "#D9BDB9" }}>Sale ends 22 December 2026</p>}
-      </div>
-      <div className={styles.heroMedia}>
-        <Image
-          alt="Rev Orion laptop running Windows 11"
-          height={480}
-          priority
-          src="/devices/rev_orion_laptop.png"
-          style={{ width: "100%", maxWidth: 640, height: "auto" }}
-          width={640}
-        />
-        {saleActive && (
-          <div className={styles.heroBadge}>
-            <span style={{ fontSize: 32, fontWeight: 800 }}>20%</span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>off</span>
-          </div>
-        )}
-      </div>
-    </section>
-  );
+function slides(sale: boolean): Slide[] {
+  const bulk: Slide = {
+    bg: "#7A1820",
+    eyebrow: sale ? "Gifting a school or a team?" : "Buying for a school or a team?",
+    title: "Order in bulk and get a quote",
+    body: "Tell us the quantity and we will send you a quote for laptops, tablets, mini PCs and boards.",
+    cta: { label: "Request a bulk quote", href: "/apply/school", tone: "white" },
+    media: bulkImg,
+  };
+  if (sale) {
+    return [
+      {
+        bg: "#4A0E10",
+        eyebrow: "Rev Christmas Sale",
+        title: "20% off Rev laptops for work and school",
+        body: (
+          <>
+            Rev Orion 12″ from <strong>{formatNaira(ORION.price!)}</strong>, Rev Aelia 14″ from <strong>{formatNaira(AELIA.price!)}</strong>.
+          </>
+        ),
+        cta: { label: "Shop the sale", href: "/products?category=laptops", tone: "gold" },
+        media: laptopImg,
+        ornament: ["20%", "off"],
+      },
+      {
+        bg: "#0E3B2B",
+        eyebrow: "First 10 to register",
+        title: "Get a free Rev Tab 10″",
+        body: "A 10″ Android tablet, free for the first ten people to register for the sale.",
+        cta: { label: "Claim a spot", href: "/sale", tone: "gold" },
+        media: tabImg,
+        ornament: ["Free", "Rev Tab"],
+      },
+      bulk,
+    ];
+  }
+  return [
+    {
+      bg: "#4A0E10",
+      eyebrow: "Rev laptops",
+      title: "Laptops made for work and school",
+      body: (
+        <>
+          Rev Orion 12″ at <strong>{formatNaira(ORION.price!)}</strong> and Rev Aelia 14″ at <strong>{formatNaira(AELIA.price!)}</strong>, with Windows 11.
+        </>
+      ),
+      cta: { label: "Shop laptops", href: "/products?category=laptops", tone: "gold" },
+      media: laptopImg,
+    },
+    {
+      bg: "#0E3B2B",
+      eyebrow: "Rev Tab",
+      title: "A tablet for lessons and homework",
+      body: "10″ Android tablets with a full day of battery.",
+      cta: { label: "Shop tablets", href: "/products?category=tablets", tone: "gold" },
+      media: tabImg,
+    },
+    bulk,
+  ];
 }
 
-function CountdownBand() {
-  const { ready, left } = useSale();
-  const digits = (n: number) => (ready ? String(n).padStart(2, "0") : "--");
-  const boxes: [string, string][] = [
-    [digits(left.days), "days"],
-    [digits(left.hours), "hours"],
-    [digits(left.mins), "minutes"],
-  ];
-  return (
-    <section aria-label="Sale countdown" className={styles.countdown}>
-      <div>
-        <h2 className={styles.display} style={{ fontSize: 24 }}>Christmas Sale closes in</h2>
-        <p className={styles.p} style={{ fontSize: 14, color: "#4A3A2C", marginTop: 4 }}>Ends Tuesday, 22 December 2026</p>
-      </div>
-      <div className={styles.cdBoxes} role="timer">
-        {boxes.map(([n, label]) => (
-          <div className={styles.cdBox} key={label}>
-            <strong className={styles.cdNum}>{n}</strong>
-            <span className={styles.cdLabel}>{label}</span>
-          </div>
-        ))}
-      </div>
-      <Link className={styles.btnBuy} href="/sale" style={{ padding: "16px 28px" }}>
-        Register now
-      </Link>
-    </section>
-  );
-}
+function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
+  const list = slides(sale);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const touchX = useRef<number | null>(null);
+  const go = useCallback((n: number) => setI((n + list.length) % list.length), [list.length]);
 
-function Trust() {
-  const cells = [
-    ["Office included", "On Rev laptops"],
-    ["Device tracking with MDM", "Know where your devices are"],
-    ["Local support", "Ikeja, Lagos and on WhatsApp"],
-    ["Bulk orders", "Quotes for schools and teams"],
-  ];
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  useEffect(() => {
+    if (paused || reduced) return;
+    const id = setInterval(() => setI((c) => (c + 1) % list.length), 6000);
+    return () => clearInterval(id);
+  }, [paused, reduced, list.length]);
+
   return (
-    <section className={styles.trust}>
-      {cells.map(([title, sub]) => (
-        <div className={styles.trustCell} key={title}>
-          <strong style={{ fontSize: 14 }}>{title}</strong>
-          <p className={styles.p} style={{ fontSize: 13, color: "#5F5755", marginTop: 4 }}>{sub}</p>
+    <section
+      aria-label="Offers"
+      aria-roledescription="carousel"
+      className="rv-hero"
+      onBlur={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchEnd={(e) => {
+        const start = touchX.current;
+        touchX.current = null;
+        if (start === null) return;
+        const dx = e.changedTouches[0].clientX - start;
+        if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+        setPaused(false);
+      }}
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0].clientX;
+        setPaused(true);
+      }}
+      style={{ display: "grid" }}
+    >
+      {list.map((s, n) => (
+        <div
+          aria-hidden={n !== i}
+          aria-label={`${n + 1} of ${list.length}`}
+          aria-roledescription="slide"
+          className="rv-slide"
+          key={s.title}
+          style={{ background: s.bg, gridArea: "1 / 1", opacity: n === i ? 1 : 0, transition: "opacity .4s", pointerEvents: n === i ? "auto" : "none" }}
+        >
+          <div className="rv-slide-glow" />
+          <div className="rv-slide-inner">
+            <div className="rv-slide-text">
+              <span className="rv-slide-eyebrow">{s.eyebrow}</span>
+              {n === 0 ? <h1>{s.title}</h1> : <h2 style={{ fontSize: 56, lineHeight: 1.1, fontWeight: 800 }} className="rv-slide-h2">{s.title}</h2>}
+              <p>{s.body}</p>
+              <Link className={`rv-btn ${s.cta.tone === "white" ? "rv-btn-white" : "rv-btn-gold"}`} href={s.cta.href} tabIndex={n === i ? 0 : -1} style={{ padding: "18px 34px", fontSize: 16 }}>
+                {s.cta.label}
+              </Link>
+            </div>
+            <div className="rv-slide-media">{s.media}</div>
+          </div>
+          {christmas && s.ornament && <Ornament bottom={s.ornament[1]} top={s.ornament[0]} />}
         </div>
       ))}
-    </section>
-  );
-}
-
-function DealCard({ product, specs, photoNote }: { product: Product; specs: string; photoNote?: boolean }) {
-  const { add } = useCart();
-  const [added, setAdded] = useState(false);
-  const off = discountPercent(product);
-  const saving = product.compareAtPrice ? product.compareAtPrice - product.price! : 0;
-  return (
-    <article className={styles.deal}>
-      <Link aria-label={`View ${product.name}`} className={styles.dealMedia} href={`/products/${product.id}`}>
-        <Image
-          alt={product.name}
-          height={300}
-          src={product.image!}
-          style={{ maxWidth: "88%", maxHeight: "90%", width: "auto", height: "auto" }}
-          width={420}
-        />
-        {off > 0 && <span className={styles.dealPill}>−{off}%</span>}
-        {photoNote && <span style={{ position: "absolute", bottom: 12, right: 12, fontSize: 11, color: "#5F5755" }}>[Aelia photo needed]</span>}
-      </Link>
-      <div className={styles.dealBody}>
-        <h3 className={styles.display} style={{ fontSize: 24 }}>{product.name}</h3>
-        <p className={styles.p} style={{ fontSize: 14, color: "#5F5755" }}>{specs}</p>
-        <div className={styles.priceRow}>
-          <strong className={styles.price}>{formatNaira(product.price!)}</strong>
-          {product.compareAtPrice && <s className={styles.was}>{formatNaira(product.compareAtPrice)}</s>}
-          {saving > 0 && <span className={styles.save}>Save {formatNaira(saving)}</span>}
-        </div>
-        <div className={styles.dealActions}>
-          <button
-            className={styles.btnBuy}
-            onClick={() => {
-              add(product.id, 1);
-              setAdded(true);
-              setTimeout(() => setAdded(false), 1800);
-            }}
-            style={{ padding: 15 }}
-            type="button"
-          >
-            {added ? "Added to cart" : "Add to cart"}
-          </button>
-          <Link className={styles.btnOutline} href={`/products/${product.id}`}>
-            Details
-          </Link>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Deals({ saleActive }: { saleActive: boolean }) {
-  return (
-    <section className={styles.section}>
-      <div className={styles.sectionHead}>
-        <h2 className={`${styles.display} ${styles.h2}`}>{saleActive ? "Christmas deals" : "Rev laptops"}</h2>
-        {saleActive && <Link className={styles.link} href="/sale">See sale terms</Link>}
-      </div>
-      <div className={styles.deals}>
-        <DealCard product={ORION} specs="Celeron N4020 · 4GB · 128GB · Windows 11 · 0.98 kg" />
-        <DealCard product={AELIA} specs="Celeron N4020 · 4GB · 128GB · Windows 11 · 1.3 kg" />
+      {christmas && <Snow />}
+      <button aria-label="Previous offer" className="rv-arrow" onClick={() => go(i - 1)} style={{ left: 8 }} type="button">
+        <ChevronLeft aria-hidden size={22} />
+      </button>
+      <button aria-label="Next offer" className="rv-arrow" onClick={() => go(i + 1)} style={{ right: 8 }} type="button">
+        <ChevronRight aria-hidden size={22} />
+      </button>
+      <div className="rv-dots">
+        {list.map((s, n) => (
+          <button aria-current={n === i} aria-label={`Show offer ${n + 1}`} key={s.title} onClick={() => go(n)} type="button" />
+        ))}
       </div>
     </section>
   );
 }
 
-function FreeTabBand() {
+/** One flip card. When the number changes the old digit folds down. */
+function Digit({ value }: { value: string }) {
+  const prev = useRef(value);
+  const [old, setOld] = useState<string | null>(null);
+  useEffect(() => {
+    if (prev.current !== value) {
+      setOld(prev.current);
+      prev.current = value;
+      const t = setTimeout(() => setOld(null), 650);
+      return () => clearTimeout(t);
+    }
+  }, [value]);
   return (
-    <section className={styles.tabBand}>
-      <Image alt="Back of the Rev Tab" height={300} src="/devices/rev_tablet.png" style={{ objectFit: "contain" }} width={200} />
-      <div className={styles.tabText}>
-        <h2 className={styles.display} style={{ fontSize: 38, lineHeight: 1.15 }}>
-          First {FREE_TAB_SPOTS} to register get a <span style={{ color: "#F3C46B" }}>free Rev Tab 10″</span>
-        </h2>
-        <p className={styles.p} style={{ color: "#D8D0CD", lineHeight: 1.6 }}>
-          Android 13, 10.1″ IPS display and up to 10 hours of battery. Register once; we confirm winners by phone or email.
-        </p>
-        <div aria-label={`${FREE_TAB_SPOTS} free tablets in total`} className={styles.spots} role="img">
-          {Array.from({ length: FREE_TAB_SPOTS }, (_, i) => <span className={styles.spot} key={i} />)}
-        </div>
-        <Link className={styles.btnGold} href="/sale">Claim a spot</Link>
-      </div>
-    </section>
+    <div className="rv-digit">
+      {value}
+      <i />
+      <b />
+      {old !== null && (
+        <span className="rv-flap" style={{ animationIterationCount: 1, animationDuration: ".6s", animationFillMode: "forwards" }}>
+          <span>{old}</span>
+        </span>
+      )}
+    </div>
   );
 }
+
+function Counters() {
+  const { ready, left } = useSale(1000);
+  const [spots, setSpots] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch("/api/sale/spots", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => alive && d && typeof d.spotsLeft === "number" && setSpots(d.spotsLeft))
+        .catch(() => {});
+    load();
+    const id = setInterval(load, 30_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  const pad = (n: number) => (ready ? String(n).padStart(2, "0") : "--");
+  const units: [string, string][] = [
+    [pad(left.days), "days"],
+    [pad(left.hours), "hours"],
+    [pad(left.mins), "minutes"],
+    [pad(left.secs), "seconds"],
+  ];
+  return (
+    <div className="rv-wrap">
+      <div aria-label="Sale counters" className="rv-counters" role="region">
+        <section aria-label="Sale countdown" className="rv-cd">
+          <div>
+            <h2>Christmas Sale closes in</h2>
+            <p>Ends Tuesday, 22 December 2026</p>
+          </div>
+          <div className="rv-cd-units" role="timer">
+            {units.map(([v, label]) => (
+              <div className="rv-cd-unit" key={label}>
+                <div aria-label={`${v} ${label}`} className="rv-flip">
+                  <Digit value={v[0]} />
+                  <Digit value={v[1]} />
+                </div>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section aria-label="Free Rev Tabs" className="rv-tabs">
+          <Image alt="Rev Tab" height={120} src="/devices/rev_tablet.png" width={80} />
+          <div className="rv-tabs-body">
+            <h2>Free Rev Tabs left</h2>
+            <p>Updates live</p>
+            <Link className="rv-btn rv-btn-gold" href="/sale">
+              {spots === 0 ? "See the sale" : "Claim a spot"}
+            </Link>
+          </div>
+          <div aria-live="polite" className="rv-tabs-count">
+            <strong>{spots ?? "–"}</strong>
+            <br />
+            <span>of {FREE_TAB_SPOTS}</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+const TILES = [
+  { label: "Laptops", cta: "Shop laptops", href: "/products?category=laptops", img: "/devices/rev_orion_laptop.png", bg: "#6B2A2E" },
+  { label: "Tablets", cta: "Shop tablets", href: "/products?category=tablets", img: "/devices/rev_tablet.png", bg: "#0E3B2B" },
+  { label: "Mini PCs", cta: "Shop mini PCs", href: "/products?category=mini-pcs", img: "/devices/catalog/db19c-i5.webp", bg: "#2A2D33" },
+  { label: "All-in-Ones", cta: "Shop all-in-ones", href: "/products?category=all-in-ones", img: "/devices/catalog/sh4-2731.webp", bg: "#1B2436" },
+];
 
 function Categories() {
   return (
-    <section className={styles.section}>
-      <h2 className={`${styles.display} ${styles.h2}`}>Shop by category</h2>
-      <div className={styles.cats}>
-        {CATEGORY_TILES.map((c) => (
-          <Link className={`${styles.cat} ${c.dark ? styles.catDark : ""}`} href={c.href} key={c.label}>
-            <strong className={styles.display} style={{ fontSize: 19 }}>{c.label}</strong>
-            <div className={styles.catImg}>
-              <Image alt="" fill sizes="260px" src={c.img} style={{ objectFit: "contain" }} />
+    <section className="rv-section rv-wrap">
+      <h2 className="rv-h2">Shop by category</h2>
+      <div className="rv-cats">
+        {TILES.map((t) => (
+          <Link className="rv-cat" href={t.href} key={t.label} style={{ background: t.bg }}>
+            <div className="rv-cat-bg">
+              <Image alt="" fill sizes="(max-width: 900px) 50vw, 480px" src={t.img} style={{ objectFit: "contain", objectPosition: "75% 62%", padding: "70px 24px 80px" }} />
             </div>
+            <div className="rv-cat-shade" />
+            <strong>{t.label}</strong>
+            <span className="rv-cat-cta">{t.cta}</span>
           </Link>
         ))}
       </div>
@@ -219,70 +294,60 @@ function Categories() {
   );
 }
 
-function Work() {
+function Deals({ sale }: { sale: boolean }) {
+  const laptops = ["orion", "aelia", "pr5-14r5", "dn79c-140m-csr02"].map((id) => getProduct(id)!).filter(Boolean);
+  const shown = sale ? laptops.slice(0, 2) : laptops;
   return (
-    <section className={styles.work}>
-      <div className={styles.workText}>
-        <h2 className={styles.display} style={{ fontSize: 32, lineHeight: "40px" }}>Open it and get to work</h2>
-        <p className={styles.p} style={{ lineHeight: "28px", color: "#3F3835" }}>
-          Rev laptops come with Office for your documents, lesson notes, spreadsheets and presentations.
-        </p>
-        <h2 className={styles.display} style={{ fontSize: 32, lineHeight: "40px", marginTop: 18 }}>And know where it is</h2>
-        <p className={styles.p} style={{ lineHeight: "28px", color: "#3F3835" }}>
-          With MDM tracking, a school, a business or a parent can keep track of the devices they are responsible for.
-        </p>
-        <Link className={styles.link} href="/products/orion" style={{ alignSelf: "flex-start", padding: "10px 0" }}>
-          How tracking works →
+    <section className="rv-section rv-wrap">
+      <div className="rv-sec-head">
+        <h2 className="rv-h2">{sale ? "Christmas deals" : "Popular laptops"}</h2>
+        <Link className="rv-link" href="/products?category=laptops">
+          See all laptops
         </Link>
       </div>
-      <div className={styles.workPanel}>
-        <div className={styles.devices}>
-          <div className={styles.devRow} style={{ justifyContent: "space-between", borderBottomColor: "#E7E2DF" }}>
-            <strong>Devices</strong>
-            <span style={{ color: "#5F5755" }}>Illustration</span>
+      <div className={sale ? "rv-grid2" : "rv-grid4"} style={sale ? { maxWidth: 960 } : undefined}>
+        {shown.map((p) => (
+          <StoreCard
+            blurb={p.id === "orion" ? "Compact and light, for teachers who move between classrooms." : p.id === "aelia" ? "More screen for administrators and senior staff." : undefined}
+            key={p.id}
+            product={p}
+            showChips={sale}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PhotoBand() {
+  return (
+    <section className="rv-photoband" style={{ marginTop: 96 }}>
+      <div className="rv-photoband-inner">
+        <div style={{ maxWidth: 560, display: "flex", flexDirection: "column", gap: 18 }}>
+          <h2 style={{ fontFamily: "Sora, sans-serif" }}>Built for the way Nigeria works and learns</h2>
+          <p>Every Rev comes with local support in Ikeja, Lagos and on WhatsApp.</p>
+          <div>
+            <a className="rv-btn rv-btn-white" href={whatsappLink("Hi Revrica, I have a question about RevStore.")} rel="noopener noreferrer" target="_blank">
+              Talk to us
+            </a>
           </div>
-          {WORK_ROWS.map((r) => (
-            <div className={styles.devRow} key={r.name}>
-              <span style={{ flex: 1 }}>
-                <strong style={{ fontWeight: 600 }}>{r.name}</strong>
-                <br />
-                <span style={{ color: "#5F5755", fontSize: 13 }}>{r.place}</span>
-              </span>
-              <span style={{ color: r.ok ? "#146C43" : "#B34200", fontWeight: 600 }}>{r.status}</span>
-            </div>
-          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function Bulk() {
-  return (
-    <section className={styles.bulk}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <h2 className={styles.display} style={{ fontSize: 30 }}>Buying for a school or a team?</h2>
-        <p className={styles.p} style={{ color: "#5F5755" }}>Tell us the quantity and we will send you a quote.</p>
-      </div>
-      <a className={styles.btnDark} href={whatsappLink("Hi Revrica, I'd like a quote for a bulk order.")}>
-        Request a bulk quote
-      </a>
-    </section>
-  );
-}
-
+/** The home page, in the order of the Christmas design. The Christmas parts come off by date (see lib/sale.ts). */
 export function HomeSections() {
-  const { active } = useSale();
+  const { active: sale, christmas } = useSale();
   return (
-    <main className={styles.main}>
-      <Hero saleActive={active} />
-      {active && <CountdownBand />}
-      <Trust />
-      <Deals saleActive={active} />
-      {active && <FreeTabBand />}
+    <main className="rv-main">
+      <Carousel christmas={christmas} sale={sale} />
+      {sale && <Counters />}
+      <Deals sale={sale} />
       <Categories />
-      <Work />
-      <Bulk />
+      <GalleryStrip />
+      <PhotoBand />
     </main>
   );
 }
