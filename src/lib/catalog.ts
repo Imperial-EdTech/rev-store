@@ -481,3 +481,23 @@ export function chipSpecs(p: Product): string[] {
   if (memStore) out.push(memStore);
   return out.slice(0, 3);
 }
+
+/** Value for a shop filter group, or null when the product has none. */
+export type FilterGroup = { id: "screen" | "processor" | "memory" | "storage"; label: string; pick: (p: Product) => string | null };
+
+const firstMatch = (value: string | undefined, re: RegExp) => value?.match(re)?.[0] ?? null;
+
+export const FILTER_GROUPS: FilterGroup[] = [
+  { id: "screen", label: "Screen size", pick: (p) => firstMatch(specValue(p, "Display"), /\d+(?:\.\d+)?″/)?.replace(".0″", "″") ?? null },
+  {
+    id: "processor",
+    label: "Processor",
+    pick: (p) => {
+      const cpu = chipClean(specValue(p, "Processor") ?? "");
+      if (!cpu) return null;
+      return firstMatch(cpu, /(AMD Ryzen \d|Intel Core i\d|Intel Celeron|Intel N\d+|Intel Pentium|Quad-core ARM|Octa-core ARM)/) ?? cpu.split(" ").slice(0, 2).join(" ");
+    },
+  },
+  { id: "memory", label: "Memory", pick: (p) => firstMatch(chipClean(specValue(p, "Memory") ?? ""), /\d+ ?(?:GB|TB)/)?.replace(/(\d)(GB|TB)/, "$1 $2") ?? null },
+  { id: "storage", label: "Storage", pick: (p) => firstMatch(chipClean(specValue(p, "Storage") ?? ""), /\d+ ?(?:GB|TB)/)?.replace(/(\d)(GB|TB)/, "$1 $2") ?? null },
+];
