@@ -24,6 +24,12 @@ const ACTIVITIES: { id?: string; what: string; data: string; why: string; basis:
     basis: "Performing our contract with you; legal obligation (records).",
   },
   {
+    what: "Registering for the Christmas Sale",
+    data: "Name, phone number, email, how you are buying (for example as a parent or a school owner), your state, the laptop you chose, and the time you registered.",
+    why: "To keep the order of registrations fair, tell you whether you are among the first 10 for a free Rev Tab, and contact you about your registration.",
+    basis: "Your consent, which you give by accepting the sale terms.",
+  },
+  {
     what: "Past applications for device financing (no longer accepted on this website)",
     data: "Name, phone, email, gender, school, role, state and LGA, years of teaching, salary band, budget and repayment preference, and your answers on the form.",
     why: "To assess applications already received and manage any financing arranged through them, with our financing partner and, where applicable, your sponsoring organisation.",
@@ -97,6 +103,15 @@ export default function PrivacyPage() {
             <p>
               We don&apos;t make decisions about you by purely automated means. We don&apos;t sell your personal data,
               and we don&apos;t use it for advertising on other websites.
+            </p>
+          </Section>
+
+          <Section title="Device tracking (MDM)">
+            <p id="mdm" className="scroll-mt-28">
+              Rev laptops can be tracked with mobile device management (MDM), so that the owner, a school or a business
+              can keep track of the devices they are responsible for. When you order a Rev laptop we ask you to confirm
+              at checkout that you understand this, and we record that you did. We explain what the tracking collects
+              before you pay. If you have questions or want tracking explained first, contact us before ordering.
             </p>
           </Section>
 

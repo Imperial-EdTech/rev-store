@@ -1,28 +1,25 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowLeft, Check, CheckCircle2, ChevronRight, Copy, Mail, MessageCircle, Package, Truck,
-} from "lucide-react";
+import { Check, CheckCircle2, Copy, Mail, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { clsx } from "clsx";
+import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { useCart } from "@/lib/cart/cart-context";
 import { useCheckoutSession, type OrderSnapshot } from "@/lib/checkout/use-checkout-session";
-import { displayName, formatNaira } from "@/lib/catalog";
+import { displayName, formatNaira, getProduct, isMdmTracked } from "@/lib/catalog";
 import { BANK_ACCOUNT, CONTACT, mailtoLink, whatsappLink } from "@/lib/contact";
 import { buyerSchema, type Buyer, type OrderLine } from "@/lib/orders/schema";
+import { FREE_TAB_SPOTS } from "@/lib/sale";
+import { useSale } from "@/lib/use-sale";
 import { fieldErrors } from "@/lib/validation";
 import styles from "./checkout.module.css";
 
-// ─── Types ────────────────────────────────────────────────────
 type BuyerErrors = Partial<Record<keyof Buyer, string>>;
 
 /** What the confirmation screen shows after the cart and saved checkout are cleared. */
 type Sent = { order: OrderSnapshot; buyer: Buyer; message: string };
-
-const STEPS = ["Your details", "Payment", "Confirmation"] as const;
 
 // ─── Helpers ──────────────────────────────────────────────────
 function buildOrderMessage(order: OrderSnapshot, buyer: Buyer): string {
@@ -70,7 +67,7 @@ function CopyValue({ label, value, display }: { label: string; value: string; di
         <p className={styles.copyLabel}>{label}</p>
         <p className={styles.copyValue}>{display ?? value}</p>
       </div>
-      <button aria-label={`Copy ${label.toLowerCase()}`} className={styles.copyButton} onClick={copy} type="button">
+      <button aria-label={`Copy ${label.toLowerCase()}`} className={styles.copyBtn} onClick={copy} type="button">
         {copied ? <Check aria-hidden size={15} /> : <Copy aria-hidden size={15} />}
         {copied ? "Copied" : "Copy"}
       </button>
@@ -78,16 +75,12 @@ function CopyValue({ label, value, display }: { label: string; value: string; di
   );
 }
 
-function Field({
-  label, error, children, hint,
-}: {
-  label: string; error?: string; children: React.ReactNode; hint?: string;
-}) {
+function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className={styles.field}>
-      <span className={styles.fieldLabel}>{label}</span>
+      {label}
       {children}
-      {error ? <span className={styles.fieldError}>{error}</span> : hint ? <span className={styles.fieldHint}>{hint}</span> : null}
+      {error ? <span className={styles.error} role="alert">{error}</span> : hint ? <span className={styles.hint}>{hint}</span> : null}
     </label>
   );
 }
@@ -96,6 +89,7 @@ function Field({
 export default function CheckoutPage() {
   const cart = useCart();
   const checkout = useCheckoutSession(cart);
+  const { active: saleActive } = useSale();
   const [errors, setErrors] = useState<BuyerErrors>({});
   const [sent, setSent] = useState<Sent | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -104,22 +98,24 @@ export default function CheckoutPage() {
   const buyer = sent?.buyer ?? checkout.buyer;
   const order = sent?.order ?? checkout.order;
   const step = sent ? 2 : order ? 1 : 0;
+  const needsMdm = cart.items.some((i) => isMdmTracked(i.product.id));
 
   function update<K extends keyof Buyer>(key: K, value: Buyer[K]) {
     checkout.setBuyer(key, value);
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   }
 
-  async function toPayment(e: FormEvent) {
+  async function placeOrder(e: FormEvent) {
     e.preventDefault();
     setSubmitError(null);
 
     const parsed = buyerSchema.safeParse(buyer);
-    if (!parsed.success) {
-      const found = fieldErrors<keyof Buyer>(parsed.error);
+    const found: BuyerErrors = parsed.success ? {} : fieldErrors<keyof Buyer>(parsed.error);
+    if (needsMdm && !buyer.mdmConsent) found.mdmConsent = "Confirm that you understand this device uses MDM tracking";
+    if (!parsed.success || found.mdmConsent) {
       setErrors(found);
       // Move focus to the first field with a problem.
-      const first = (["name", "phone", "email", "address"] as const).find((k) => found[k]);
+      const first = (["name", "phone", "email", "address", "mdmConsent"] as const).find((k) => found[k]);
       if (first) document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
@@ -185,22 +181,23 @@ export default function CheckoutPage() {
   if (!checkout.ready) {
     return (
       <div className={styles.page}>
-        <StorefrontHeader showInfoBar={false} />
-        <div aria-busy="true" className={styles.container} />
+        <StorefrontHeader />
+        <main aria-busy="true" className={styles.main} style={{ minHeight: 400 }} />
       </div>
     );
   }
   if (!order && cart.items.length === 0) {
     return (
       <div className={styles.page}>
-        <StorefrontHeader showInfoBar={false} />
-        <div className={styles.container}>
-          <div className={styles.emptyCard}>
+        <StorefrontHeader />
+        <main className={styles.main}>
+          <div className={styles.empty}>
             <h1>Your cart is empty</h1>
             <p>Add a laptop from the shop to check out.</p>
-            <Link className={styles.primaryButton} href="/products">Browse the shop</Link>
+            <Link className={styles.btnBuy} href="/products">Browse the shop</Link>
           </div>
-        </div>
+        </main>
+        <StorefrontFooter />
       </div>
     );
   }
@@ -212,224 +209,230 @@ export default function CheckoutPage() {
         productId: i.product.id,
         name: displayName(i.product),
         qty: i.qty,
-        unitPrice: i.product.price,
+        unitPrice: i.product.price ?? 0,
         lineTotal: i.lineTotal,
       }));
   const summaryTotal = order ? order.total : cart.subtotal;
+  const regularTotal = summaryLines.reduce((sum, l) => sum + (getProduct(l.productId)?.compareAtPrice ?? l.unitPrice) * l.qty, 0);
+  const discount = Math.max(0, regularTotal - summaryTotal);
+  const hasTracked = summaryLines.some((l) => isMdmTracked(l.productId));
+  const hasSaleItem = discount > 0;
+  const delivering = buyer.fulfillment === "delivery";
 
   return (
     <div className={styles.page}>
-      <StorefrontHeader showInfoBar={false} />
-
-      <div className={styles.container}>
-        <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <Link href="/products">Shop</Link>
-          <ChevronRight aria-hidden size={14} />
-          <Link href="/cart">Cart</Link>
-          <ChevronRight aria-hidden size={14} />
-          <span aria-current="page">Checkout</span>
-        </nav>
-
+      <StorefrontHeader />
+      <main className={styles.main}>
         <h1 className={styles.title}>Checkout</h1>
 
-        <ol aria-label="Checkout progress" className={styles.steps}>
-          {STEPS.map((label, i) => (
-            <li
-              aria-current={i === step ? "step" : undefined}
-              className={clsx(i < step && styles.stepDone, i === step && styles.stepActive)}
-              key={label}
-            >
-              <span className={styles.stepDot}>{i < step ? <Check aria-hidden size={13} /> : i + 1}</span>
-              {label}
-            </li>
-          ))}
-        </ol>
-
         <div className={styles.layout}>
-          <div className={styles.card}>
-            <AnimatePresence initial={false} mode="wait">
-              {/* ── Step 1: details ── */}
-              {step === 0 && (
-                <motion.form
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  initial={{ opacity: 0 }}
-                  key="details"
-                  noValidate
-                  onSubmit={toPayment}
-                >
-                  <h2 className={styles.cardTitle}>Your details</h2>
-                  <p className={styles.cardLead}>We use these to confirm your order and arrange handover.</p>
-
-                  <div className={styles.fieldGrid}>
+          <div className={styles.left}>
+            {/* ── Step 1: details ── */}
+            {step === 0 && (
+              <form id="checkout-form" noValidate onSubmit={placeOrder} style={{ display: "contents" }}>
+                <section className={styles.card}>
+                  <h2 className={styles.h2}>Your details</h2>
+                  <div className={styles.grid}>
                     <Field error={errors.name} label="Full name">
-                      <input autoComplete="name" aria-invalid={Boolean(errors.name)} name="name" onChange={(e) => update("name", e.target.value)} value={buyer.name} />
+                      <input aria-invalid={Boolean(errors.name)} autoComplete="name" className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
+                        name="name" onChange={(e) => update("name", e.target.value)} value={buyer.name} />
                     </Field>
-                    <Field error={errors.phone} hint="We’ll confirm your order on this number" label="Phone number">
-                      <input autoComplete="tel" inputMode="tel" aria-invalid={Boolean(errors.phone)} name="phone" onChange={(e) => update("phone", e.target.value)} placeholder="+234" value={buyer.phone} />
+                    <Field error={errors.phone} hint="We confirm your order on this number" label="Phone number">
+                      <input aria-invalid={Boolean(errors.phone)} autoComplete="tel" className={`${styles.input} ${errors.phone ? styles.inputError : ""}`}
+                        inputMode="tel" name="phone" onChange={(e) => update("phone", e.target.value)} placeholder="+234" type="tel" value={buyer.phone} />
                     </Field>
-                    <Field error={errors.email} label="Email address">
-                      <input autoComplete="email" inputMode="email" aria-invalid={Boolean(errors.email)} name="email" onChange={(e) => update("email", e.target.value)} type="email" value={buyer.email} />
+                    <Field error={errors.email} label="Email">
+                      <input aria-invalid={Boolean(errors.email)} autoComplete="email" className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
+                        inputMode="email" name="email" onChange={(e) => update("email", e.target.value)} type="email" value={buyer.email} />
                     </Field>
                   </div>
+                </section>
 
-                  <fieldset className={styles.fulfillment}>
-                    <legend className={styles.fieldLabel}>How would you like to receive your order?</legend>
-                    <div className={styles.choiceGrid}>
+                <section className={styles.card}>
+                  <h2 className={styles.h2}>Delivery or pickup</h2>
+                  <fieldset className={styles.fieldset}>
+                    <legend className={styles.srOnly}>Delivery or pickup</legend>
+                    <div className={styles.choices}>
                       {([
-                        ["pickup", "Pickup", `Collect from ${CONTACT.address}`, Package],
-                        ["delivery", "Delivery", "We deliver to your address", Truck],
-                      ] as const).map(([value, label, sub, Icon]) => (
-                        <label className={clsx(styles.choice, buyer.fulfillment === value && styles.choiceActive)} key={value}>
-                          <input
-                            checked={buyer.fulfillment === value}
-                            className={styles.srOnly}
-                            name="fulfillment"
-                            onChange={() => update("fulfillment", value)}
-                            type="radio"
-                            value={value}
-                          />
-                          <Icon aria-hidden size={20} />
+                        ["delivery", "Deliver to me", "We confirm the fee and time with you on WhatsApp"],
+                        ["pickup", "I’ll pick up in Ikeja", CONTACT.address],
+                      ] as const).map(([value, label, sub]) => (
+                        <label className={`${styles.choice} ${buyer.fulfillment === value ? styles.choiceOn : ""}`} key={value}>
+                          <input checked={buyer.fulfillment === value} name="fulfillment" onChange={() => update("fulfillment", value)} type="radio" value={value} />
                           <span>
-                            <strong>{label}</strong>
+                            {label}
                             <small>{sub}</small>
                           </span>
                         </label>
                       ))}
                     </div>
                   </fieldset>
-
-                  {buyer.fulfillment === "delivery" && (
+                  {delivering && (
                     <Field error={errors.address} label="Delivery address">
-                      <textarea
-                        autoComplete="street-address"
-                        aria-invalid={Boolean(errors.address)} name="address"
-                        onChange={(e) => update("address", e.target.value)}
-                        placeholder="Street, area, city and state"
-                        rows={3}
-                        value={buyer.address}
-                      />
+                      <textarea aria-invalid={Boolean(errors.address)} autoComplete="street-address" className={`${styles.input} ${errors.address ? styles.inputError : ""}`}
+                        name="address" onChange={(e) => update("address", e.target.value)} placeholder="Street, area, city and state" rows={3} value={buyer.address} />
                     </Field>
                   )}
+                </section>
 
-                  <div className={styles.actions}>
-                    <Link className={styles.backLink} href="/cart"><ArrowLeft aria-hidden size={15} /> Back to cart</Link>
-                    <button className={styles.primaryButton} disabled={submitting} type="submit">
-                      {submitting ? "Placing order…" : "Continue to payment"}
-                    </button>
-                  </div>
-
-                  {submitError && (
-                    <div className={styles.submitError} role="alert">
-                      <p>{submitError}</p>
-                      <a href={whatsappLink(fallbackMessage)} rel="noopener noreferrer" target="_blank">
-                        Or send your order to us on WhatsApp
-                      </a>
+                <section className={styles.card}>
+                  <h2 className={styles.h2}>Payment: bank transfer</h2>
+                  <p className={styles.lead}>
+                    After you place the order we show our account details and your order number. Send the receipt on WhatsApp so we can confirm.
+                  </p>
+                  {needsMdm && (
+                    <div>
+                      <label className={styles.consent}>
+                        <input aria-invalid={Boolean(errors.mdmConsent)} checked={buyer.mdmConsent} name="mdmConsent"
+                          onChange={(e) => update("mdmConsent", e.target.checked)} type="checkbox" />
+                        <span>
+                          I understand this device uses MDM tracking, as set out in the{" "}
+                          <Link href="/privacy#mdm" target="_blank">privacy policy</Link>.
+                        </span>
+                      </label>
+                      {errors.mdmConsent && <span className={styles.error} role="alert">{errors.mdmConsent}</span>}
                     </div>
                   )}
-                </motion.form>
-              )}
+                </section>
 
-              {/* ── Step 2: payment ── */}
-              {step === 1 && order && (
-                <motion.div animate={{ opacity: 1 }} exit={{ opacity: 0 }} initial={{ opacity: 0 }} key="payment">
-                  <h2 className={styles.cardTitle}>Payment</h2>
-
-                  {BANK_ACCOUNT ? (
-                    <>
-                      <p className={styles.cardLead}>
-                        Transfer exactly <strong>{formatNaira(order.total)}</strong> and use your order reference as the
-                        transfer narration. Then send us your confirmation on WhatsApp.
-                      </p>
-                      <div className={styles.bankCard}>
-                        <CopyValue label="Amount" display={formatNaira(order.total)} value={String(order.total)} />
-                        <CopyValue label="Bank" value={BANK_ACCOUNT.bankName} />
-                        <CopyValue label="Account name" value={BANK_ACCOUNT.accountName} />
-                        <CopyValue label="Account number" value={BANK_ACCOUNT.accountNumber} />
-                        <CopyValue label="Narration (order reference)" value={order.ref} />
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className={styles.cardLead}>
-                        Send your order to us on WhatsApp. Our team will reply with the account to pay into and confirm
-                        availability. Keep your order reference handy.
-                      </p>
-                      <div className={styles.bankCard}>
-                        <CopyValue label="Order reference" value={order.ref} />
-                        <CopyValue label="Amount" display={formatNaira(order.total)} value={String(order.total)} />
-                      </div>
-                    </>
-                  )}
-
-                  <div className={styles.sendButtons}>
-                    <a className={styles.whatsappButton} href={waHref} onClick={markOpened} rel="noopener noreferrer" target="_blank">
-                      <MessageCircle aria-hidden size={18} />
-                      {BANK_ACCOUNT ? "I’ve paid, send confirmation on WhatsApp" : "Send order on WhatsApp"}
-                    </a>
-                    <a className={styles.secondaryButton} href={mailHref} onClick={markOpened}>
-                      <Mail aria-hidden size={16} /> Send by email instead
-                    </a>
+                {submitError && (
+                  <div className={styles.submitError} role="alert">
+                    <p>{submitError}</p>
+                    <a href={whatsappLink(fallbackMessage)} rel="noopener noreferrer" target="_blank">Or send your order to us on WhatsApp</a>
                   </div>
+                )}
+              </form>
+            )}
 
-                  {checkout.opened && (
-                    <div className={styles.sentCheck} role="status">
-                      <p><strong>Did your message send?</strong> We can only process your order once we receive it.</p>
-                      <button className={styles.primaryButton} onClick={confirmSent} type="button">
-                        <Check aria-hidden size={16} /> Yes, I’ve sent it
-                      </button>
-                      <small>Not yet? Use a button above to try again. Your cart is still saved.</small>
+            {/* ── Step 2: payment ── */}
+            {step === 1 && order && (
+              <section className={styles.card}>
+                <h2 className={styles.h2}>Pay by bank transfer</h2>
+                {BANK_ACCOUNT ? (
+                  <>
+                    <p className={styles.lead}>
+                      Transfer exactly <strong>{formatNaira(order.total)}</strong> and use your order reference as the transfer narration.
+                      Then send us your receipt on WhatsApp.
+                    </p>
+                    <div className={styles.bank}>
+                      <CopyValue display={formatNaira(order.total)} label="Amount" value={String(order.total)} />
+                      <CopyValue label="Bank" value={BANK_ACCOUNT.bankName} />
+                      <CopyValue label="Account name" value={BANK_ACCOUNT.accountName} />
+                      <CopyValue label="Account number" value={BANK_ACCOUNT.accountNumber} />
+                      <CopyValue label="Narration (order reference)" value={order.ref} />
                     </div>
-                  )}
+                  </>
+                ) : (
+                  <>
+                    <p className={styles.lead}>
+                      Send your order to us on WhatsApp. Our team will reply with the account to pay into and confirm availability.
+                      Keep your order reference handy.
+                    </p>
+                    <div className={styles.bank}>
+                      <CopyValue label="Order reference" value={order.ref} />
+                      <CopyValue display={formatNaira(order.total)} label="Amount" value={String(order.total)} />
+                    </div>
+                  </>
+                )}
 
-                  <div className={styles.actions}>
-                    <button className={styles.backLink} onClick={() => checkout.update({ order: null, opened: false })} type="button">
-                      <ArrowLeft aria-hidden size={15} /> Edit details
+                <div className={styles.sendRow}>
+                  <a className={styles.btnWa} href={waHref} onClick={markOpened} rel="noopener noreferrer" target="_blank">
+                    <MessageCircle aria-hidden size={18} />
+                    {BANK_ACCOUNT ? "I’ve paid, send the receipt on WhatsApp" : "Send order on WhatsApp"}
+                  </a>
+                  <a className={styles.btnGhost} href={mailHref} onClick={markOpened}>
+                    <Mail aria-hidden size={16} /> Send by email instead
+                  </a>
+                </div>
+
+                {checkout.opened && (
+                  <div className={styles.sentCheck} role="status">
+                    <p><strong>Did your message send?</strong> We can only process your order once we receive it.</p>
+                    <button className={styles.btnDark} onClick={confirmSent} type="button">
+                      <Check aria-hidden size={16} /> Yes, I’ve sent it
                     </button>
+                    <small>Not yet? Use a button above to try again. Your cart is still saved.</small>
                   </div>
-                </motion.div>
-              )}
+                )}
 
-              {/* ── Step 3: sent ── */}
-              {step === 2 && order && (
-                <motion.div animate={{ opacity: 1 }} className={styles.doneBlock} initial={{ opacity: 0 }} key="done">
-                  <CheckCircle2 aria-hidden className={styles.doneIcon} size={44} />
-                  <h2 className={styles.cardTitle}>Order {order.ref} sent</h2>
-                  <p className={styles.cardLead}>
-                    Thank you. Once your message reaches us, our team will reply to confirm
-                    your order{buyer.fulfillment === "delivery" ? " and delivery" : " and pickup"}.
-                  </p>
-                  <p className={styles.resend}>
-                    Didn’t send? <a href={waHref} rel="noopener noreferrer" target="_blank">Open WhatsApp again</a>
-                    {" "}or <a href={mailHref}>send by email</a>.
-                  </p>
-                  <Link className={styles.primaryButton} href="/products">Back to the shop</Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                <button className={styles.linkBtn} onClick={() => checkout.update({ order: null, opened: false })} type="button">
+                  ← Edit details
+                </button>
+              </section>
+            )}
+
+            {/* ── Step 3: sent ── */}
+            {step === 2 && order && (
+              <section className={`${styles.card} ${styles.done}`}>
+                <CheckCircle2 aria-hidden color="#146C43" size={44} />
+                <h2 className={styles.h2}>Order {order.ref} sent</h2>
+                <p className={styles.lead}>
+                  Thank you. Once your message reaches us, our team will reply to confirm your order
+                  {buyer.fulfillment === "delivery" ? " and delivery" : " and pickup"}.
+                </p>
+                <p className={styles.lead}>
+                  Didn’t send? <a href={waHref} rel="noopener noreferrer" style={{ color: "#B34200", textDecoration: "underline" }} target="_blank">Open WhatsApp again</a>{" "}
+                  or <a href={mailHref} style={{ color: "#B34200", textDecoration: "underline" }}>send by email</a>.
+                </p>
+                <Link className={styles.btnBuy} href="/products">Back to the shop</Link>
+              </section>
+            )}
           </div>
 
           <aside aria-labelledby="co-summary" className={styles.summary}>
-            <h2 id="co-summary">Order summary</h2>
-            <ul>
-              {summaryLines.map((l) => (
-                <li key={l.productId}>
-                  <span className={styles.summaryName}>
-                    {l.name}
-                    <small>{l.qty} × {formatNaira(l.unitPrice)}</small>
+            <h2 className={styles.h2} id="co-summary">Order summary</h2>
+            {summaryLines.map((l) => {
+              const p = getProduct(l.productId);
+              return (
+                <div className={styles.item} key={l.productId}>
+                  <span className={styles.thumb}>
+                    {p?.image && <Image alt="" height={48} src={p.image} style={{ width: "auto", height: "auto", maxWidth: 68, maxHeight: 48 }} width={68} />}
                   </span>
-                  <span className={styles.summaryAmount}>{formatNaira(l.lineTotal)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className={styles.summaryTotal}>
-              <span>Total</span>
-              <span>{formatNaira(summaryTotal)}</span>
+                  <span className={styles.itemText}>
+                    <strong style={{ fontWeight: 600 }}>{l.name}</strong>
+                    <small>{isMdmTracked(l.productId) ? "Office and MDM · " : ""}Qty {l.qty}</small>
+                    {step === 0 && <Link href="/cart">Change</Link>}
+                  </span>
+                  {!hasSaleItem && <span className={styles.itemAmount}>{formatNaira(l.lineTotal)}</span>}
+                </div>
+              );
+            })}
+            {hasSaleItem && (
+              <>
+                <div className={styles.row}><span>Regular price</span><span>{formatNaira(regularTotal)}</span></div>
+                <div className={`${styles.row} ${styles.save}`}><span>Christmas discount</span><span>-{formatNaira(discount)}</span></div>
+              </>
+            )}
+            <div className={styles.row}>
+              <span>{delivering ? "Delivery" : "Pickup"}</span>
+              <span>{delivering ? "Confirmed with you" : "Free"}</span>
             </div>
-            {order && <p className={styles.summaryRef}>Order reference <strong>{order.ref}</strong></p>}
+            <div className={styles.totalRow}>
+              <strong>{delivering ? "Total before delivery" : "Total"}</strong>
+              <strong className={styles.total}>{formatNaira(summaryTotal)}</strong>
+            </div>
+
+            {saleActive && hasSaleItem && hasTracked && (
+              <p className={styles.note}>
+                If you registered among the first {FREE_TAB_SPOTS}, use the same phone number to claim your Rev Tab.
+              </p>
+            )}
+            {order && <p className={styles.ref}>Order reference <strong>{order.ref}</strong></p>}
+
+            {step === 0 && (
+              <>
+                <button className={styles.place} disabled={submitting} form="checkout-form" type="submit">
+                  {submitting ? "Placing order…" : "Place order"}
+                </button>
+                <a className={styles.alt} href={whatsappLink(fallbackMessage)} rel="noopener noreferrer" target="_blank">
+                  Prefer to order on WhatsApp?
+                </a>
+              </>
+            )}
           </aside>
         </div>
-      </div>
+      </main>
+      <StorefrontFooter />
     </div>
   );
 }

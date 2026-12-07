@@ -342,6 +342,10 @@ const CATALOGUE: readonly Product[] = [
   },
 ];
 
+/** Rev laptops ship with Office and can be tracked with MDM, so buying one needs the buyer's agreement. */
+const MDM_TRACKED = new Set(["orion", "aelia"]);
+export const isMdmTracked = (productId: string): boolean => MDM_TRACKED.has(productId);
+
 /** Products in the Christmas sale. Their `price` above is the regular price. */
 const IN_SALE = new Set(["orion", "aelia"]);
 

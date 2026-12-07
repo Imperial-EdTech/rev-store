@@ -6,7 +6,7 @@ import { useState } from "react";
 import { MAX_QTY_PER_LINE, useCart } from "@/lib/cart/cart-context";
 import {
   BULK_ORDER_LABEL, STOCK_LABEL, discountPercent, displayName, formatNaira, getCategory, getProduct,
-  isPurchasable, productEnquiryMessage, type Product,
+  isMdmTracked, isPurchasable, productEnquiryMessage, type Product,
 } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/contact";
 import { FREE_TAB_SPOTS, SALE_ENDS_AT } from "@/lib/sale";
@@ -14,7 +14,7 @@ import { useSale } from "@/lib/use-sale";
 import styles from "./product-detail.module.css";
 
 /** Rev laptops come with Office and can be tracked with MDM. */
-const REV_LAPTOPS = ["orion", "aelia"];
+const REV_LAPTOPS = ["orion", "aelia"].filter(isMdmTracked);
 
 const LEDE: Record<string, string> = {
   orion: "Under a kilo, with a splash-resistant keyboard and up to 8 hours on a charge.",

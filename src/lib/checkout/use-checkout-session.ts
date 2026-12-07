@@ -27,7 +27,7 @@ export type CheckoutState = {
 
 const EMPTY: CheckoutState = {
   clientKey: null,
-  buyer: { name: "", phone: "", email: "", fulfillment: "pickup", address: "" },
+  buyer: { name: "", phone: "", email: "", fulfillment: "pickup", address: "", mdmConsent: false },
   order: null,
   opened: false,
 };
