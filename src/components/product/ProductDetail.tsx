@@ -10,14 +10,13 @@ import {
   isMdmTracked, isPurchasable, productEnquiryMessage, specValue, type Product,
 } from "@/lib/catalog";
 import { whatsappLink } from "@/lib/contact";
-import { FREE_TAB_SPOTS, SALE_ENDS_AT } from "@/lib/sale";
+import { SALE_ENDS_AT } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 
 /** Rev laptops come with Office and can be tracked with MDM. */
 const REV_LAPTOPS = ["orion", "aelia"].filter(isMdmTracked);
 
 const LEDE: Record<string, string> = {
-  orion: "Compact and light, for teachers who move between classrooms. Under a kilo, with a splash-resistant keyboard and up to 8 hours on a charge.",
   aelia: "A 14″ screen with a splash-resistant keyboard, made for work and school.",
 };
 
@@ -47,12 +46,14 @@ export function ProductDetail({ product }: { product: Product }) {
   const cart = useCart();
   const { active: saleActive, left } = useSale();
   const [qty, setQty] = useState(1);
+  const [shot, setShot] = useState(0);
   const category = getCategory(product.category);
   const off = discountPercent(product);
   const saving = product.compareAtPrice && product.price !== null ? product.compareAtPrice - product.price : 0;
   const onSale = saving > 0;
   const rev = REV_LAPTOPS.includes(product.id);
   const inCart = cart.qtyOf(product.id) > 0;
+  const photos = product.gallery?.length ? product.gallery : product.image ? [product.image] : [];
   const endDate = new Date(SALE_ENDS_AT).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
   const enquiry = whatsappLink(productEnquiryMessage(product));
   const chips = [...chipSpecs(product), specValue(product, "Weight")].filter((c): c is string => Boolean(c));
@@ -64,20 +65,31 @@ export function ProductDetail({ product }: { product: Product }) {
       </nav>
 
       <section className="rv-pdp" style={{ marginTop: -44 }}>
-        <div className="rv-stage">
-          {product.image ? (
-            <Image alt={displayName(product)} height={600} priority sizes="(max-width: 900px) 90vw, 620px" src={product.image} width={760} />
-          ) : (
-            <span className="rv-note">Photo available on request</span>
+        <div className={photos.length > 1 ? "rv-gallery" : undefined}>
+          {photos.length > 1 && (
+            <div className="rv-thumbs">
+              {photos.map((src, n) => (
+                <button aria-label={`Show photo ${n + 1}`} aria-pressed={n === shot} className="rv-thumb" key={`${src}-${n}`} onClick={() => setShot(n)} type="button">
+                  <Image alt="" height={80} sizes="92px" src={src} width={80} />
+                </button>
+              ))}
+            </div>
           )}
-          {onSale && <span style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><GiftTag big>{`−${off}%`}</GiftTag></span>}
+          <div className="rv-stage">
+            {photos.length ? (
+              <Image alt={displayName(product)} height={600} priority sizes="(max-width: 900px) 90vw, 620px" src={photos[shot] ?? photos[0]} width={760} />
+            ) : (
+              <span className="rv-note">Photo available on request</span>
+            )}
+            {onSale && <span style={{ position: "absolute", inset: 0, pointerEvents: "none" }}><GiftTag big>{`−${off}%`}</GiftTag></span>}
+          </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div>
             <span style={{ color: "var(--link)", fontWeight: 800, fontSize: 14 }}>Rev {category.label.toLowerCase()}</span>
             <h1 style={{ fontSize: 44, lineHeight: 1.08, marginTop: 8 }}>{displayName(product)}</h1>
-            <p className="rv-muted" style={{ fontSize: 17, lineHeight: 1.6, marginTop: 12 }}>{LEDE[product.id] ?? product.summary}</p>
+            <p className="rv-muted" style={{ fontSize: 17, lineHeight: 1.6, marginTop: 12 }}>{product.lede ?? LEDE[product.id] ?? product.summary}</p>
           </div>
 
           {product.price !== null ? (
@@ -105,27 +117,13 @@ export function ProductDetail({ product }: { product: Product }) {
             </div>
           )}
 
-          <p style={{ fontSize: 14, fontWeight: 800, color: product.stock === "in_stock" ? "var(--ok)" : "var(--muted)", margin: 0 }}>
-            <span style={{ color: product.stock === "in_stock" ? "#22c55e" : "var(--muted)" }}>●</span> {STOCK_LABEL[product.stock]}
-          </p>
+          {product.stock !== "in_stock" && (
+            <p className="rv-muted" style={{ fontSize: 14, fontWeight: 800, margin: 0 }}>● {STOCK_LABEL[product.stock]}</p>
+          )}
 
           <div className="rv-chips">
             {chips.map((c) => <span className="rv-chip" key={c} style={{ fontSize: 13, padding: "7px 14px" }}>{c}</span>)}
           </div>
-
-          {rev && (
-            <div role="group" aria-label="Screen size" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {REV_LAPTOPS.map((id) => {
-                const v = getProduct(id)!;
-                const on = id === product.id;
-                return (
-                  <Link aria-current={on ? "page" : undefined} className="rv-pillbtn" href={`/products/${id}`} key={id}>
-                    {v.name.replace("Rev ", "")}{!on && v.price !== null ? ` · ${formatNaira(v.price)}` : ""}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
 
           <BuyControls product={product} qty={qty} setQty={setQty} />
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -138,21 +136,18 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="rv-bullets">
             <div><i /><div><strong>Local support</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>In Ikeja, Lagos and on WhatsApp.</p></div></div>
             <div><i /><div><strong>Bulk and school orders</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>Send us the quantity and we reply with a quote.</p></div></div>
+            {rev && (
+              <div><i /><div><strong>Tracking with MDM</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>The owner, school or business can keep track of the laptop. <Link className="rv-link" href="/privacy#mdm">Read how it works</Link>.</p></div></div>
+            )}
           </div>
         </div>
       </section>
 
-      {rev && (
+      {product.story && (
         <section className="rv-two">
           <div>
-            <h2 style={{ fontSize: 34, lineHeight: 1.15 }}>Office, ready for the first day</h2>
-            <p className="rv-muted" style={{ lineHeight: 1.7, marginTop: 14 }}>Type a lesson note, keep your accounts or build a presentation without shopping for software first.</p>
-          </div>
-          <div>
-            <h2 style={{ fontSize: 34, lineHeight: 1.15 }}>Tracking with MDM</h2>
-            <p className="rv-muted" style={{ lineHeight: 1.7, marginTop: 14 }}>
-              The owner, school or business can keep track of the laptop. We explain what is collected before you pay. <Link className="rv-link" href="/privacy#mdm">Read how it works</Link>.
-            </p>
+            <h2 style={{ fontSize: 34, lineHeight: 1.15 }}>{product.story.title}</h2>
+            <p className="rv-muted" style={{ lineHeight: 1.7, marginTop: 14, fontSize: 16 }}>{product.story.text}</p>
           </div>
         </section>
       )}
@@ -166,17 +161,6 @@ export function ProductDetail({ product }: { product: Product }) {
           <div style={{ borderTop: "1px solid var(--line)" }} />
         </div>
       </section>
-
-      {saleActive && rev && (
-        <Link className="rv-regbanner" href="/sale">
-          <Image alt="Rev Tab" height={106} src="/devices/rev_tablet.png" style={{ objectFit: "contain" }} width={70} />
-          <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-            <strong style={{ fontFamily: "Sora, sans-serif", fontSize: 22 }}>Be one of the first {FREE_TAB_SPOTS} and get a free Rev Tab</strong>
-            <span style={{ color: "#CFE3D9", fontSize: 14 }}>Register for the Christmas Sale before you buy.</span>
-          </span>
-          <span className="rv-btn rv-btn-gold">Register</span>
-        </Link>
-      )}
 
       {/* Phone: the buy actions stay in reach at the bottom of the screen. */}
       <div className="rv-stickybar">

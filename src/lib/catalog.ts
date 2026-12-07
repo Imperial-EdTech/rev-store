@@ -34,6 +34,14 @@ export type Product = {
   specs: Spec[];
   /** Short spec line for cards; falls back to processor, memory, storage. */
   summary?: string;
+  /** One-line pitch shown on cards. */
+  blurb?: string;
+  /** Longer line under the name on the product page. */
+  lede?: string;
+  /** "Made for…" block on the product page. */
+  story?: { title: string; text: string };
+  /** Extra photos for the product page thumbnails (first = main). */
+  gallery?: string[];
 };
 
 export const CATEGORIES: { id: CategoryId; label: string; singular: string }[] = [
@@ -51,7 +59,11 @@ const CATALOGUE: readonly Product[] = [
   // Laptop and tablet specs: previous product pages and programme material.
   {
     id: "orion",
+    lede: "Compact and light, for teachers who move between classrooms. Windows 11 Home and a charger in the box.",
+    story: { title: "Made for teachers on the move", text: "The Orion is the smallest Rev laptop. It fits in a bag between lessons and runs everyday school work: documents, lesson slides, video calls and the web." },
+    gallery: ["/design/hero-orion.webp", "/design/orion-card.webp", "/design/tile-laptops.jpg"],
     name: "Rev Orion 12″",
+    blurb: "Compact and light, for teachers who move between classrooms.",
     category: "laptops",
     price: 350_000,
     stock: "in_stock",
@@ -76,6 +88,7 @@ const CATALOGUE: readonly Product[] = [
   {
     id: "aelia",
     name: "Rev Aelia 14″",
+    blurb: "More screen for administrators and senior staff.",
     category: "laptops",
     price: 400_000,
     stock: "in_stock",
@@ -148,13 +161,14 @@ const CATALOGUE: readonly Product[] = [
   // Current prices are in the Imperial EdTech catalogue PDF.
   {
     id: "pr5-14r5",
-    name: "PR5-14R5",
-    variant: "Silver",
+    name: "Rev Nova",
+    blurb: "Reliable everyday computing for classrooms and admin teams.",
     category: "laptops",
     price: null,
     stock: "on_request",
-    image: IMG("pr5-14r5"),
+    image: "/design/rev-nova.webp",
     specs: [
+      { label: "Model code", value: "PR5-14R5" },
       { label: "Processor", value: "AMD Ryzen 5 5500U with Radeon Graphics" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "512 GB SSD" },
@@ -165,32 +179,15 @@ const CATALOGUE: readonly Product[] = [
     ],
   },
   {
-    id: "dn79c-140m-csr02",
-    name: "DN79C-140M-CSR02",
-    variant: "Silver",
-    category: "laptops",
-    price: null,
-    stock: "on_request",
-    image: IMG("dn79c-140m-csr02"),
-    specs: [
-      { label: "Processor", value: "Intel Core i5-13420H" },
-      { label: "Memory", value: "16 GB" },
-      { label: "Storage", value: "512 GB SSD" },
-      { label: "Graphics", value: "Intel UHD Graphics" },
-      { label: "Display", value: "14″ FHD" },
-      { label: "Operating system", value: "Windows 11 Pro" },
-      { label: "In the box", value: "Charger" },
-    ],
-  },
-  {
     id: "dn21c-140p3-cs-n02",
-    name: "DN21C-140P3-CS-N02",
-    variant: "Black",
+    name: "Rev Helia",
+    blurb: "Slim and efficient, built for mobile and field teams.",
     category: "laptops",
     price: null,
     stock: "on_request",
-    image: IMG("dn21c-140p3-cs-n02"),
+    image: "/design/rev-helia.webp",
     specs: [
+      { label: "Model code", value: "DN21C-140P3-CS-N02" },
       { label: "Processor", value: "Intel Core i5-120U" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "256 GB SSD" },
@@ -201,30 +198,15 @@ const CATALOGUE: readonly Product[] = [
     ],
   },
   {
-    id: "cn-spark-7cjgi6l",
-    name: "CN-SPARK 7CJGI6L",
-    category: "laptops",
-    price: null,
-    stock: "on_request",
-    image: IMG("cn-spark-7cjgi6l"),
-    specs: [
-      { label: "Processor", value: "AMD Ryzen 7 4700U with Radeon Graphics" },
-      { label: "Memory", value: "8 GB" },
-      { label: "Storage", value: "128 GB SSD" },
-      { label: "Graphics", value: "Radeon Graphics (Integrated)" },
-      { label: "Display", value: "15″ FHD" },
-      { label: "Operating system", value: "Windows 11 Pro" },
-      { label: "In the box", value: "Charger, mouse, mouse pad" },
-    ],
-  },
-  {
     id: "madigi-ne14b",
-    name: "MADIGI-NE14B",
+    name: "Rev Pheonix",
+    blurb: "Balanced everyday laptop for students and staff.",
     category: "laptops",
     price: null,
     stock: "on_request",
-    image: IMG("madigi-ne14b"),
+    image: "/design/rev-pheonix.webp",
     specs: [
+      { label: "Model code", value: "MADIGI-NE14B" },
       { label: "Processor", value: "12th Gen Intel Core i5-1235U" },
       { label: "Memory", value: "8 GB" },
       { label: "Storage", value: "256 GB SSD" },
@@ -235,13 +217,53 @@ const CATALOGUE: readonly Product[] = [
     ],
   },
   {
-    id: "madigi-nv16b",
-    name: "MADIGI-NV16B",
+    id: "cn-spark-7cjgi6l",
+    name: "Rev Portia",
+    blurb: "Wide 15″ display with mouse and mouse pad included.",
     category: "laptops",
     price: null,
     stock: "on_request",
-    image: IMG("madigi-nv16b"),
+    image: "/design/rev-portia.webp",
     specs: [
+      { label: "Model code", value: "CN-SPARK 7CJGI6L" },
+      { label: "Processor", value: "AMD Ryzen 7 4700U with Radeon Graphics" },
+      { label: "Memory", value: "8 GB" },
+      { label: "Storage", value: "128 GB SSD" },
+      { label: "Graphics", value: "Radeon Graphics (Integrated)" },
+      { label: "Display", value: "15″ FHD" },
+      { label: "Operating system", value: "Windows 11 Pro" },
+      { label: "In the box", value: "Charger, mouse, mouse pad" },
+    ],
+  },
+  {
+    id: "dn79c-140m-csr02",
+    name: "Rev Astra",
+    blurb: "A step up for demanding office work.",
+    category: "laptops",
+    price: null,
+    stock: "on_request",
+    image: "/design/rev-astra.webp",
+    specs: [
+      { label: "Model code", value: "DN79C-140M-CSR02" },
+      { label: "Processor", value: "Intel Core i5-13420H" },
+      { label: "Memory", value: "16 GB" },
+      { label: "Storage", value: "512 GB SSD" },
+      { label: "Graphics", value: "Intel UHD Graphics" },
+      { label: "Display", value: "14″ FHD" },
+      { label: "Operating system", value: "Windows 11 Pro" },
+      { label: "In the box", value: "Charger" },
+    ],
+  },
+  {
+    id: "madigi-nv16b",
+    name: "Rev Vulcan",
+    blurb: "The flagship, with 1 TB of storage.",
+    category: "laptops",
+    price: null,
+    stock: "on_request",
+    image: "/design/rev-vulcan.webp",
+    specs: [
+      { label: "Model code", value: "MADIGI-NV16B" },
       { label: "Processor", value: "AMD Ryzen 9 270" },
       { label: "Memory", value: "16 GB" },
       { label: "Storage", value: "1 TB SSD" },
@@ -255,6 +277,8 @@ const CATALOGUE: readonly Product[] = [
   // ── Mini PCs ───────────────────────────────────────────────
   {
     id: "db19c-i5",
+    lede: "Compact desktop power for shared labs and offices. Choose the i5 or i3 configuration.",
+    story: { title: "Full desktop performance, minimal footprint", text: "The DB19C sits on a desk or behind a screen and runs shared labs, offices and everyday workstation tasks. Order one, or a full lab, with a bulk quote." },
     name: "DB19C",
     variant: "i5 configuration",
     category: "mini-pcs",
@@ -289,6 +313,8 @@ const CATALOGUE: readonly Product[] = [
   // ── All-in-One desktops ────────────────────────────────────
   {
     id: "sh4-2731",
+    lede: "A big 27″ screen with the computer built in. Great for admin desks, offices and classrooms. Three configurations are available.",
+    story: { title: "One screen, one cable, no clutter", text: "The computer is built into the display, so a desk needs only the all-in-one and a power cable. Order one, or a full office or lab, with a bulk quote." },
     name: "SH4-2731",
     variant: "27″ all-in-one",
     category: "all-in-ones",

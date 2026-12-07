@@ -10,6 +10,8 @@ import {
 } from "@/lib/catalog";
 import { useSale } from "@/lib/use-sale";
 
+const sizeKey = (v: string) => parseFloat(v) * (/TB/i.test(v) ? 1000 : 1);
+
 type SortKey = "recommended" | "price_asc" | "price_desc" | "name";
 
 const COPY: Record<string, { intro: string; about: string; faqs: [string, string][] }> = {
@@ -20,6 +22,7 @@ const COPY: Record<string, { intro: string; about: string; faqs: [string, string
       ["Which Rev laptop is best for teachers?", "The Rev Orion 12″ is compact and light, made for teachers who move between classrooms or schools. The Rev Aelia 14″ gives more screen for administrators and senior staff."],
       ["Do Rev laptops come with Windows?", "Yes. The Orion and Aelia come with Windows 11 Home, and the other models with Windows 11 Pro."],
       ["Can a school order in bulk?", "Yes. Every device is available for bulk and institutional orders. Send us the quantity and we will reply with a quote."],
+      ["What comes in the box?", "Every laptop comes with a charger. The Rev Portia also includes a mouse and mouse pad."],
       ["Is there local support?", "Yes, in Ikeja, Lagos and on WhatsApp."],
     ],
   },
@@ -32,7 +35,7 @@ const GENERIC_FAQS: [string, string][] = [
 function Faq({ q, a, open }: { q: string; a: string; open?: boolean }) {
   return (
     <details open={open} style={{ borderTop: "1px solid var(--line)", padding: "20px 0" }}>
-      <summary style={{ fontWeight: 800, fontSize: 17, cursor: "pointer" }}>{q}</summary>
+      <summary className="rv-faq-q" style={{ fontWeight: 800, fontSize: 17, cursor: "pointer" }}>{q}</summary>
       <p className="rv-muted" style={{ marginTop: 12, lineHeight: 1.65, maxWidth: 760 }}>{a}</p>
     </details>
   );
@@ -66,7 +69,7 @@ export function ShopView() {
   const facets = useMemo(
     () =>
       FILTER_GROUPS.map((g) => {
-        const values = Array.from(new Set(inCategory.map(g.pick).filter((v): v is string => Boolean(v)))).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b));
+        const values = Array.from(new Set(inCategory.map(g.pick).filter((v): v is string => Boolean(v)))).sort((a, b) => sizeKey(a) - sizeKey(b) || a.localeCompare(b));
         return { ...g, values };
       }).filter((g) => g.values.length > 1),
     [inCategory],
@@ -123,7 +126,8 @@ export function ShopView() {
             <h1>{title}</h1>
             <p>
               {copy?.intro ?? "Rev laptops and tablets, plus mini PCs and all-in-ones for schools, offices and homes."}{" "}
-              {visible.length} model{visible.length === 1 ? "" : "s"}.
+              {visible.length} model{visible.length === 1 ? "" : "s"}
+              {category === "laptops" ? ", from everyday teaching laptops to a 1 TB flagship." : "."}
             </p>
             {saleActive && onSaleCount > 0 && (
               <Link href="/sale" style={{ alignSelf: "flex-start", background: "var(--gold)", color: "var(--deep)", fontWeight: 800, fontSize: 14, padding: "9px 18px", borderRadius: 999 }}>
@@ -131,8 +135,8 @@ export function ShopView() {
               </Link>
             )}
           </div>
-          {category && inCategory[0]?.image && (
-            <Image alt="" className="rv-desk-only" height={240} src={inCategory[0].image} style={{ height: 240, width: "auto", filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={320} />
+          {category && (category === "laptops" || inCategory[0]?.image) && (
+            <Image alt="" className="rv-desk-only" height={240} src={category === "laptops" ? "/design/rev-nova.webp" : inCategory[0].image!} style={{ height: 240, width: "auto", filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={320} />
           )}
         </div>
       </section>

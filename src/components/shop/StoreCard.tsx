@@ -38,7 +38,7 @@ export function StoreCard({ product, blurb, showChips = false, photoHeight }: {
         <h3>
           <Link href={href}>{displayName(product)}</Link>
         </h3>
-        {blurb && <p className="rv-desc">{blurb}</p>}
+        {(blurb ?? product.blurb) && <p className="rv-desc">{blurb ?? product.blurb}</p>}
         {chips.length > 0 && (
           <div className="rv-chips">
             {chips.map((c) => (
