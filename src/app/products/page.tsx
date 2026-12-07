@@ -1,63 +1,30 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  Banknote, Box, ChevronDown, ChevronLeft, ChevronRight, Grip, LayoutGrid,
-  Laptop, List, Monitor, SlidersHorizontal, Tablet, X, type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { clsx } from "clsx";
+import { Suspense, useMemo, useState } from "react";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
-import { PriceRangeSlider, type Range } from "@/components/shop/PriceRangeSlider";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { QuickView } from "@/components/shop/QuickView";
 import {
-  CATEGORIES, PRODUCTS, formatNaira, getCategory, isCategoryId,
-  type CategoryId, type Product,
+  CATEGORIES, PRODUCTS, discountPercent, getCategory, isCategoryId, type CategoryId, type Product,
 } from "@/lib/catalog";
-import styles from "./products.module.css";
+import { useSale } from "@/lib/use-sale";
+import styles from "./shop.module.css";
 
-// ─── Config ───────────────────────────────────────────────────
-const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
-  laptops: Laptop,
-  tablets: Tablet,
-  "mini-pcs": Box,
-  "all-in-ones": Monitor,
-};
-
-type SortKey = "featured" | "price_asc" | "price_desc" | "name";
+type SortKey = "sale" | "price_asc" | "price_desc" | "name";
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "featured", label: "Featured" },
-  { value: "price_asc", label: "Price: Low to High" },
-  { value: "price_desc", label: "Price: High to Low" },
+  { value: "sale", label: "Sale items first" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
   { value: "name", label: "Name: A to Z" },
 ];
-/** Multiples of 6, so pages fill complete rows at 3, 2 or 1 per row. */
-const PAGE_SIZES = [6, 12, 18, 24] as const;
 
-/** Price filter: the committed slider range, or null when the whole range is selected. */
-type PriceFilter = Range | null;
+type Brand = "rev" | "other";
+type Availability = "in_stock" | "on_request" | "on_sale";
 
-/**
- * Slider bounds: from ₦0 to at least ₦1,000,000, stretched further if a
- * product ever costs more. Null when no product has a listed price.
- */
-const PRICED = PRODUCTS.flatMap((p) => (p.price === null ? [] : [p.price]));
-const PRICE_STEP = 10_000;
-const PRICE_CEILING_MIN = 1_000_000;
-const PRICE_BOUNDS: Range | null =
-  PRICED.length > 0
-    ? [0, Math.max(PRICE_CEILING_MIN, Math.ceil(Math.max(...PRICED) / PRICE_STEP) * PRICE_STEP)]
-    : null;
+const brandOf = (p: Product): Brand => (p.name.startsWith("Rev ") ? "rev" : "other");
 
-const CATEGORY_COUNTS = Object.fromEntries(
-  CATEGORIES.map((c) => [c.id, PRODUCTS.filter((p) => p.category === c.id).length]),
-) as Record<CategoryId, number>;
-
-// ─── Filtering ────────────────────────────────────────────────
 function matchesQuery(p: Product, q: string): boolean {
   const haystack = [p.name, p.variant, getCategory(p.category).label, ...p.specs.map((s) => s.value)]
     .filter(Boolean)
@@ -66,139 +33,61 @@ function matchesQuery(p: Product, q: string): boolean {
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((term) => haystack.includes(term));
 }
 
-function applyFilters(
-  products: readonly Product[],
-  { category, q, price, sort }: { category: CategoryId | null; q: string; price: PriceFilter; sort: SortKey },
-): Product[] {
-  const list = products.filter((p) => {
-    if (category && p.category !== category) return false;
-    if (q && !matchesQuery(p, q)) return false;
-    if (price) {
-      // Products without a listed price can't satisfy a price range.
-      if (p.price === null || p.price < price[0] || p.price > price[1]) return false;
-    }
-    return true;
-  });
-
-  // Unpriced items always sort after priced ones.
-  const byPrice = (dir: 1 | -1) => (a: Product, b: Product) =>
-    a.price === null ? 1 : b.price === null ? -1 : (a.price - b.price) * dir;
-
-  switch (sort) {
-    case "price_asc": return [...list].sort(byPrice(1));
-    case "price_desc": return [...list].sort(byPrice(-1));
-    case "name": return [...list].sort((a, b) => a.name.localeCompare(b.name));
-    default: return list; // Featured = catalogue order.
-  }
-}
-
-// ─── Sidebar ──────────────────────────────────────────────────
-function SidebarSection({
-  title, icon: Icon, children, defaultOpen = true,
-}: {
-  title: string; icon: LucideIcon; children: React.ReactNode; defaultOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
+function availabilityMatches(p: Product, picked: Set<Availability>): boolean {
+  if (picked.size === 0) return true;
   return (
-    <section className={styles.sideSection}>
-      <button aria-expanded={open} className={styles.sideHeading} onClick={() => setOpen(!open)} type="button">
-        <Icon aria-hidden size={19} />
-        <span>{title}</span>
-        <ChevronDown aria-hidden className={clsx(styles.chevron, open && styles.chevronOpen)} size={17} />
-      </button>
-      {open && <div className={styles.sideBody}>{children}</div>}
-    </section>
+    (picked.has("in_stock") && p.stock === "in_stock") ||
+    (picked.has("on_request") && p.stock === "on_request") ||
+    (picked.has("on_sale") && discountPercent(p) > 0)
   );
 }
 
-function PriceFilterControl({ bounds, applied, onApply }: {
-  bounds: Range; applied: PriceFilter; onApply: (next: PriceFilter) => void;
-}) {
-  // Live position while dragging; resyncs when the filter changes elsewhere (chip, "Clear all").
-  const [draft, setDraft] = useState<Range>(applied ?? bounds);
-  useEffect(() => setDraft(applied ?? bounds), [applied, bounds]);
-
-  const commit = ([lo, hi]: Range) =>
-    onApply(lo <= bounds[0] && hi >= bounds[1] ? null : [lo, hi]);
-
-  return <PriceRangeSlider bounds={bounds} onChange={setDraft} onCommit={commit} step={PRICE_STEP} value={draft} />;
+function toggle<T>(set: Set<T>, value: T): Set<T> {
+  const next = new Set(set);
+  if (next.has(value)) next.delete(value);
+  else next.add(value);
+  return next;
 }
 
-function Sidebar({
-  category, onCategory, price, onPrice,
+function CheckGroup<T extends string>({
+  legend, options, picked, onToggle,
 }: {
-  category: CategoryId | null;
-  onCategory: (c: CategoryId | null) => void;
-  price: PriceFilter;
-  onPrice: (r: PriceFilter) => void;
+  legend: string;
+  options: { value: T; label: string; count: number }[];
+  picked: Set<T>;
+  onToggle: (v: T) => void;
 }) {
-  const rows: { id: CategoryId | null; label: string; count: number; Icon: LucideIcon }[] = [
-    { id: null, label: "All Categories", count: PRODUCTS.length, Icon: Grip },
-    ...CATEGORIES.map((c) => ({ id: c.id, label: c.label, count: CATEGORY_COUNTS[c.id], Icon: CATEGORY_ICONS[c.id] })),
-  ];
-
   return (
-    <div className={styles.sidebar}>
-      <SidebarSection icon={LayoutGrid} title="Categories">
-        <ul className={styles.catList}>
-          {rows.map(({ id, label, count, Icon }) => {
-            const active = category === id;
-            return (
-              <li key={label}>
-                <button
-                  aria-current={active ? "true" : undefined}
-                  className={clsx(styles.catRow, active && styles.catRowActive)}
-                  onClick={() => onCategory(id)}
-                  type="button"
-                >
-                  <Icon aria-hidden size={18} strokeWidth={1.8} />
-                  <span className={styles.catLabel}>{label}</span>
-                  <span className={styles.catCount}>{count}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </SidebarSection>
-
-      {PRICE_BOUNDS && (
-        <SidebarSection icon={Banknote} title="Filter by Price">
-          <PriceFilterControl applied={price} bounds={PRICE_BOUNDS} onApply={onPrice} />
-        </SidebarSection>
-      )}
-    </div>
+    <fieldset className={styles.group}>
+      <legend className={styles.legend}>{legend}</legend>
+      <div className={styles.opts}>
+        {options.map((o) => (
+          <label className={styles.opt} key={o.value}>
+            <input checked={picked.has(o.value)} onChange={() => onToggle(o.value)} type="checkbox" />
+            {o.label}
+            <span className={styles.count}>{o.count}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
-// ─── Page ─────────────────────────────────────────────────────
 function ShopPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { active: saleActive } = useSale();
 
   // Category and search live in the URL, so they're shareable and the header search works.
   const rawCategory = searchParams.get("category");
   const category = isCategoryId(rawCategory) ? rawCategory : null;
   const q = (searchParams.get("q") ?? "").trim();
 
-  const [sort, setSort] = useState<SortKey>("featured");
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const [pageSize, setPageSize] = useState<number>(12);
-  const [page, setPage] = useState(1);
-  const [price, setPrice] = useState<PriceFilter>(null);
-  const [quickView, setQuickView] = useState<Product | null>(null);
+  const [sort, setSort] = useState<SortKey>("sale");
+  const [brands, setBrands] = useState<Set<Brand>>(new Set());
+  const [availability, setAvailability] = useState<Set<Availability>>(new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
-
-  // Any change to what's being filtered sends you back to page 1.
-  useEffect(() => setPage(1), [category, q, price, sort, pageSize]);
-
-  // Close the mobile drawer with Escape.
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFiltersOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [filtersOpen]);
 
   function updateUrl(next: { category?: CategoryId | null; q?: string | null }) {
     const params = new URLSearchParams(searchParams.toString());
@@ -210,202 +99,139 @@ function ShopPage() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  const filtered = useMemo(
-    () => applyFilters(PRODUCTS, { category, q, price, sort }),
-    [category, q, price, sort],
-  );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const visible = useMemo(() => {
+    const list = PRODUCTS.filter((p) => {
+      if (category && p.category !== category) return false;
+      if (q && !matchesQuery(p, q)) return false;
+      if (brands.size > 0 && !brands.has(brandOf(p))) return false;
+      return availabilityMatches(p, availability);
+    });
+    // Unpriced items always sort after priced ones.
+    const byPrice = (dir: 1 | -1) => (a: Product, b: Product) =>
+      a.price === null ? 1 : b.price === null ? -1 : (a.price - b.price) * dir;
+    switch (sort) {
+      case "price_asc": return [...list].sort(byPrice(1));
+      case "price_desc": return [...list].sort(byPrice(-1));
+      case "name": return [...list].sort((a, b) => a.name.localeCompare(b.name));
+      default: // Discounted products first, then catalogue order.
+        return [...list].sort((a, b) => Number(discountPercent(b) > 0) - Number(discountPercent(a) > 0));
+    }
+  }, [category, q, brands, availability, sort]);
 
-  const priceActive = price !== null;
-  const hasFilters = Boolean(category || q || priceActive);
+  const hasFilters = Boolean(category || q || brands.size || availability.size);
   const clearAll = () => {
-    setPrice(null);
+    setBrands(new Set());
+    setAvailability(new Set());
     updateUrl({ category: null, q: null });
   };
-
-  const sidebar = (
-    <Sidebar
-      category={category}
-      onCategory={(c) => { updateUrl({ category: c }); setFiltersOpen(false); }}
-      onPrice={setPrice}
-      price={price}
-    />
-  );
-
-  const priceChipLabel = price ? `${formatNaira(price[0])} – ${formatNaira(price[1])}` : "";
+  const title = q ? `Results for “${q}”` : category ? getCategory(category).label : "All products";
 
   return (
     <div className={styles.page}>
-      <StorefrontHeader showInfoBar={false} />
+      <StorefrontHeader />
+      <main className={styles.main}>
+        <p className={styles.crumbs}>
+          <Link href="/">Home</Link> / {category ? <Link href="/products">All products</Link> : "All products"}
+          {category && <> / {getCategory(category).label}</>}
+        </p>
 
-      <div className={styles.container}>
-        <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <Link href="/">Home</Link>
-          <ChevronRight aria-hidden size={14} />
-          {category ? (
-            <>
-              <button onClick={() => updateUrl({ category: null })} type="button">Shop</button>
-              <ChevronRight aria-hidden size={14} />
-              <span aria-current="page">{getCategory(category).label}</span>
-            </>
-          ) : (
-            <span aria-current="page">Shop</span>
-          )}
-        </nav>
+        {saleActive && (
+          <Link className={styles.banner} href="/sale">
+            <span>
+              <strong className={styles.bannerTitle}>Christmas Sale: 20% off Rev laptops</strong>
+              <br />
+              <span style={{ color: "#EBD8D5", fontSize: 14 }}>Until 22 December. The first 10 to register get a free Rev Tab.</span>
+            </span>
+            <span className={styles.bannerBtn}>Register</span>
+          </Link>
+        )}
 
         <div className={styles.layout}>
-          <aside aria-label="Filters" className={styles.sidebarDesktop}>{sidebar}</aside>
+          <button aria-expanded={filtersOpen} className={styles.filtersBtn} onClick={() => setFiltersOpen(!filtersOpen)} type="button">
+            {filtersOpen ? "Hide filters" : "Filters"}
+          </button>
 
-          <main className={styles.main}>
-            {/* Toolbar */}
-            <div className={styles.toolbar}>
-              <button className={styles.filtersButton} onClick={() => setFiltersOpen(true)} type="button">
-                <SlidersHorizontal aria-hidden size={16} /> Filters
-              </button>
-
-              <div aria-label="Layout" className={styles.viewToggle} role="group">
-                {([["grid", LayoutGrid, "Grid view"], ["list", List, "List view"]] as const).map(([v, Icon, label]) => (
-                  <button
-                    aria-label={label}
-                    aria-pressed={view === v}
-                    className={clsx(view === v && styles.viewActive)}
-                    key={v}
-                    onClick={() => setView(v)}
-                    type="button"
-                  >
-                    <Icon aria-hidden size={18} />
-                  </button>
+          <aside aria-label="Filters" className={`${styles.side} ${filtersOpen ? styles.sideOpen : ""}`}>
+            <fieldset className={styles.group}>
+              <legend className={styles.legend}>Category</legend>
+              <div className={styles.opts}>
+                {CATEGORIES.map((c) => (
+                  <label className={styles.opt} key={c.id}>
+                    <input checked={category === c.id} onChange={() => updateUrl({ category: category === c.id ? null : c.id })} type="checkbox" />
+                    {c.label}
+                    <span className={styles.count}>{PRODUCTS.filter((p) => p.category === c.id).length}</span>
+                  </label>
                 ))}
               </div>
+            </fieldset>
+            <CheckGroup
+              legend="Brand"
+              onToggle={(v) => setBrands((s) => toggle(s, v))}
+              options={[
+                { value: "rev", label: "Rev", count: PRODUCTS.filter((p) => brandOf(p) === "rev").length },
+                { value: "other", label: "Other brands", count: PRODUCTS.filter((p) => brandOf(p) === "other").length },
+              ]}
+              picked={brands}
+            />
+            <CheckGroup
+              legend="Availability"
+              onToggle={(v) => setAvailability((s) => toggle(s, v))}
+              options={[
+                { value: "in_stock", label: "In stock", count: PRODUCTS.filter((p) => p.stock === "in_stock").length },
+                { value: "on_request", label: "On request", count: PRODUCTS.filter((p) => p.stock === "on_request").length },
+                ...(saleActive ? [{ value: "on_sale" as const, label: "On sale", count: PRODUCTS.filter((p) => discountPercent(p) > 0).length }] : []),
+              ]}
+              picked={availability}
+            />
+          </aside>
 
-              <p aria-live="polite" className={styles.resultCount}>
-                {filtered.length} product{filtered.length === 1 ? "" : "s"}
-              </p>
-
-              <div className={styles.toolbarRight}>
-                <label className={styles.selectWrap}>
-                  <span className={styles.srOnly}>Sort by</span>
-                  <select onChange={(e) => setSort(e.target.value as SortKey)} value={sort}>
-                    {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
-                  <ChevronDown aria-hidden size={16} />
-                </label>
-
-                <label className={styles.selectWrap}>
-                  <span className={styles.srOnly}>Products per page</span>
-                  <select onChange={(e) => setPageSize(Number(e.target.value))} value={pageSize}>
-                    {PAGE_SIZES.map((n) => <option key={n} value={n}>Show {n}</option>)}
-                  </select>
-                  <ChevronDown aria-hidden size={16} />
-                </label>
-
-                <div className={styles.pager}>
-                  <span className={styles.pagerText}>
-                    Page <span className={styles.pagerBox}>{currentPage}</span> of {totalPages}
-                  </span>
-                  <button
-                    aria-label="Previous page"
-                    disabled={currentPage <= 1}
-                    onClick={() => setPage(currentPage - 1)}
-                    type="button"
-                  >
-                    <ChevronLeft aria-hidden size={18} />
-                  </button>
-                  <button
-                    aria-label="Next page"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setPage(currentPage + 1)}
-                    type="button"
-                  >
-                    <ChevronRight aria-hidden size={18} />
-                  </button>
-                </div>
-              </div>
+          <div className={styles.results}>
+            <div className={styles.head}>
+              <h1 className={styles.h1}>{title}</h1>
+              <label className={styles.sort}>
+                Sort by
+                <select className={styles.select} onChange={(e) => setSort(e.target.value as SortKey)} value={sort}>
+                  {SORT_OPTIONS.filter((o) => saleActive || o.value !== "sale").map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
             </div>
 
-            {/* Active filters */}
             {hasFilters && (
               <div className={styles.chips}>
+                <span aria-live="polite" style={{ fontSize: 13, color: "#5F5755" }}>
+                  {visible.length} product{visible.length === 1 ? "" : "s"}
+                </span>
                 {category && (
                   <button className={styles.chip} onClick={() => updateUrl({ category: null })} type="button">
-                    {getCategory(category).label} <X aria-hidden size={13} />
-                    <span className={styles.srOnly}>Remove category filter</span>
+                    {getCategory(category).label} ×<span className={styles.srOnly}> Remove category filter</span>
                   </button>
                 )}
                 {q && (
                   <button className={styles.chip} onClick={() => updateUrl({ q: null })} type="button">
-                    Search: “{q}” <X aria-hidden size={13} />
-                    <span className={styles.srOnly}>Clear search</span>
+                    Search: “{q}” ×<span className={styles.srOnly}> Clear search</span>
                   </button>
                 )}
-                {priceActive && (
-                  <button className={styles.chip} onClick={() => setPrice(null)} type="button">
-                    {priceChipLabel} <X aria-hidden size={13} />
-                    <span className={styles.srOnly}>Remove price filter</span>
-                  </button>
-                )}
-                <button className={styles.clearAll} onClick={clearAll} type="button">Clear all</button>
+                <button className={styles.clear} onClick={clearAll} type="button">Clear all</button>
               </div>
             )}
 
-            {/* Results */}
             {visible.length === 0 ? (
               <div className={styles.empty}>
                 <h2>No products match these filters</h2>
-                <p>
-                  {priceActive
-                    ? "Bulk-order (MOQ) products have no listed price, so they're hidden while a price range is set. Widen the range or clear it."
-                    : "Try a different search term or category."}
-                </p>
-                <button className={styles.emptyButton} onClick={clearAll} type="button">Clear filters</button>
+                <p>Try a different search term, or clear the filters.</p>
+                <button className={styles.emptyBtn} onClick={clearAll} type="button">Clear filters</button>
               </div>
             ) : (
-              <div className={view === "grid" ? styles.grid : styles.list}>
-                {visible.map((p) => <ProductCard key={p.id} onQuickView={setQuickView} product={p} view={view} />)}
+              <div className={styles.grid}>
+                {visible.map((p) => <ProductCard key={p.id} product={p} />)}
               </div>
             )}
-          </main>
+          </div>
         </div>
-      </div>
-
+      </main>
       <StorefrontFooter />
-
-      <QuickView onClose={() => setQuickView(null)} product={quickView} />
-
-      {/* Mobile filter drawer */}
-      <AnimatePresence>
-        {filtersOpen && (
-          <>
-            <motion.div
-              animate={{ opacity: 1 }}
-              className={styles.drawerBackdrop}
-              exit={{ opacity: 0 }}
-              initial={{ opacity: 0 }}
-              onClick={() => setFiltersOpen(false)}
-            />
-            <motion.div
-              animate={{ x: 0 }}
-              aria-label="Filters"
-              aria-modal="true"
-              className={styles.drawer}
-              exit={{ x: "-100%" }}
-              initial={{ x: "-100%" }}
-              role="dialog"
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            >
-              <div className={styles.drawerHead}>
-                <h2>Filters</h2>
-                <button aria-label="Close filters" onClick={() => setFiltersOpen(false)} type="button">
-                  <X aria-hidden size={18} />
-                </button>
-              </div>
-              {sidebar}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-.main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 72px; display: flex; flex-direction: column; gap: 48px; }
+.main { color-scheme: light; max-width: 1280px; margin: 0 auto; padding: 24px 24px 72px; display: flex; flex-direction: column; gap: 48px; }
 .crumbs { font-size: 13px; color: #5F5755; margin: 0; }
 .crumbs a:hover { text-decoration: underline; }
 .layout { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }

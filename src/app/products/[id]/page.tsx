@@ -42,7 +42,7 @@ export default function ProductDetailPage() {
               <Link href={`/products?category=${category.id}`}>See all {category.label.toLowerCase()}</Link>
             </div>
             <div className={styles.relatedGrid}>
-              {related.map((p) => <ProductCard key={p.id} product={p} view="grid" />)}
+              {related.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           </section>
         </div>

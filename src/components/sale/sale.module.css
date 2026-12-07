@@ -6,7 +6,7 @@
 .tabRow { display: flex; gap: 24px; align-items: center; margin-top: 12px; }
 .tabSpecs { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 34px; color: #EBD8D5; }
 
-.card { flex: 1 1 460px; margin: 0; background: #fff; color: #171313; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; font-weight: 500; }
+.card { color-scheme: light; flex: 1 1 460px; margin: 0; background: #fff; color: #171313; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; font-weight: 500; }
 .cardHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .count { color: #B34200; font-weight: 600; }
 .bar { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }

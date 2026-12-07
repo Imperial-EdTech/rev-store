@@ -1,7 +1,7 @@
 .strip { background: #2A0708; color: #FBEBD0; font-size: 13px; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; text-align: center; padding: 10px 24px; }
 .stripGold { color: #F3C46B; }
 .stripLink { color: #fff; text-decoration: underline; }
-.bar { background: #fff; }
+.bar { color-scheme: light; background: #fff; }
 .barInner { max-width: 1280px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 16px 32px; }
 .search { flex: 1 1 320px; display: flex; border: 2px solid #4A0E10; border-radius: 999px; overflow: hidden; margin: 0; }
 .searchInput { flex: 1; min-width: 0; border: 0; padding: 0 20px; height: 44px; font: inherit; font-size: 14px; outline: none; background: #fff; color: #171313; }
