@@ -3031,7 +3031,30 @@ html:has(.rv-page) { background: #17171a; }
   .rv-s360-photo {
     height: 320px;
   }
+  /* Revlock slide: a compact dashboard under the text instead of beside it. */
   .rv-rl-mini {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 40px;
+    margin: 0;
+    transform: translateX(-50%);
+    width: min(320px, calc(100% - 32px));
+  }
+  .rv-rl-mini .rv-rl-bar {
+    padding: 10px 14px;
+  }
+  .rv-rl-mini .rv-rl-map {
+    height: 78px !important;
+  }
+  .rv-rl-mini .rv-rl-rows {
+    padding: 2px 14px 4px;
+  }
+  .rv-rl-mini .rv-rl-row {
+    padding: 8px 0;
+    flex-wrap: nowrap;
+  }
+  .rv-rl-mini .rv-rl-row:nth-child(2) {
     display: none;
   }
   .rv-s360-photos {
