@@ -257,7 +257,7 @@ export function SalePage() {
                   <strong style={{ fontSize: 22 }}>{formatNaira(p.price!)}</strong>{" "}
                   {p.compareAtPrice && <s style={{ color: "#5F5755" }}>{formatNaira(p.compareAtPrice)}</s>}
                 </span>
-                <span style={{ color: "#B34200", fontWeight: 600, fontSize: 14 }}>View laptop →</span>
+                <span style={{ color: "#9E2430", fontWeight: 600, fontSize: 14 }}>View laptop →</span>
               </span>
             </Link>
           ))}

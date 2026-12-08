@@ -39,7 +39,7 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "light" }) {
   const styles = {
-    primary: "bg-rev-orange text-white shadow-glow hover:bg-rev-orangeDeep",
+    primary: "bg-maroon text-white hover:bg-maroon-deep",
     ghost: "border border-white/20 text-white hover:border-white/45 hover:bg-white/5",
     light: "bg-white text-maroon-deep hover:bg-cream"
   } as const;

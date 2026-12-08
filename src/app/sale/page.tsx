@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Sale() {
   return (
-    <div style={{ background: "#fff", color: "#171313", fontFamily: "'Plus Jakarta Sans','Inter Variable',ui-sans-serif,system-ui" }}>
+    <div style={{ background: "#fff", color: "#111113", fontFamily: "'Plus Jakarta Sans','Inter Variable',ui-sans-serif,system-ui" }}>
       <StorefrontHeader />
       <SalePage />
       <StorefrontFooter />

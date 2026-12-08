@@ -371,8 +371,8 @@ export default function CheckoutPage() {
                   {buyer.fulfillment === "delivery" ? " and delivery" : " and pickup"}.
                 </p>
                 <p className={styles.lead}>
-                  Didn’t send? <a href={waHref} rel="noopener noreferrer" style={{ color: "#B34200", textDecoration: "underline" }} target="_blank">Open WhatsApp again</a>{" "}
-                  or <a href={mailHref} style={{ color: "#B34200", textDecoration: "underline" }}>send by email</a>.
+                  Didn’t send? <a href={waHref} rel="noopener noreferrer" style={{ color: "#9E2430", textDecoration: "underline" }} target="_blank">Open WhatsApp again</a>{" "}
+                  or <a href={mailHref} style={{ color: "#9E2430", textDecoration: "underline" }}>send by email</a>.
                 </p>
                 <Link className={styles.btnBuy} href="/products">Back to the shop</Link>
               </section>
