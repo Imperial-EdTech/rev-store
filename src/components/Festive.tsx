@@ -4,14 +4,18 @@ import { useSale } from "@/lib/use-sale";
 
 const BULBS = ["#E5383B", "#F3C46B", "#3FA66B", "#5BA3E8"];
 
-/** A string of sparse lights for the top strip: one bulb every 150px, twinkling in turn. */
+/**
+ * The light strand for the top strip: wider than the page, marching left in a 9 second loop, every bulb bouncing
+ * in turn. The row overlays what is below it (see .rv-lights in store.css), so the bulbs are not clipped.
+ * The pattern repeats every two sections, which is the distance it travels, so the loop has no jump.
+ */
 export function Lights({ small = false }: { small?: boolean }) {
   const w = small ? 130 : 300;
   const h = small ? 26 : 32;
-  const count = small ? 4 : 7;
+  const count = small ? 12 : 10;
   return (
-    <div aria-hidden className="rv-lights" style={{ height: h }}>
-      <div style={{ display: "flex", flex: "none" }}>
+    <div aria-hidden className="rv-lights" style={{ height: small ? 32 : 38 }}>
+      <div className="rv-lights-strand" style={{ ["--march" as string]: w * 2 }}>
         {Array.from({ length: count }, (_, i) => (
           <svg height={h} key={i} style={{ flex: "none" }} viewBox={`0 0 ${w} ${h}`} width={w}>
             <path d={`M0 2Q${w / 2} ${h - 2} ${w} 2`} fill="none" stroke="#7a4a3c" strokeWidth="1.5" />
@@ -25,6 +29,17 @@ export function Lights({ small = false }: { small?: boolean }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Small Santa cap on the top right corner of the Christmas Sale button. */
+export function SantaCap() {
+  return (
+    <svg aria-hidden className="rv-salepill-cap" height="30" viewBox="0 0 34 30" width="34">
+      <path d="M4 25C5 11 14 4 25 5C23 10 25 16 31 25Z" fill="#E8242B" />
+      <rect fill="#fff" height="7" rx="3.5" width="32" x="1" y="22" />
+      <circle cx="27" cy="5" fill="#fff" r="4" />
+    </svg>
   );
 }
 
@@ -57,15 +72,15 @@ export function Snow() {
   );
 }
 
-/** Dangling gold ornament that swings gently from the top of a hero slide. */
+/** Dangling white ornament that swings gently from the top of a hero slide. */
 export function Ornament({ top, bottom }: { top: string; bottom: string }) {
   return (
     <div aria-hidden className="rv-ornament">
       <svg height="230" viewBox="0 0 108 230" width="108">
-        <path d="M54 0V104" stroke="#C9A24A" strokeWidth="2" />
-        <rect fill="#C9A24A" height="16" rx="4" width="22" x="43" y="98" />
-        <circle cx="54" cy="166" fill="#F3C46B" r="52" />
-        <path d="M20 148a40 40 0 0 1 36-30" fill="none" stroke="#fff" strokeLinecap="round" strokeOpacity=".55" strokeWidth="5" />
+        <path d="M54 0V104" stroke="#CFCFD4" strokeWidth="2" />
+        <rect fill="#CFCFD4" height="16" rx="4" width="22" x="43" y="98" />
+        <circle cx="54" cy="166" fill="#FFFFFF" r="52" />
+        <path d="M20 148a40 40 0 0 1 36-30" fill="none" stroke="#D4D4D9" strokeLinecap="round" strokeWidth="5" />
       </svg>
       <div className="rv-ornament-text">
         <span>{top}</span>

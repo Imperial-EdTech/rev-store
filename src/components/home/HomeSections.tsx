@@ -1,14 +1,14 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Headset, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Ornament, Snow } from "@/components/Festive";
 import { GalleryStrip } from "@/components/home/GalleryStrip";
-import { StoreCard } from "@/components/shop/StoreCard";
+import { DealCard, FreeTabCard } from "@/components/home/DealCard";
+import { RevlockMini, Revlock, Support360 } from "@/components/home/SupportSections";
 import { formatNaira, getProduct } from "@/lib/catalog";
-import { whatsappLink } from "@/lib/contact";
 import { SOCIAL } from "@/lib/gallery";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
@@ -21,7 +21,9 @@ type Slide = {
   eyebrow: string;
   title: string;
   body: ReactNode;
-  cta: { label: string; href: string; tone: "gold" | "white" };
+  cta: { label: string; href: string };
+  /** Black slide: crimson eyebrow text instead of gold. */
+  dark?: boolean;
   media: ReactNode;
   ornament?: [string, string];
 };
@@ -31,6 +33,12 @@ const laptopImg = (
 );
 const tabImg = (
   <Image alt="Back of the Rev Tab" height={380} priority sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "17%", top: "46%", marginTop: -190, height: 380, width: "auto" }} width={260} />
+);
+const tabOnBlack = (
+  <>
+    <div aria-hidden className="rv-slide-redglow" />
+    <Image alt="Back of the Rev Tab" height={400} sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "22%", top: "50%", marginTop: -200, height: 400, width: "auto", transform: "rotate(6deg)" }} width={270} />
+  </>
 );
 const bulkImg = (
   <>
@@ -45,13 +53,13 @@ function slides(sale: boolean): Slide[] {
     eyebrow: sale ? "Gifting a school or a team?" : "Buying for a school or a team?",
     title: "Order in bulk and get a quote",
     body: "Tell us the quantity and we will send you a quote for laptops, tablets, mini PCs and boards.",
-    cta: { label: "Request a bulk quote", href: "/apply/school", tone: "white" },
+    cta: { label: "Request a bulk quote", href: "/apply/school" },
     media: bulkImg,
   };
   if (sale) {
     return [
       {
-        bg: "#4A0E10",
+        bg: "#7A1820",
         eyebrow: "Rev Christmas Sale",
         title: "20% off Rev laptops for work and school",
         body: (
@@ -59,7 +67,7 @@ function slides(sale: boolean): Slide[] {
             Rev Orion 12″ from <strong>{formatNaira(ORION.price!)}</strong>, Rev Aelia 14″ from <strong>{formatNaira(AELIA.price!)}</strong>.
           </>
         ),
-        cta: { label: "Shop the sale", href: "/products?category=laptops", tone: "gold" },
+        cta: { label: "Shop the sale", href: "/products?category=laptops" },
         media: laptopImg,
         ornament: ["20%", "off"],
       },
@@ -68,7 +76,7 @@ function slides(sale: boolean): Slide[] {
         eyebrow: "First 10 to register",
         title: "Get a free Rev Tab 10″",
         body: "A 10″ Android tablet, free for the first ten people to register for the sale.",
-        cta: { label: "Claim a spot", href: "/sale", tone: "gold" },
+        cta: { label: "Claim a spot", href: "/sale" },
         media: tabImg,
         ornament: ["Free", "Rev Tab"],
       },
@@ -77,7 +85,7 @@ function slides(sale: boolean): Slide[] {
   }
   return [
     {
-      bg: "#4A0E10",
+      bg: "#7A1820",
       eyebrow: "Rev laptops",
       title: "Laptops made for work and school",
       body: (
@@ -85,18 +93,28 @@ function slides(sale: boolean): Slide[] {
           Rev Orion 12″ at <strong>{formatNaira(ORION.price!)}</strong> and Rev Aelia 14″ at <strong>{formatNaira(AELIA.price!)}</strong>, with Windows 11.
         </>
       ),
-      cta: { label: "Shop laptops", href: "/products?category=laptops", tone: "gold" },
+      cta: { label: "Shop laptops", href: "/products?category=laptops" },
       media: laptopImg,
     },
     {
-      bg: "#0E3B2B",
+      bg: "#0A0A0B",
+      dark: true,
       eyebrow: "Rev Tab",
       title: "A tablet for lessons and homework",
       body: "10″ Android tablets with a full day of battery.",
-      cta: { label: "Shop tablets", href: "/products?category=tablets", tone: "gold" },
-      media: tabImg,
+      cta: { label: "Shop tablets", href: "/products?category=tablets" },
+      media: tabOnBlack,
     },
     bulk,
+    {
+      bg: "#0A0A0B",
+      dark: true,
+      eyebrow: "Revlock MDM",
+      title: "Know where your Rev is.",
+      body: "Track, lock and manage your devices. Our team in Ikeja is a call or a WhatsApp away.",
+      cta: { label: "See how Revlock works", href: "#revlock" },
+      media: <RevlockMini />,
+    },
   ];
 }
 
@@ -152,10 +170,10 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
           <div className="rv-slide-glow" />
           <div className="rv-slide-inner">
             <div className="rv-slide-text">
-              <span className="rv-slide-eyebrow">{s.eyebrow}</span>
+              <span className={`rv-slide-eyebrow${s.dark ? " is-dark" : ""}`}>{s.eyebrow}</span>
               {n === 0 ? <h1>{s.title}</h1> : <h2 style={{ fontSize: 56, lineHeight: 1.1, fontWeight: 800 }} className="rv-slide-h2">{s.title}</h2>}
               <p>{s.body}</p>
-              <Link className={`rv-btn ${s.cta.tone === "white" ? "rv-btn-white" : "rv-btn-gold"}`} href={s.cta.href} tabIndex={n === i ? 0 : -1} style={{ padding: "18px 34px", fontSize: 16 }}>
+              <Link className="rv-btn rv-btn-white" href={s.cta.href} tabIndex={n === i ? 0 : -1} style={{ padding: "18px 34px", fontSize: 16 }}>
                 {s.cta.label}
               </Link>
             </div>
@@ -260,7 +278,7 @@ function Counters() {
           <div className="rv-tabs-body">
             <h2>Free Rev Tabs left</h2>
             <p>Updates live as spots are claimed</p>
-            <Link className="rv-btn rv-btn-gold" href="/sale">
+            <Link className="rv-btn rv-btn-white" href="/sale">
               {spots === 0 ? "See the sale" : "Claim a spot"}
             </Link>
           </div>
@@ -321,10 +339,10 @@ function Categories() {
   );
 }
 
+/** Christmas deals (three cards) or Popular laptops (four cards). Same photo-card row, same hover. */
 function Deals({ sale }: { sale: boolean }) {
-  const laptops = ["orion", "aelia", "pr5-14r5", "dn79c-140m-csr02"].map((id) => getProduct(id)!).filter(Boolean);
+  const laptops = ["orion", "aelia", "pr5-14r5", "dn21c-140p3-cs-n02"].map((id) => getProduct(id)).filter((p) => !!p);
   const shown = sale ? laptops.slice(0, 2) : laptops;
-  const tab = getProduct("rev-tab") ?? getProduct("tab");
   return (
     <section className="rv-section rv-wrap">
       <div className="rv-sec-head">
@@ -333,76 +351,26 @@ function Deals({ sale }: { sale: boolean }) {
           {sale ? "See sale terms" : "See all laptops"}
         </Link>
       </div>
-      <div className="rv-grid4">
+      <div className="rv-dgrid">
         {shown.map((p) => (
-          <StoreCard
-            blurb={p.id === "orion" ? "Compact and light, for teachers who move between classrooms." : p.id === "aelia" ? "More screen for administrators and senior staff." : undefined}
-            key={p.id}
-            product={p}
+          <DealCard
+            blurb={p!.id === "orion" ? "Compact and light, for teachers who move between classrooms." : p!.id === "aelia" ? "More screen for administrators and senior staff." : undefined}
+            key={p!.id}
+            product={p!}
           />
         ))}
-        {sale && (
-          <>
-            <article className="rv-freetab">
-              <Link aria-label="Rev Tab 10″" className="rv-freetab-media" href="/sale">
-                <Image alt="Rev Tab" height={300} sizes="260px" src="/design/rev-tab-back.webp" width={200} />
-              </Link>
-              <div className="rv-freetab-body">
-                <h3>Rev Tab 10″</h3>
-                <p>Free for the first 10 to register.</p>
-                <strong>Free</strong>
-                <Link className="rv-btn rv-btn-gold" href="/sale">
-                  Claim a spot
-                </Link>
-              </div>
-            </article>
-            <Link className="rv-seeall" href="/products?category=laptops">
-              <strong>See every Christmas deal</strong>
-              <span>Shop the sale →</span>
-            </Link>
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function PhotoBand() {
-  return (
-    <section className="rv-photoband" style={{ marginTop: 96 }}>
-      <div className="rv-photoband-inner rv-band-split">
-        <div style={{ maxWidth: 560, display: "flex", flexDirection: "column", gap: 18 }}>
-          <h2 style={{ fontFamily: "Sora, sans-serif" }}>Built for the way Nigeria works and learns</h2>
-          <p>Every Rev comes with local support in Ikeja, Lagos and on WhatsApp.</p>
-          <div>
-            <a className="rv-btn rv-btn-white" href={whatsappLink("Hi Revrica, I have a question about RevStore.")} rel="noopener noreferrer" target="_blank">
-              Talk to us
-            </a>
-          </div>
-        </div>
-        <div className="rv-assure">
-          <div className="rv-assure-card">
-            <Headset aria-hidden size={30} />
-            <strong>Local support</strong>
-            <p>In Ikeja, Lagos and on WhatsApp.</p>
-          </div>
-          <div className="rv-assure-card">
-            <ShieldCheck aria-hidden size={30} />
-            <strong>2 years warranty</strong>
-            <p>Ask us about cover for your Rev.</p>
-          </div>
-        </div>
+        {sale && <FreeTabCard />}
       </div>
     </section>
   );
 }
 
 const WALL = [
-  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#5B1A1E,#2A0708)" },
+  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#9E2430,#5E1118)" },
   { src: "/design/tile-mini-pcs.jpg", bg: "linear-gradient(160deg,#0E3B2B,#082418)" },
-  { src: "/design/tile-all-in-ones.jpg", bg: "linear-gradient(160deg,#7A1820,#3A0B0D)" },
-  { src: "/design/mini-pc-photo.jpg", bg: "linear-gradient(160deg,#3A2A22,#1C1210)" },
-  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#4A0E10,#14573F)" },
+  { src: "/design/tile-all-in-ones.jpg", bg: "linear-gradient(160deg,#7A1820,#430C11)" },
+  { src: "/design/mini-pc-photo.jpg", bg: "linear-gradient(160deg,#2A2A2E,#0A0A0B)" },
+  { src: "/design/tile-laptops.jpg", bg: "linear-gradient(160deg,#7A1820,#14573F)" },
 ];
 
 /** "Share your Rev": links to the Revrica Instagram. Hidden until the account link is set in lib/gallery.ts. */
@@ -443,8 +411,9 @@ export function HomeSections() {
       {sale && <Counters />}
       <Deals sale={sale} />
       <Categories />
+      <Support360 />
+      <Revlock />
       <GalleryStrip />
-      <PhotoBand />
       <ShareWall />
     </main>
   );

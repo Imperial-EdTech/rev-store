@@ -49,7 +49,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #ff6b1a;
+  outline: 2px solid #f3c46b;
   outline-offset: 3px;
 }
 
@@ -59,7 +59,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: #FF6B1A;
+  color: #9e2430;
   margin-bottom: 6px;
   display: block;
 }
@@ -67,17 +67,17 @@ a { color: inherit; text-decoration: none; }
 /* ── Background helpers ── */
 .maroon-glow {
   position: relative;
-  background: radial-gradient(120% 90% at 78% 20%, #7a1a1e 0%, #4a0e10 55%, #2e0608 100%);
+  background: radial-gradient(120% 90% at 78% 20%, #9e2430 0%, #7a1820 55%, #5e1118 100%);
 }
 
 .maroon-soft {
   position: relative;
-  background: linear-gradient(165deg, #5a1114 0%, #4a0e10 50%, #390a0c 100%);
+  background: linear-gradient(165deg, #8a1c26 0%, #7a1820 50%, #5e1118 100%);
 }
 
 .ink-band {
   position: relative;
-  background: linear-gradient(180deg, #1a1818 0%, #121212 60%, #0c0b0b 100%);
+  background: linear-gradient(180deg, #151517 0%, #0a0a0b 60%, #050506 100%);
 }
 
 .paper-band {
@@ -136,11 +136,12 @@ a { color: inherit; text-decoration: none; }
 /* ── Storefront tokens (shop, product, cart, checkout) ──────────
    Used by the CSS modules under components/shop and app/{products,cart,checkout}. */
 :root {
-  --rs-maroon:        #5a1016;
-  --rs-maroon-hover:  #470c11;
+  --rs-maroon:        #7a1820;
+  --rs-maroon-hover:  #5e1118;
   --rs-maroon-tint:   #f8ecec;
-  --rs-orange:        #f2760f;
-  --rs-ink:           #17171a;
+  /* Buy orange is dropped. Still crimson here so white text on it reads; owner to confirm the buy colour. */
+  --rs-orange:        #7a1820;
+  --rs-ink:           #111113;
   --rs-ink-2:         #3f3f46;
   --rs-muted:         #8b8b94;
   --rs-line:          #ebebee;

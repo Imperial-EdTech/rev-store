@@ -4,7 +4,7 @@ import { Menu, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import { Lights } from "@/components/Festive";
+import { Lights, SantaCap } from "@/components/Festive";
 import { StoreLogo } from "@/components/StoreLogo";
 import { ThemeToggle } from "@/components/theme";
 import { useCart } from "@/lib/cart/cart-context";
@@ -139,6 +139,7 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
         <div className="rv-actions">
           {saleActive && (
             <Link className="rv-salepill" href="/sale">
+              {christmas && <SantaCap />}
               Christmas Sale
             </Link>
           )}
