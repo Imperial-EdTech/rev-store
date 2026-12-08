@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart/cart-context";
 import { formatNaira } from "@/lib/catalog";
 import styles from "./CheckoutBar.module.css";
@@ -21,12 +22,21 @@ function isShoppingPage(pathname: string): boolean {
 export function CheckoutBar() {
   const { count, subtotal, hydrated } = useCart();
   const pathname = usePathname();
-  const visible = hydrated && count > 0 && isShoppingPage(pathname);
+  const [atFooter, setAtFooter] = useState(false);
+  const visible = hydrated && count > 0 && isShoppingPage(pathname) && !atFooter;
+
+  // No spare room is added under the footer. Instead the bar steps aside while the footer is on screen,
+  // so it never covers the footer's last lines.
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting), { threshold: 0.15 });
+    io.observe(footer);
+    return () => io.disconnect();
+  }, [pathname]);
 
   return (
     <>
-      {/* Room at the end of the page, so the bar never hides the footer's last lines. */}
-      {visible && <div aria-hidden className={styles.spacer} />}
       <AnimatePresence>
         {visible && (
           <motion.div

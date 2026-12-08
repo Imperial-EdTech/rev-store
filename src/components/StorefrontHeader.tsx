@@ -3,7 +3,8 @@
 import { Menu, Search, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Lights, SantaCap } from "@/components/Festive";
 import { StoreLogo } from "@/components/StoreLogo";
 import { ThemeToggle } from "@/components/theme";
@@ -38,8 +39,19 @@ function Nav({ onNavigate, className, extra }: { onNavigate?: () => void; classN
 
 function MobileMenu({ open, onClose, saleActive }: { open: boolean; onClose: () => void; saleActive: boolean }) {
   const { count, hydrated } = useCart();
-  if (!open) return null;
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+  if (!open || !mounted) return null;
+  // Rendered on the body: inside the sticky header the fixed drawer was cut off at the header's height.
+  return createPortal(
     <>
       <div className="rv-scrim" onClick={onClose} />
       <aside aria-label="Menu" className="rv-drawer">
@@ -67,7 +79,8 @@ function MobileMenu({ open, onClose, saleActive }: { open: boolean; onClose: () 
           </div>
         </div>
       </aside>
-    </>
+    </>,
+    document.body,
   );
 }
 

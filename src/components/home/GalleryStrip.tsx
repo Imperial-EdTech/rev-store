@@ -19,8 +19,8 @@ export function GalleryStrip() {
     hoverTimer.current = window.setTimeout(() => {
       setC(i);
       // The next video slides under the pointer as this one turns; ignore that until the turn has settled.
-      lockUntil.current = Date.now() + 1000;
-    }, 160);
+      lockUntil.current = Date.now() + 1600;
+    }, 260);
   };
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   if (videos.length === 0) return null;

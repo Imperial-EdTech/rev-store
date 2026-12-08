@@ -37,47 +37,41 @@ type Slide = {
  * It follows the pointer a little (--px and --py are set on the hero) and is hidden for reduced motion in CSS.
  * `at` is where the device's centre sits, so the ring stays centred on it.
  */
-function Fx({ at, chips }: { at: { right: string; top: string }; chips?: string[] }) {
+function Fx({ at }: { at: { right: string; top: string } }) {
+  // A studio look for the device: a soft spotlight behind it, a shadow on the "floor" under it, and a slow
+  // sheen of light that passes across the spotlight now and then.
   return (
     <div aria-hidden className="rv-fx" style={at}>
-      <div className="rv-fx-ring" />
-      <div className="rv-fx-orbit">
-        <i />
-        <i />
-        <i />
-      </div>
-      {chips?.map((c, n) => (
-        <span className={`rv-fx-chip rv-fx-chip-${n}`} key={c}>
-          {c}
-        </span>
-      ))}
+      <div className="rv-fx-spot" />
+      <div className="rv-fx-sheen" />
+      <div className="rv-fx-floor" />
     </div>
   );
 }
 
 const laptopImg = (
   <>
-    <Fx at={{ right: "calc(11% + 250px - 270px)", top: "calc(46% - 270px)" }} chips={["Windows 11", "11.6″ HD"]} />
+    <Fx at={{ right: "calc(11% + 250px - 270px)", top: "calc(46% - 270px)" }} />
     <Image alt="Rev Orion laptop" className="rv-dev" height={400} priority sizes="500px" src="/design/hero-orion.webp" style={{ right: "11%", top: "46%", marginTop: -195, width: 500 }} width={500} />
   </>
 );
 const tabImg = (
   <>
-    <Fx at={{ right: "calc(17% + 120px - 270px)", top: "calc(46% - 270px)" }} chips={["10″ Android", "Full-day battery"]} />
+    <Fx at={{ right: "calc(17% + 120px - 270px)", top: "calc(46% - 270px)" }} />
     <Image alt="Back of the Rev Tab" className="rv-dev rv-dev-tab" height={340} priority sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "17%", top: "46%", marginTop: -170, height: 340, width: "auto" }} width={232} />
   </>
 );
 const tabOnBlack = (
   <>
     <div aria-hidden className="rv-slide-redglow" />
-    <Fx at={{ right: "calc(22% + 120px - 270px)", top: "calc(50% - 270px)" }} chips={["10″ Android", "Full-day battery"]} />
+    <Fx at={{ right: "calc(22% + 120px - 270px)", top: "calc(50% - 270px)" }} />
     <Image alt="Back of the Rev Tab" className="rv-dev rv-dev-tab" height={360} sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "22%", top: "50%", marginTop: -180, height: 360, width: "auto" }} width={245} />
   </>
 );
 /* Bulk slide: the mini PC stands in front on the left and the laptop on the right, with a gap, so neither hides the other. */
 const bulkImg = (
   <>
-    <Fx at={{ right: "calc(5% + 235px - 270px)", top: "calc(48% - 270px)" }} chips={["Laptops", "Tablets", "Mini PCs", "Boards"]} />
+    <Fx at={{ right: "calc(5% + 235px - 270px)", top: "calc(48% - 270px)" }} />
     <Image alt="Rev Nova laptop" className="rv-dev" height={360} sizes="470px" src="/design/rev-nova.webp" style={{ right: "5%", top: "48%", marginTop: -180, width: 470, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={470} />
     <Image alt="Rev mini PC" className="rv-slide-extra rv-dev rv-dev-b" height={160} sizes="210px" src="/design/mini-pc-cutout.webp" style={{ left: "3%", bottom: 92, width: 210, zIndex: 2, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.45))" }} width={210} />
   </>

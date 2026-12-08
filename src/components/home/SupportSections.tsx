@@ -14,10 +14,10 @@ export function Support360() {
           <span className="rv-s360-eyebrow">
             360 support ·{" "}
             <span className="rv-loc">
+              Ikeja, Lagos
               <span aria-hidden className="rv-locdot">
                 <MapPin size={15} strokeWidth={2.4} />
               </span>
-              Ikeja, Lagos
             </span>
           </span>
           <h2>In the heart of Ikeja, a call away.</h2>

@@ -1,5 +1,4 @@
 /* Height of the bar plus its gap from the bottom edge. */
-.spacer { height: calc(92px + env(safe-area-inset-bottom)); background: var(--footer, #17171a); } /* Same colour as the footer above it, so no light strip shows under the footer. */
 
 /* Full-width strip that only positions the bar (the animation owns `transform`). */
 .wrap {
