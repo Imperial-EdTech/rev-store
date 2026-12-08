@@ -94,9 +94,7 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
   const cartLabel = showCount ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart";
 
   return (
-    <header className="rv-header">
-      <MobileMenu onClose={() => setMenuOpen(false)} open={menuOpen} saleActive={saleActive} />
-
+    <>
       {(christmas || saleActive) && (
         <div className="rv-topstrip">
           {christmas && (
@@ -120,6 +118,8 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
           )}
         </div>
       )}
+    <header className="rv-header">
+      <MobileMenu onClose={() => setMenuOpen(false)} open={menuOpen} saleActive={saleActive} />
 
       <div className="rv-bar">
         <button aria-label="Open menu" className="rv-iconbtn rv-menubtn" onClick={() => setMenuOpen(true)} type="button">
@@ -165,5 +165,6 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
         </div>
       )}
     </header>
+    </>
   );
 }

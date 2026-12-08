@@ -1,5 +1,5 @@
 /* Height of the bar plus its gap from the bottom edge. */
-.spacer { height: calc(92px + env(safe-area-inset-bottom)); }
+.spacer { height: calc(92px + env(safe-area-inset-bottom)); background: var(--footer, #17171a); } /* Same colour as the footer above it, so no light strip shows under the footer. */
 
 /* Full-width strip that only positions the bar (the animation owns `transform`). */
 .wrap {
@@ -14,9 +14,9 @@
 
 /* Phones: keep clear of the WhatsApp button in the bottom-right corner. */
 @media (max-width: 640px) {
-  .wrap { justify-content: flex-start; padding-right: 92px; }
-  .bar { min-width: 0; }
-  .total { overflow: hidden; text-overflow: ellipsis; }
+  .wrap { justify-content: flex-start; padding-right: 84px; }
+  .bar { min-width: 0; gap: 8px; padding: 0 14px 0 8px; font-size: 14px; }
+  .total { overflow: visible; }
 }
 
 .bar {

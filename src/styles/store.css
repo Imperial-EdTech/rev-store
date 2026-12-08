@@ -218,6 +218,8 @@
 
 /* ── Top strip: lights + sale line ── */
 .rv-topstrip {
+  position: relative;
+  z-index: 101; /* The lights hang over the sticky header; the strip itself scrolls away. */
   background: #5e1118;
   color: #fbebd0;
 }
@@ -3078,5 +3080,165 @@ html:has(.rv-page) { background: #17171a; }
   .rv-dc-act {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+/* ══════════ Phone, designed on purpose (≤ 900px) ══════════
+   Written last so it wins over the desktop "round 2" rules above. */
+@media (max-width: 900px) {
+  /* Header: menu on the left, logo in the middle, search and cart on the right. */
+  .rv-bar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    height: 60px;
+    gap: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .rv-menubtn {
+    border: 0;
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .rv-bar > .rv-phone-only {
+    justify-self: center;
+    min-width: 0;
+  }
+  .rv-logo {
+    gap: 8px;
+  }
+  .rv-logo-store {
+    padding-left: 8px;
+    margin-left: 2px;
+  }
+  .rv-actions {
+    gap: 0;
+  }
+
+  /* Counters: a countdown that uses the full width, and a free-tab card with the count beside the button. */
+  .rv-counters {
+    margin-top: 20px;
+    gap: 12px;
+  }
+  .rv-counters .rv-cd {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 20px;
+    gap: 18px;
+    border-radius: 24px;
+  }
+  .rv-cd-head {
+    gap: 14px;
+  }
+  .rv-cd-head svg {
+    width: 64px;
+    height: 64px;
+  }
+  .rv-cd-head h2 {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  .rv-cd-head p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  .rv-cd-head svg {
+    width: 56px;
+    height: 56px;
+  }
+  /* Keep slide text clear of the hanging ornament on narrow phones. */
+  .rv-slide h1,
+  .rv-slide .rv-slide-h2,
+  .rv-slide p {
+    max-width: min(250px, calc(100% - 104px)) !important;
+  }
+  .rv-ornament {
+    right: 8px;
+  }
+  .rv-cd-units {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-left: 0;
+  }
+  .rv-flip {
+    gap: 3px;
+  }
+  .rv-digit {
+    width: 33px;
+    height: 52px;
+    font-size: 28px;
+  }
+  .rv-digit .rv-flap span {
+    height: 52px;
+  }
+  .rv-counters .rv-tabs {
+    position: relative;
+    padding: 18px 20px 20px;
+    gap: 16px;
+    align-items: flex-start;
+    border-radius: 24px;
+  }
+  .rv-counters .rv-tabs img {
+    height: 96px;
+    margin-top: 4px;
+  }
+  .rv-counters .rv-tabs h2 {
+    font-size: 20px;
+  }
+  .rv-counters .rv-tabs .rv-btn {
+    margin-top: 14px;
+  }
+  .rv-tabs-count {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+  }
+  .rv-tabs-count strong {
+    font-size: 44px;
+  }
+
+  /* Deal cards: swipe sideways, one and a bit at a time, with the actions always showing. */
+  .rv-dgrid {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -16px;
+    padding: 0 16px 8px;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .rv-dgrid::-webkit-scrollbar {
+    display: none;
+  }
+  .rv-dgrid .rv-dc {
+    flex: 0 0 80% !important;
+    height: 500px;
+    scroll-snap-align: center;
+  }
+  .rv-dc-info {
+    padding: 20px;
+  }
+  .rv-dc-info h3 {
+    font-size: 22px;
+  }
+  .rv-dc-tag {
+    top: 22px;
+    left: 22px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .rv-dgrid {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .rv-dgrid .rv-dc {
+    flex: 1 1 calc(50% - 20px) !important;
+    height: 520px;
   }
 }
