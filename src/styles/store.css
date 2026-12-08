@@ -3032,6 +3032,41 @@ html:has(.rv-page) { background: #17171a; }
   .rv-rl-mini {
     display: none;
   }
+  .rv-s360-photos {
+    min-height: 360px;
+  }
+  .rv-s360-photo {
+    height: 280px;
+  }
+  .rv-s360-a {
+    width: 58%;
+  }
+  .rv-s360-b {
+    width: 52%;
+    top: 64px;
+  }
+  .rv-s360-photo figcaption {
+    left: 10px;
+    bottom: 10px;
+    font-size: 12px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .rv-revlock-visual {
+    flex-direction: column;
+    min-height: 0;
+    gap: 0;
+  }
+  .rv-bubble {
+    position: relative;
+    align-self: flex-end;
+    margin-top: -14px;
+    margin-right: 8px;
+  }
+  .rv-rl-row {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rv-lights-strand,
