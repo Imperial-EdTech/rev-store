@@ -2,13 +2,27 @@
 
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GALLERY_VIDEOS, videoThumb, videoUrl } from "@/lib/gallery";
 
 /** Rev Gallery strip: one big video in the middle, the others dimmed beside it. Hidden until there are videos. */
 export function GalleryStrip() {
   const videos = GALLERY_VIDEOS.slice(0, 8);
   const [c, setC] = useState(0);
+  // Hovering a side video (with a mouse) turns it into the middle one. A short pause first, so sweeping the
+  // pointer across the row does not spin through every video.
+  const hoverTimer = useRef<number>(0);
+  const lockUntil = useRef(0);
+  const hoverTo = (i: number) => {
+    window.clearTimeout(hoverTimer.current);
+    if (Date.now() < lockUntil.current) return;
+    hoverTimer.current = window.setTimeout(() => {
+      setC(i);
+      // The next video slides under the pointer as this one turns; ignore that until the turn has settled.
+      lockUntil.current = Date.now() + 1000;
+    }, 160);
+  };
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   if (videos.length === 0) return null;
   const n = videos.length;
   const posOf = (i: number) => {
@@ -33,7 +47,14 @@ export function GalleryStrip() {
               className="rv-vitem"
               data-pos={pos}
               key={v.id}
-              {...(centre ? { href: videoUrl(v), rel: "noopener noreferrer", target: "_blank" } : { onClick: () => setC(i), type: "button" as const })}
+              {...(centre
+                ? { href: videoUrl(v), rel: "noopener noreferrer", target: "_blank", onMouseEnter: () => window.clearTimeout(hoverTimer.current) }
+                : {
+                    onClick: () => setC(i),
+                    onMouseEnter: () => pos !== "far" && matchMedia("(hover: hover)").matches && hoverTo(i),
+                    onMouseLeave: () => window.clearTimeout(hoverTimer.current),
+                    type: "button" as const,
+                  })}
               style={{ background: `center/cover url(${videoThumb(v)})` }}
               tabIndex={pos === "far" ? -1 : 0}
             >

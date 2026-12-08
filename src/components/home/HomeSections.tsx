@@ -13,6 +13,9 @@ import { SOCIAL } from "@/lib/gallery";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 
+/** How long each hero slide stays before it moves on by itself. */
+const SLIDE_MS = 7000;
+
 const ORION = getProduct("orion")!;
 const AELIA = getProduct("aelia")!;
 
@@ -24,26 +27,59 @@ type Slide = {
   cta: { label: string; href: string };
   /** Black slide: crimson eyebrow text instead of gold. */
   dark?: boolean;
+  cls?: string;
   media: ReactNode;
   ornament?: [string, string];
 };
 
+/**
+ * Effects layer behind a device: a slow turning ring, a few orbiting lights and floating spec chips.
+ * It follows the pointer a little (--px and --py are set on the hero) and is hidden for reduced motion in CSS.
+ * `at` is where the device's centre sits, so the ring stays centred on it.
+ */
+function Fx({ at, chips }: { at: { right: string; top: string }; chips?: string[] }) {
+  return (
+    <div aria-hidden className="rv-fx" style={at}>
+      <div className="rv-fx-ring" />
+      <div className="rv-fx-orbit">
+        <i />
+        <i />
+        <i />
+      </div>
+      {chips?.map((c, n) => (
+        <span className={`rv-fx-chip rv-fx-chip-${n}`} key={c}>
+          {c}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const laptopImg = (
-  <Image alt="Rev Orion laptop" height={400} priority sizes="540px" src="/design/hero-orion.webp" style={{ right: "11%", top: "46%", marginTop: -215, width: 540 }} width={540} />
+  <>
+    <Fx at={{ right: "calc(11% + 250px - 270px)", top: "calc(46% - 270px)" }} chips={["Windows 11", "11.6″ HD"]} />
+    <Image alt="Rev Orion laptop" className="rv-dev" height={400} priority sizes="500px" src="/design/hero-orion.webp" style={{ right: "11%", top: "46%", marginTop: -195, width: 500 }} width={500} />
+  </>
 );
 const tabImg = (
-  <Image alt="Back of the Rev Tab" height={380} priority sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "17%", top: "46%", marginTop: -190, height: 380, width: "auto" }} width={260} />
+  <>
+    <Fx at={{ right: "calc(17% + 120px - 270px)", top: "calc(46% - 270px)" }} chips={["10″ Android", "Full-day battery"]} />
+    <Image alt="Back of the Rev Tab" className="rv-dev rv-dev-tab" height={340} priority sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "17%", top: "46%", marginTop: -170, height: 340, width: "auto" }} width={232} />
+  </>
 );
 const tabOnBlack = (
   <>
     <div aria-hidden className="rv-slide-redglow" />
-    <Image alt="Back of the Rev Tab" height={400} sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "22%", top: "50%", marginTop: -200, height: 400, width: "auto", transform: "rotate(6deg)" }} width={270} />
+    <Fx at={{ right: "calc(22% + 120px - 270px)", top: "calc(50% - 270px)" }} chips={["10″ Android", "Full-day battery"]} />
+    <Image alt="Back of the Rev Tab" className="rv-dev rv-dev-tab" height={360} sizes="300px" src="/design/rev-tab-back.webp" style={{ right: "22%", top: "50%", marginTop: -180, height: 360, width: "auto" }} width={245} />
   </>
 );
+/* Bulk slide: the mini PC stands in front on the left and the laptop on the right, with a gap, so neither hides the other. */
 const bulkImg = (
   <>
-    <Image alt="" className="rv-slide-extra" height={150} sizes="190px" src="/design/mini-pc-cutout.webp" style={{ right: "40%", bottom: 84, width: 190, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={190} />
-    <Image alt="Rev Nova laptop" height={400} sizes="500px" src="/design/rev-nova.webp" style={{ right: "8%", top: "46%", marginTop: -200, width: 500, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={500} />
+    <Fx at={{ right: "calc(5% + 235px - 270px)", top: "calc(48% - 270px)" }} chips={["Laptops", "Tablets", "Mini PCs", "Boards"]} />
+    <Image alt="Rev Nova laptop" className="rv-dev" height={360} sizes="470px" src="/design/rev-nova.webp" style={{ right: "5%", top: "48%", marginTop: -180, width: 470, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.38))" }} width={470} />
+    <Image alt="Rev mini PC" className="rv-slide-extra rv-dev rv-dev-b" height={160} sizes="210px" src="/design/mini-pc-cutout.webp" style={{ left: "3%", bottom: 92, width: 210, zIndex: 2, filter: "drop-shadow(0 18px 22px rgba(0,0,0,.45))" }} width={210} />
   </>
 );
 
@@ -55,6 +91,7 @@ function slides(sale: boolean): Slide[] {
     body: "Tell us the quantity and we will send you a quote for laptops, tablets, mini PCs and boards.",
     cta: { label: "Request a bulk quote", href: "/apply/school" },
     media: bulkImg,
+    cls: "rv-slide-bulk",
   };
   if (sale) {
     return [
@@ -129,17 +166,31 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
+  // Moves on by itself after SLIDE_MS. Hovering, focusing or touching the hero pauses it; the bar in the
+  // active dot shows how long is left. Restarting on every change keeps the bar and the timer in step.
   useEffect(() => {
     if (paused || reduced) return;
-    const id = setInterval(() => setI((c) => (c + 1) % list.length), 6000);
-    return () => clearInterval(id);
-  }, [paused, reduced, list.length]);
+    const id = setTimeout(() => setI((c) => (c + 1) % list.length), SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [i, paused, reduced, list.length]);
+
+  // Devices and glows drift a little with the pointer (desktop only).
+  const heroRef = useRef<HTMLElement>(null);
+  const onMove = (e: React.MouseEvent) => {
+    const el = heroRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--px", String(((e.clientX - r.left) / r.width - 0.5) * 2));
+    el.style.setProperty("--py", String(((e.clientY - r.top) / r.height - 0.5) * 2));
+  };
 
   return (
     <section
       aria-label="Offers"
       aria-roledescription="carousel"
-      className="rv-hero"
+      className={`rv-hero${paused ? " is-paused" : ""}`}
+      onMouseMove={onMove}
+      ref={heroRef}
       onBlur={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onMouseEnter={() => setPaused(true)}
@@ -163,7 +214,7 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
           aria-hidden={n !== i}
           aria-label={`${n + 1} of ${list.length}`}
           aria-roledescription="slide"
-          className={`rv-slide${n === i ? " is-active" : ""}`}
+          className={`rv-slide${n === i ? " is-active" : ""}${s.cls ? ` ${s.cls}` : ""}`}
           key={s.title}
           style={{ background: s.bg, pointerEvents: n === i ? "auto" : "none" }}
         >
@@ -192,7 +243,9 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
       </button>
       <div className="rv-dots">
         {list.map((s, n) => (
-          <button aria-current={n === i} aria-label={`Show offer ${n + 1}`} key={s.title} onClick={() => go(n)} type="button" />
+          <button aria-current={n === i} aria-label={`Show offer ${n + 1}`} key={s.title} onClick={() => go(n)} type="button">
+            {n === i && !paused && !reduced && <i key={`${i}-${paused}`} style={{ animationDuration: `${SLIDE_MS}ms` }} />}
+          </button>
         ))}
       </div>
     </section>

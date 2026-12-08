@@ -17,7 +17,7 @@ const NAV: { label: string; href: string; category?: string }[] = [
   { label: "Gallery", href: "/gallery" },
 ];
 
-function Nav({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
+function Nav({ onNavigate, className, extra }: { onNavigate?: () => void; className?: string; extra?: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
   const category = useSearchParams()?.get("category");
   return (
@@ -31,6 +31,7 @@ function Nav({ onNavigate, className }: { onNavigate?: () => void; className?: s
           </Link>
         );
       })}
+      {extra}
     </nav>
   );
 }
@@ -133,16 +134,20 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
         </span>
 
         <Suspense fallback={<div className="rv-nav" />}>
-          <Nav className="rv-nav" />
+          <Nav
+            className="rv-nav"
+            extra={
+              saleActive && (
+                <Link className="rv-salepill" href="/sale">
+                  {christmas && <SantaCap />}
+                  Christmas Sale
+                </Link>
+              )
+            }
+          />
         </Suspense>
 
         <div className="rv-actions">
-          {saleActive && (
-            <Link className="rv-salepill" href="/sale">
-              {christmas && <SantaCap />}
-              Christmas Sale
-            </Link>
-          )}
           <button aria-expanded={searchOpen} aria-label="Search" className="rv-iconbtn" onClick={() => setSearchOpen((o) => !o)} type="button">
             <Search aria-hidden size={22} strokeWidth={1.9} />
           </button>

@@ -1,4 +1,4 @@
-import { Headphones, Wrench } from "lucide-react";
+import { Headphones, MapPin, Wrench } from "lucide-react";
 import Image from "next/image";
 import { CONTACT, whatsappLink } from "@/lib/contact";
 
@@ -11,7 +11,15 @@ export function Support360() {
     <section aria-label="360 support" className="rv-s360">
       <div className="rv-s360-inner">
         <div className="rv-s360-text">
-          <span className="rv-s360-eyebrow">360 support · Ikeja, Lagos</span>
+          <span className="rv-s360-eyebrow">
+            360 support ·{" "}
+            <span className="rv-loc">
+              <span aria-hidden className="rv-locdot">
+                <MapPin size={15} strokeWidth={2.4} />
+              </span>
+              Ikeja, Lagos
+            </span>
+          </span>
           <h2>In the heart of Ikeja, a call away.</h2>
           <p className="rv-s360-lede">Technical support and customer care under one roof, for every Rev you buy.</p>
           <ul className="rv-s360-points">
@@ -64,6 +72,19 @@ export function Support360() {
   );
 }
 
+/** A map pin: a teardrop marker with a ring that pings outward, so it reads as a live location. */
+function Pin({ colour, left, top }: { colour: "red" | "green" | "gold"; left: string; top: string }) {
+  return (
+    <span className={`rv-pin rv-pin-${colour}`} style={{ left, top }}>
+      <i className="rv-pin-ping" />
+      <svg height="26" viewBox="0 0 24 32" width="20">
+        <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.6 12 32 12 32s12-11.4 12-20.3C24 5.2 18.6 0 12 0Z" fill="currentColor" />
+        <circle cx="12" cy="11.5" fill="#fff" r="4.4" />
+      </svg>
+    </span>
+  );
+}
+
 const DEVICES = [
   { name: "Rev Orion · Classroom 3", note: "Battery 82%", dot: "ok", action: "Locate", strong: false },
   { name: "Rev Aelia · Admin office", note: "Battery 64%", dot: "ok", action: "Lock", strong: true },
@@ -107,10 +128,11 @@ export function Revlock() {
                 <path d="M0 120C120 90 200 150 320 100S500 60 600 90" fill="none" stroke="#2F2F35" strokeWidth="10" />
                 <path d="M180 0C200 60 240 110 260 190" fill="none" stroke="#2F2F35" strokeWidth="7" />
               </svg>
-              <b className="rv-pin rv-pin-red" style={{ left: "24%", top: "46%" }} />
-              <b className="rv-pin rv-pin-green" style={{ left: "55%", top: "58%" }} />
-              <b className="rv-pin rv-pin-gold" style={{ left: "78%", top: "30%" }} />
+              <Pin colour="red" left="24%" top="46%" />
+              <Pin colour="green" left="55%" top="58%" />
+              <Pin colour="gold" left="78%" top="30%" />
               <span className="rv-pin-label" style={{ left: "24%", top: "46%" }}>
+                <MapPin aria-hidden size={13} strokeWidth={2.6} />
                 Rev Orion · Ikeja
               </span>
             </div>
@@ -144,9 +166,10 @@ export function RevlockMini() {
         <span>3 online</span>
       </div>
       <div className="rv-rl-map" style={{ height: 150 }}>
-        <b className="rv-pin rv-pin-red" style={{ left: "28%", top: "48%" }} />
-        <b className="rv-pin rv-pin-green" style={{ left: "62%", top: "30%" }} />
+        <Pin colour="red" left="28%" top="48%" />
+        <Pin colour="green" left="62%" top="30%" />
         <span className="rv-pin-label" style={{ left: "28%", top: "48%" }}>
+          <MapPin aria-hidden size={13} strokeWidth={2.6} />
           Rev Orion · Ikeja
         </span>
       </div>
