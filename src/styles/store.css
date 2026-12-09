@@ -4192,3 +4192,7 @@ html:has(.rv-page) { background: #17171a; }
 @keyframes rv-promo-pop-dock { from { opacity: 0; transform: translateY(20px) scale(0.9); } }
 @media (max-width: 700px) { .rv-promo-dock { width: 92px; right: 12px; bottom: 12px; } }
 @media (prefers-reduced-motion: reduce) { .rv-promo, .rv-promo-scrim { animation: none; transition: none; } }
+/* Landscape cut of the promo video (desktop) */
+.rv-promo-wide.rv-promo-open { width: min(90vw, 940px); aspect-ratio: 16 / 9; max-height: 86vh; }
+.rv-promo-wide.rv-promo-dock { width: 240px; aspect-ratio: 16 / 9; border-radius: 14px; }
+.rv-promo-wide .rv-promo-cta { left: 22px; bottom: 22px; transform: none; }

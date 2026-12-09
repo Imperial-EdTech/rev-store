@@ -4,8 +4,11 @@ import { Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const SRC = "/promo/give-a-rev.mp4";
-const POSTER = "/promo/give-a-rev-poster.jpg";
+// Phones get the tall cut, desktop and tablets in landscape get the wide one.
+const CUTS = {
+  tall: { src: "/promo/give-a-rev.mp4", poster: "/promo/give-a-rev-poster.jpg" },
+  wide: { src: "/promo/give-a-rev-wide.mp4", poster: "/promo/give-a-rev-wide-poster.jpg" }
+};
 const KEY = "rv-promo-dismissed";
 const HIDE_DAYS = 7;
 
@@ -19,6 +22,7 @@ type Mode = "off" | "popup" | "dock";
 export function PromoVideo() {
   const [mode, setMode] = useState<Mode>("off");
   const [muted, setMuted] = useState(true);
+  const [wide, setWide] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -26,6 +30,7 @@ export function PromoVideo() {
       const t = Number(localStorage.getItem(KEY) || 0);
       if (t && Date.now() - t < HIDE_DAYS * 864e5) return;
     } catch {}
+    setWide(matchMedia("(min-width: 800px) and (orientation: landscape)").matches);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // A short beat so the page is seen first, then the film opens.
     const id = window.setTimeout(() => setMode(calm ? "dock" : "popup"), 1200);
@@ -59,6 +64,7 @@ export function PromoVideo() {
     setMuted(v.muted);
   };
   const popup = mode === "popup";
+  const cut = wide ? CUTS.wide : CUTS.tall;
 
   return (
     <>
@@ -66,17 +72,18 @@ export function PromoVideo() {
       <div
         aria-label="Give a Rev this Christmas"
         aria-modal={popup || undefined}
-        className={popup ? "rv-promo rv-promo-open" : "rv-promo rv-promo-dock"}
+        className={`rv-promo ${popup ? "rv-promo-open" : "rv-promo-dock"}${wide ? " rv-promo-wide" : ""}`}
         role={popup ? "dialog" : "complementary"}
       >
         <video
           loop
           muted
           playsInline
-          poster={POSTER}
+          poster={cut.poster}
           preload="auto"
+          key={cut.src}
           ref={ref}
-          src={SRC}
+          src={cut.src}
           onClick={() => !popup && setMode("popup")}
         />
         <div className="rv-promo-bar">
@@ -89,7 +96,7 @@ export function PromoVideo() {
           <button aria-label="Close video" onClick={close} type="button"><X aria-hidden size={18} /></button>
         </div>
         {popup && (
-          <Link className="rv-btn rv-promo-cta" href="/products" onClick={() => setMode("dock")}>
+          <Link className="rv-btn rv-promo-cta" href="/sale" onClick={() => setMode("dock")}>
             Shop Rev laptops
           </Link>
         )}
