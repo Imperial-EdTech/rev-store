@@ -29,7 +29,7 @@ type Slide = {
   dark?: boolean;
   cls?: string;
   media: ReactNode;
-  ornament?: [string, string];
+  ornament?: [string, string, string?];
 };
 
 /**
@@ -92,15 +92,16 @@ function slides(sale: boolean): Slide[] {
       {
         bg: "#7A1820",
         eyebrow: "Rev Christmas Sale",
-        title: "20% off Rev laptops for work and school",
+        title: "Buy or gift a Rev laptop this Christmas",
         body: (
           <>
-            Rev Orion 12″ from <strong>{formatNaira(ORION.price!)}</strong>, Rev Aelia 14″ from <strong>{formatNaira(AELIA.price!)}</strong>.
+            Up to 20% off the Rev Orion 12″ and Rev Aelia 14″, from <strong>{formatNaira(ORION.price!)}</strong>.
           </>
         ),
         cta: { label: "Shop the sale", href: "/products?category=laptops" },
         media: laptopImg,
-        ornament: ["20%", "off"],
+        cls: "rv-slide-gift",
+        ornament: ["20%", "off", "Up to"],
       },
       {
         bg: "#0E3B2B",
@@ -224,7 +225,7 @@ function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
             </div>
             <div className="rv-slide-media">{s.media}</div>
           </div>
-          {christmas && s.ornament && <Ornament bottom={s.ornament[1]} top={s.ornament[0]} />}
+          {christmas && s.ornament && <Ornament bottom={s.ornament[1]} lead={s.ornament[2]} top={s.ornament[0]} />}
         </div>
       ))}
       </div>

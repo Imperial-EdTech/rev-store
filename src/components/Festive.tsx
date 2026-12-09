@@ -73,7 +73,7 @@ export function Snow() {
 }
 
 /** Dangling white ornament that swings gently from the top of a hero slide. */
-export function Ornament({ top, bottom }: { top: string; bottom: string }) {
+export function Ornament({ top, bottom, lead }: { top: string; bottom: string; lead?: string }) {
   return (
     <div aria-hidden className="rv-ornament">
       <svg height="230" viewBox="0 0 108 230" width="108">
@@ -82,7 +82,8 @@ export function Ornament({ top, bottom }: { top: string; bottom: string }) {
         <circle cx="54" cy="166" fill="#FFFFFF" r="52" />
         <path d="M20 148a40 40 0 0 1 36-30" fill="none" stroke="#D4D4D9" strokeLinecap="round" strokeWidth="5" />
       </svg>
-      <div className="rv-ornament-text">
+      <div className={`rv-ornament-text${lead ? " has-lead" : ""}`}>
+        {lead && <em>{lead}</em>}
         <span>{top}</span>
         <small>{bottom}</small>
       </div>
