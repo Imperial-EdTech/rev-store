@@ -554,10 +554,11 @@ function render(t) {
       const ls = lerp(84, 142, eio(fly));
       laptopLayer = orion(lx, ly - 18 * (1 - rise), ls, { op: eo(seg(t, 12.7, 13.4)), glow: 0.35 + 0.6 * eio(fly) });
     }
-    g += laptopLayer;
+    if (t < 13.6) g += laptopLayer;
     const lidFly = eo(seg(t, 12.2, 13.2));
     g += giftBox(G[0], G[1], gw, gh, { rot: gRot, lidY: -330 * lidFly + 0, lidR: 46 * lidFly, lidOp: 1 - seg(t, 12.7, 13.3), noLid: t > 13.4 });
     g += boyArms(B, bh) + mumArms(M, mh);
+    if (t >= 13.6) g += laptopLayer;
     g += bubble();
 
     // sparkles burst
@@ -596,8 +597,8 @@ function render(t) {
     out += `<g opacity="${f(k)}"><rect width="${W}" height="${H}" fill="url(#bgTitle)"/>` + sparkleField(t, P ? 90 : 70) + `<circle cx="${LX}" cy="${LY}" r="${P ? 420 : 380}" fill="url(#glow)" opacity="0.28"/>`;
     const lk = eback(seg(t, 19.3, 20.2));
     const float = Math.sin(t * 1.6) * 6;
-    out += `<g transform="translate(0 ${f(float)})">` + orion(LX, LY, LW * lk, { glow: 0.55, op: clamp(lk) }) + `<g transform="rotate(14 ${f(LX + LW * lk * 0.165)} ${f(LY - LW * 0.308 * lk)})">` + bow(LX + LW * lk * 0.165, LY - LW * 0.308 * lk, (P ? 1.6 : 1.5) * lk, '#e02a42', '#a8132a') + `</g></g>`;
     out += `<ellipse cx="${LX}" cy="${f(LY + LW * 0.27 + float * 0.2)}" rx="${f(LW * 0.44 * lk)}" ry="16" fill="#000" opacity="0.28"/>`;
+    out += `<g transform="translate(0 ${f(float)})">` + orion(LX, LY, LW * lk, { glow: 0.55, op: clamp(lk) }) + `<g transform="rotate(14 ${f(LX + LW * lk * 0.165)} ${f(LY - LW * 0.308 * lk)})">` + bow(LX + LW * lk * 0.165, LY - LW * 0.308 * lk, (P ? 1.6 : 1.5) * lk, '#e02a42', '#a8132a') + `</g></g>`;
     out += txt('Give a <tspan fill="' + ORANGE + '">Rev</tspan>', TX, T0, 82 * ts, { k: seg(t, 19.7, 20.5), w: 800 });
     out += txt('this Christmas', TX, T0 + 72 * ts, 62 * ts, { k: seg(t, 20.6, 21.3), w: 600, fill: '#f6e6e0' });
     out += txt('Laptops built for learners — the gift', TX, T0 + 132 * ts, P ? 26 : 24, { k: seg(t, 21.4, 22.1), w: 400, fill: '#f0d8d4' });
