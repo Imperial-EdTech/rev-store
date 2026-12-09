@@ -4169,3 +4169,30 @@ html:has(.rv-page) { background: #17171a; }
     animation: rv-drop 1.5s cubic-bezier(0.3, 0.7, 0.3, 1) 0.7s both;
   }
 }
+
+/* Christmas promo video: centre popup that minimises to a corner player */
+.rv-promo-scrim { position: fixed; inset: 0; z-index: 300; background: rgba(10, 4, 6, 0.62); animation: rv-promo-fade 0.3s ease both; }
+.rv-promo {
+  position: fixed; z-index: 301; overflow: hidden; background: #2a0b10; border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rv-promo video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rv-promo-open { left: 50%; top: 50%; width: min(86vw, 380px); aspect-ratio: 480 / 848; max-height: 88vh; transform: translate(-50%, -50%); animation: rv-promo-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rv-promo-dock { right: 16px; bottom: 16px; width: 118px; aspect-ratio: 480 / 848; border-radius: 16px; cursor: pointer; transform: none; animation: rv-promo-pop-dock 0.45s ease both; }
+.rv-promo-bar { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.rv-promo-bar button { width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(6px); cursor: pointer; }
+.rv-promo-dock .rv-promo-bar { top: 5px; right: 5px; gap: 4px; }
+.rv-promo-dock .rv-promo-bar button { width: 26px; height: 26px; }
+.rv-promo-dock .rv-promo-bar svg { width: 14px; height: 14px; }
+.rv-promo-cta { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; }
+.rv-promo-hint { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 6px; text-align: center; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); }
+@keyframes rv-promo-fade { from { opacity: 0; } }
+@keyframes rv-promo-pop { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } }
+@keyframes rv-promo-pop-dock { from { opacity: 0; transform: translateY(20px) scale(0.9); } }
+@media (max-width: 700px) { .rv-promo-dock { width: 92px; right: 12px; bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .rv-promo, .rv-promo-scrim { animation: none; transition: none; } }
+/* Landscape cut of the promo video (desktop) */
+.rv-promo-wide.rv-promo-open { width: min(90vw, 940px); aspect-ratio: 16 / 9; max-height: 86vh; }
+.rv-promo-wide.rv-promo-dock { width: 240px; aspect-ratio: 16 / 9; border-radius: 14px; }
+.rv-promo-wide .rv-promo-cta { left: 22px; bottom: 22px; transform: none; }
