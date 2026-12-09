@@ -68,7 +68,9 @@
 </svg>
 
 <script>
-const W = 1280, H = 720;
+const P = new URLSearchParams(location.search).get('p') === '1'; // portrait (phones)
+const W = P ? 720 : 1280, H = P ? 1280 : 720;
+{ const el = document.getElementById('s'); el.setAttribute('width', W); el.setAttribute('height', H); el.setAttribute('viewBox', `0 0 ${W} ${H}`); }
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -316,11 +318,12 @@ function garland(t, alpha = 1) {
   let s = '';
   const cols = ['#ff4d5e', '#ffd04a', '#58d6ff', '#7dff9b', '#ff9a3c'];
   let n = 0;
-  for (let i = 0; i < 4; i++) {
-    const x0 = i * 320, x1 = x0 + 320, sag = 38;
-    s += `<path d="M${x0} 8 Q${x0 + 160} ${8 + sag * 2} ${x1} 8" stroke="#201410" stroke-width="2.2" fill="none" opacity="${alpha}"/>`;
+  const nSw = Math.round(W / 320), sw = W / nSw;
+  for (let i = 0; i < nSw; i++) {
+    const x0 = i * sw, x1 = x0 + sw, sag = 38;
+    s += `<path d="M${x0} 8 Q${x0 + sw / 2} ${8 + sag * 2} ${x1} 8" stroke="#201410" stroke-width="2.2" fill="none" opacity="${alpha}"/>`;
     for (let k = 1; k < 9; k++) {
-      const u = k / 9, px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * (x0 + 160) + u * u * x1, py = (1 - u) * (1 - u) * 8 + 2 * (1 - u) * u * (8 + sag * 2) + u * u * 8;
+      const u = k / 9, px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * (x0 + sw / 2) + u * u * x1, py = (1 - u) * (1 - u) * 8 + 2 * (1 - u) * u * (8 + sag * 2) + u * u * 8;
       const c = cols[(n++) % 5], tw = 0.55 + 0.45 * Math.sin(t * 3.2 + n * 1.7);
       s += `<g opacity="${f(alpha)}"><circle cx="${f(px)}" cy="${f(py + 9)}" r="15" fill="${c}" opacity="${f(0.16 * tw)}"/><ellipse cx="${f(px)}" cy="${f(py + 8)}" rx="4.6" ry="7" fill="${c}" opacity="${f(0.55 + 0.45 * tw)}"/><rect x="${f(px - 2)}" y="${f(py - 1)}" width="4" height="4" fill="#201410"/></g>`;
     }
@@ -340,7 +343,7 @@ function sparkleField(t, count, alpha = 1, y0 = 0, y1 = H) {
 }
 
 function tree(t) {
-  const cx = 170, base = 604;
+  const cx = P ? 290 : 170, base = 604;
   let s = `<g>`;
   s += `<ellipse cx="${cx}" cy="${base + 4}" rx="130" ry="14" fill="#000" opacity="0.25"/>`;
   s += `<rect x="${cx - 14}" y="${base - 40}" width="28" height="44" rx="4" fill="#6b3d1f"/>`;
@@ -372,7 +375,7 @@ function giftSmall(x, y, w, h, c, r) {
 }
 
 function windowSet(t) {
-  const x = 940, y = 96, w = 220, h = 270;
+  const x = P ? 590 : 940, y = P ? 40 : 96, w = 220, h = 270;
   let s = `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" rx="10" fill="#e6c9a0"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#sky)"/>`;
   for (let i = 0; i < 26; i++) { const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.2 + i)); s += `<circle cx="${x + 8 + rnd(i + 5) * (w - 16)}" cy="${y + 8 + rnd(i + 55) * (h * 0.55)}" r="${1 + rnd(i) * 1.4}" fill="#fff" opacity="${f(tw)}"/>`; }
   s += `<circle cx="${x + 150}" cy="${y + 64}" r="26" fill="#f6efc9"/><circle cx="${x + 160}" cy="${y + 58}" r="23" fill="#101a45"/>`;
@@ -390,16 +393,16 @@ function windowSet(t) {
   return s;
 }
 function sofa() {
-  const x = 880, y = 420;
+  const x = P ? 640 : 880, y = 420;
   return `<g><rect x="${x}" y="${y}" width="360" height="150" rx="30" fill="#1b6a70"/><rect x="${x + 6}" y="${y + 96}" width="348" height="70" rx="18" fill="#22838a"/><rect x="${x - 22}" y="${y + 70}" width="54" height="108" rx="22" fill="#175c61"/><rect x="${x + 328}" y="${y + 70}" width="54" height="108" rx="22" fill="#175c61"/><rect x="${x + 6}" y="${y + 150}" width="348" height="22" rx="8" fill="#134a4f"/>
   <g transform="translate(${x + 80} ${y + 70}) rotate(-12)"><rect x="-34" y="-34" width="68" height="68" rx="12" fill="#f08a24"/><path d="M-34 0 L34 0 M0 -34 L0 34" stroke="#c96a10" stroke-width="3" opacity="0.5"/></g>
   <g transform="translate(${x + 262} ${y + 72}) rotate(10)"><rect x="-34" y="-34" width="68" height="68" rx="12" fill="#c8283a"/><circle cx="0" cy="0" r="18" fill="none" stroke="#f4b73a" stroke-width="3"/></g></g>`;
 }
 function room(t) {
-  let s = `<rect width="1280" height="720" fill="url(#wall)"/><rect width="1280" height="620" fill="url(#stripes)"/>`;
-  s += `<rect y="580" width="1280" height="140" fill="url(#floor)"/>`;
-  for (let i = 0; i < 9; i++) s += `<path d="M0 ${598 + i * 16} L1280 ${598 + i * 16}" stroke="#2a150b" stroke-width="2" opacity="0.4"/>`;
-  s += `<rect y="568" width="1280" height="14" fill="#e6c9a0" opacity="0.85"/>`;
+  let s = `<rect x="-800" y="-900" width="2900" height="1600" fill="url(#wall)"/><rect x="-800" y="-900" width="2900" height="1520" fill="url(#stripes)"/>`;
+  s += `<rect x="-800" y="580" width="2900" height="900" fill="url(#floor)"/>`;
+  for (let i = 0; i < 40; i++) s += `<path d="M-800 ${598 + i * 16} L2100 ${598 + i * 16}" stroke="#2a150b" stroke-width="2" opacity="0.4"/>`;
+  s += `<rect x="-800" y="568" width="2900" height="14" fill="#e6c9a0" opacity="0.85"/>`;
   s += windowSet(t) + sofa();
   s += `<ellipse cx="520" cy="640" rx="360" ry="58" fill="#8d1e2d"/><ellipse cx="520" cy="640" rx="330" ry="50" fill="none" stroke="#f4b73a" stroke-width="4" opacity="0.8"/><ellipse cx="520" cy="640" rx="300" ry="44" fill="none" stroke="#f4b73a" stroke-width="2" stroke-dasharray="3 8" opacity="0.6"/>`;
   s += tree(t);
@@ -421,16 +424,17 @@ function render(t) {
 
   /* title card */
   if (t < 4.7) {
-    const fo = 1 - seg(t, 3.5, 4.5);
-    out += `<g opacity="${f(fo)}"><rect width="1280" height="720" fill="url(#bgTitle)"/>`;
-    out += `<circle cx="640" cy="350" r="420" fill="url(#glow)" opacity="0.10"/>` + sparkleField(t, 70);
+    const fo = 1 - seg(t, 3.5, 4.5), mx = W / 2;
+    out += `<g opacity="${f(fo)}"><rect width="${W}" height="${H}" fill="url(#bgTitle)"/>`;
+    out += `<circle cx="${mx}" cy="${H * 0.48}" r="${P ? 520 : 420}" fill="url(#glow)" opacity="0.10"/>` + sparkleField(t, P ? 90 : 70);
     out += `<g transform="translate(0 ${f(-seg(t, 3.5, 4.6) * 24)})">`;
-    out += txt('This Christmas,', 640, 262, 54, { w: 400, k: seg(t, 0.2, 1.0), fill: '#f6e6e0' });
-    out += txt('give a gift', 640, 362, 88, { w: 700, k: seg(t, 1.1, 1.9) });
-    out += txt('that opens doors.', 640, 462, 88, { w: 700, k: seg(t, 2.0, 2.8), fill: ORANGE });
-    const u = eio(seg(t, 2.9, 3.6));
-    out += `<path d="M360 494 Q640 520 920 490" stroke="#f4b73a" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(1 - u)}"/>`;
-    if (u > 0) { const px = lerp(360, 920, u), py = 494 + Math.sin(u * Math.PI) * 14; out += `<circle cx="${f(px)}" cy="${f(py)}" r="11" fill="url(#glow)"/><circle cx="${f(px)}" cy="${f(py)}" r="6" fill="#ffe08a"/>`; }
+    const y1 = P ? 520 : 262, dy = P ? 118 : 100, big = P ? 66 : 88, small = P ? 46 : 54;
+    out += txt('This Christmas,', mx, y1, small, { w: 400, k: seg(t, 0.2, 1.0), fill: '#f6e6e0' });
+    out += txt('give a gift', mx, y1 + dy, big, { w: 700, k: seg(t, 1.1, 1.9) });
+    out += txt('that opens doors.', mx, y1 + dy * 2, big, { w: 700, k: seg(t, 2.0, 2.8), fill: ORANGE });
+    const u = eio(seg(t, 2.9, 3.6)), ux0 = P ? 110 : 360, ux1 = P ? 610 : 920, uy = y1 + dy * 2 + 32;
+    out += `<path d="M${ux0} ${uy} Q${mx} ${uy + 26} ${ux1} ${uy - 4}" stroke="#f4b73a" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f(1 - u)}"/>`;
+    if (u > 0) { const px = lerp(ux0, ux1, u), py = uy + Math.sin(u * Math.PI) * 14; out += `<circle cx="${f(px)}" cy="${f(py)}" r="11" fill="url(#glow)"/><circle cx="${f(px)}" cy="${f(py)}" r="6" fill="#ffe08a"/>`; }
     out += `</g>` + garland(t, 0.9) + `</g>`;
   }
 
@@ -438,9 +442,9 @@ function render(t) {
   if (inRoom) {
     // camera
     const push1 = eio(seg(t, 3.6, 12.2)) * 0.05, push2 = eio(seg(t, 12.2, 16.0)) * 0.16;
-    const cam = 1 + push1 + push2 + (1 - eo(roomK)) * 0.08;
-    const cx = lerp(640, 585, eio(seg(t, 3.6, 16.0))), cy = lerp(360, 405, eio(seg(t, 12.0, 16.0)));
-    let g = `<g transform="translate(640 360) scale(${f(cam * 1000) / 1000}) translate(${f(-cx)} ${f(-cy)})">`;
+    const cam = (P ? 1.4 : 1) * (1 + push1 + (P ? 0.1 / 0.16 : 1) * push2 + (1 - eo(roomK)) * 0.08);
+    const cx = P ? lerp(550, 538, eio(seg(t, 3.6, 16.0))) : lerp(640, 585, eio(seg(t, 3.6, 16.0))), cy = P ? lerp(441, 425, eio(seg(t, 12.0, 16.0))) : lerp(360, 405, eio(seg(t, 12.0, 16.0)));
+    let g = `<g transform="translate(${W / 2} ${H / 2}) scale(${f(cam * 1000) / 1000}) translate(${f(-cx)} ${f(-cy)})">`;
     g += room(t);
 
     /* --- character state --- */
@@ -449,7 +453,7 @@ function render(t) {
 
     // Mum walks in
     const walk = eio(seg(t, 5.5, 7.6));
-    M.x = lerp(1500, 690, walk) - 55 * eio(seg(t, 14.4, 15.2));
+    M.x = lerp(1500, 700, walk);
     const moving = t > 5.5 && t < 7.6;
     if (moving) { M.bob = -Math.abs(Math.sin(t * 9)) * 7; M.rot = Math.sin(t * 9) * 1.6; }
     M.look = t < 7.6 ? [-2, 0] : [-3, 1];
@@ -505,9 +509,9 @@ function render(t) {
     else if (t < 10.6) mh = [mix2(mHoldH[0], gHandsM[0], toBoy), mix2(mHoldH[1], gHandsM[1], toBoy)];
     else mh = [mix2(gHandsM[0], clasp[0], eo(seg(t, 10.6, 11.3))), mix2(gHandsM[1], clasp[1], eo(seg(t, 10.6, 11.3)))];
     if (t > 14.4) {
-      const k = eo(seg(t, 14.4, 15.2));
+      const k = eo(seg(t, 14.4, 15.2)), tx0 = 574;
       const clap = [M.x - 6 * M.sc - Math.abs(Math.sin(t * 8)) * 0 , M.y + M.bob - 250 * M.sc];
-      mh = [mix2(clasp[0], shoulderB, k), mix2(clasp[1], [M.x + 30 * M.sc, M.y + M.bob - 240 * M.sc], k)];
+      mh = [mix2(clasp[0], [tx0, 452 + Math.sin(t * 2.4) * 3], k), mix2(clasp[1], [M.x + 30 * M.sc, M.y + M.bob - 240 * M.sc], k)];
     }
     // Mum's left arm (screen-left) reaches boy's shoulder: boy's gift hold is at the front, so bring the hand to the shoulder edge
     // sparkle/rays
@@ -544,10 +548,10 @@ function render(t) {
     let laptopLayer = '';
     if (t >= 12.7) {
       const startX = G[0], startY = G[1] - gh / 2 + 14;
-      const upY = startY - 34 * rise;
-      const tx = 545, ty = 190;
+      const upY = startY - 30 * rise;
+      const tx = 580, ty = 410;
       const lx = lerp(startX, tx, eo(fly)), ly = lerp(upY, ty, eio(fly));
-      const ls = lerp(84, 176, eio(fly));
+      const ls = lerp(84, 142, eio(fly));
       laptopLayer = orion(lx, ly - 18 * (1 - rise), ls, { op: eo(seg(t, 12.7, 13.4)), glow: 0.35 + 0.6 * eio(fly) });
     }
     g += laptopLayer;
@@ -568,42 +572,44 @@ function render(t) {
     }
     g += `</g>`;
     // lighting wash + vignette in screen space
-    out += `<g opacity="${f(roomK)}">${g}${garland(t)}<rect width="1280" height="720" fill="url(#vignette)"/></g>`;
+    out += `<g opacity="${f(roomK)}">${g}${garland(t)}<rect width="${W}" height="${H}" fill="url(#vignette)"/></g>`;
 
     // captions
-    out += `<rect y="470" width="1280" height="250" fill="url(#scrim)" opacity="${f(roomK)}"/>`;
-    const cap = (str, a, b, y = 660) => {
+    out += `<rect y="${H - (P ? 420 : 250)}" width="${W}" height="${P ? 420 : 250}" fill="url(#scrim)" opacity="${f(roomK)}"/>`;
+    const cap = (str, a, b, y = P ? 1150 : 660) => {
       const k = seg(t, a, a + 0.5) * (1 - seg(t, b, b + 0.4));
-      return k > 0 ? txt(str, 640, y, 40, { k, stroke: 'rgba(20,4,8,0.55)', sw: 7, w: 700 }) : '';
+      return k > 0 ? txt(str, W / 2, y, P ? 42 : 40, { k, stroke: 'rgba(20,4,8,0.55)', sw: 7, w: 700 }) : '';
     };
     out += cap('Every child has big dreams…', 4.6, 6.8);
     out += cap('…and Mum had a plan.', 7.0, 9.3);
     if (t >= 15.9 && t < 19.2) {
       const fo = 1 - seg(t, 18.9, 19.3);
-      out += `<g opacity="${f(fo)}">` + txt('To learn.', 640, 628, 36, { k: seg(t, 16.0, 16.5), stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + txt('To create.', 640, 665, 36, { k: seg(t, 17.0, 17.5), stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + txt('To dream bigger.', 640, 704, 40, { k: seg(t, 18.0, 18.5), fill: ORANGE, stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + `</g>`;
+      out += `<g opacity="${f(fo)}">` + txt('To learn.', W / 2, P ? 1085 : 628, P ? 42 : 36, { k: seg(t, 16.0, 16.5), stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + txt('To create.', W / 2, P ? 1140 : 665, P ? 42 : 36, { k: seg(t, 17.0, 17.5), stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + txt('To dream bigger.', W / 2, P ? 1200 : 704, P ? 46 : 40, { k: seg(t, 18.0, 18.5), fill: ORANGE, stroke: 'rgba(20,4,8,0.55)', sw: 7 }) + `</g>`;
     }
   }
 
   /* end card */
   if (t >= 19.1) {
-    const k = seg(t, 19.1, 19.9);
-    out += `<g opacity="${f(k)}"><rect width="1280" height="720" fill="url(#bgTitle)"/>` + sparkleField(t, 70) + `<circle cx="380" cy="360" r="380" fill="url(#glow)" opacity="0.28"/>`;
+    const k = seg(t, 19.1, 19.9), mx = W / 2;
+    const LX = P ? 360 : 380, LY = P ? 400 : 395, LW = P ? 620 : 590;
+    const TX = P ? 360 : 880, T0 = P ? 790 : 300, ts = P ? 0.92 : 1;
+    out += `<g opacity="${f(k)}"><rect width="${W}" height="${H}" fill="url(#bgTitle)"/>` + sparkleField(t, P ? 90 : 70) + `<circle cx="${LX}" cy="${LY}" r="${P ? 420 : 380}" fill="url(#glow)" opacity="0.28"/>`;
     const lk = eback(seg(t, 19.3, 20.2));
     const float = Math.sin(t * 1.6) * 6;
-    out += `<g transform="translate(0 ${f(float)})">` + orion(380, 395, 590 * lk, { glow: 0.55, op: clamp(lk) }) + `<g transform="rotate(14 ${f(380 + 590 * lk * 0.165)} ${f(395 - 182 * lk)})">` + bow(380 + 590 * lk * 0.165, 395 - 182 * lk, 1.5 * lk, '#e02a42', '#a8132a') + `</g>` + `</g>`;
-    out += `<ellipse cx="380" cy="${f(560 + float * 0.2)}" rx="${f(260 * lk)}" ry="16" fill="#000" opacity="0.28"/>`;
-    out += txt('Give a <tspan fill="' + ORANGE + '">Rev</tspan>', 880, 300, 82, { k: seg(t, 19.7, 20.5), w: 800 });
-    out += txt('this Christmas', 880, 372, 62, { k: seg(t, 20.6, 21.3), w: 600, fill: '#f6e6e0' });
-    out += txt('Laptops built for learners — the gift', 880, 432, 24, { k: seg(t, 21.4, 22.1), w: 400, fill: '#f0d8d4' });
-    out += txt('that keeps giving all year.', 880, 466, 24, { k: seg(t, 21.5, 22.2), w: 400, fill: '#f0d8d4' });
+    out += `<g transform="translate(0 ${f(float)})">` + orion(LX, LY, LW * lk, { glow: 0.55, op: clamp(lk) }) + `<g transform="rotate(14 ${f(LX + LW * lk * 0.165)} ${f(LY - LW * 0.308 * lk)})">` + bow(LX + LW * lk * 0.165, LY - LW * 0.308 * lk, (P ? 1.6 : 1.5) * lk, '#e02a42', '#a8132a') + `</g></g>`;
+    out += `<ellipse cx="${LX}" cy="${f(LY + LW * 0.27 + float * 0.2)}" rx="${f(LW * 0.44 * lk)}" ry="16" fill="#000" opacity="0.28"/>`;
+    out += txt('Give a <tspan fill="' + ORANGE + '">Rev</tspan>', TX, T0, 82 * ts, { k: seg(t, 19.7, 20.5), w: 800 });
+    out += txt('this Christmas', TX, T0 + 72 * ts, 62 * ts, { k: seg(t, 20.6, 21.3), w: 600, fill: '#f6e6e0' });
+    out += txt('Laptops built for learners — the gift', TX, T0 + 132 * ts, P ? 26 : 24, { k: seg(t, 21.4, 22.1), w: 400, fill: '#f0d8d4' });
+    out += txt('that keeps giving all year.', TX, T0 + 168 * ts, P ? 26 : 24, { k: seg(t, 21.5, 22.2), w: 400, fill: '#f0d8d4' });
     const bk = eback(seg(t, 22.3, 23.0));
-    out += `<g transform="translate(880 540) scale(${f(bk)})" opacity="${f(clamp(bk))}"><rect x="-200" y="-30" width="400" height="60" rx="30" fill="${ORANGE}"/><rect x="-200" y="-30" width="400" height="26" rx="26" fill="#fff" opacity="0.14"/><text text-anchor="middle" y="8" font-size="22" font-weight="700" fill="#fff">Shop now · shop.revrica.com</text></g>`;
-    out += txt('Rev by Imperial EdTech', 880, 650, 17, { k: seg(t, 23.4, 24.0), w: 400, fill: '#d9b9b5', ls: 1 });
+    out += `<g transform="translate(${TX} ${T0 + 240 * ts}) scale(${f(bk)})" opacity="${f(clamp(bk))}"><rect x="-210" y="-32" width="420" height="64" rx="32" fill="${ORANGE}"/><rect x="-210" y="-32" width="420" height="28" rx="28" fill="#fff" opacity="0.14"/><text text-anchor="middle" y="8" font-size="23" font-weight="700" fill="#fff">Shop now · shop.revrica.com</text></g>`;
+    out += txt('Rev by Imperial EdTech', TX, P ? 1200 : 650, 17, { k: seg(t, 23.4, 24.0), w: 400, fill: '#d9b9b5', ls: 1 });
     out += garland(t, 0.95) + `</g>`;
   }
   // flash between scenes
   const fl = Math.sin(clamp((t - 18.8) / 1.0) * Math.PI);
-  if (fl > 0) out += `<rect width="1280" height="720" fill="#fff1de" opacity="${f(clamp(fl * 1.05))}"/>`;
+  if (fl > 0) out += `<rect width="${W}" height="${H}" fill="#fff1de" opacity="${f(clamp(fl * 1.05))}"/>`;
   document.getElementById('root').innerHTML = out;
 }
 window.renderFrame = (t) => render(t);
