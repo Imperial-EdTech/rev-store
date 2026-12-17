@@ -111,7 +111,7 @@ export default function CheckoutPage() {
 
     const parsed = buyerSchema.safeParse(buyer);
     const found: BuyerErrors = parsed.success ? {} : fieldErrors<keyof Buyer>(parsed.error);
-    if (needsMdm && !buyer.mdmConsent) found.mdmConsent = "Confirm that you understand this device uses MDM tracking";
+    if (needsMdm && !buyer.mdmConsent) found.mdmConsent = "Please confirm that you have read the privacy policy";
     if (!parsed.success || found.mdmConsent) {
       setErrors(found);
       // Move focus to the first field with a problem.
@@ -286,8 +286,8 @@ export default function CheckoutPage() {
                         <input aria-invalid={Boolean(errors.mdmConsent)} checked={buyer.mdmConsent} name="mdmConsent"
                           onChange={(e) => update("mdmConsent", e.target.checked)} type="checkbox" />
                         <span>
-                          I understand this device uses MDM tracking, as set out in the{" "}
-                          <Link href="/privacy#mdm" target="_blank">privacy policy</Link>.
+                          I have read the{" "}
+                          <Link href="/privacy" target="_blank">privacy policy</Link>.
                         </span>
                       </label>
                       {errors.mdmConsent && <span className={styles.error} role="alert">{errors.mdmConsent}</span>}

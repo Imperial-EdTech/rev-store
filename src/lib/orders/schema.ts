@@ -16,7 +16,7 @@ export const buyerSchema = z
     email: emailAddress,
     fulfillment: z.enum(["pickup", "delivery"]),
     address: z.string().trim().max(500),
-    /** Agreement to MDM device tracking. Only required when the order has a tracked device. */
+    /** Buyer confirms they have read the privacy policy. Only required when the order has a Rev laptop. (Field and column keep their original "mdm" names.) */
     mdmConsent: z.boolean().default(false),
   })
   .superRefine((b, ctx) => {
@@ -45,7 +45,7 @@ export const orderRequestSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["buyer", "mdmConsent"],
-        message: "Confirm that you understand this device uses MDM tracking",
+        message: "Please confirm that you have read the privacy policy",
       });
     }
   });

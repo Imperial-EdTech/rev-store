@@ -110,7 +110,7 @@ export default function PrivacyPage() {
             <p id="mdm" className="scroll-mt-28">
               Rev laptops can be tracked with mobile device management (MDM), so that the owner, a school or a business
               can keep track of the devices they are responsible for. When you order a Rev laptop we ask you to confirm
-              at checkout that you understand this, and we record that you did. We explain what the tracking collects
+              at checkout that you have read this policy, and we record that you did. We explain what the tracking collects
               before you pay. If you have questions or want tracking explained first, contact us before ordering.
             </p>
           </Section>
