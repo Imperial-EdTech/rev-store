@@ -407,7 +407,7 @@ const CATALOGUE: readonly Product[] = [
   },
 ];
 
-/** Rev laptops ship with Office and can be tracked with MDM, so buying one needs the buyer's agreement. */
+/** Rev laptops ship with Office and work with Revlock MDM, so buying one asks the buyer to confirm they have read the privacy policy. */
 const MDM_TRACKED = new Set(["orion", "aelia"]);
 export const isMdmTracked = (productId: string): boolean => MDM_TRACKED.has(productId);
 
