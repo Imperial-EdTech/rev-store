@@ -13,7 +13,7 @@ import { whatsappLink } from "@/lib/contact";
 import { SALE_ENDS_AT } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 
-/** Rev laptops come with Office and can be tracked with MDM. */
+/** Rev laptops come with Office and work with Revlock MDM, a tool for owners to keep track of their own devices. */
 const REV_LAPTOPS = ["orion", "aelia"].filter(isMdmTracked);
 
 const LEDE: Record<string, string> = {
@@ -149,7 +149,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <div><i /><div><strong>Bulk and school orders</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>Send us the quantity and we reply with a quote.</p></div></div>
             <div><i /><div><strong>2 years warranty</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>Ask us about cover for your Rev.</p></div></div>
             {rev && (
-              <div><i /><div><strong>Tracking with MDM</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>The owner, school or business can keep track of the laptop. <Link className="rv-link" href="/privacy#mdm">Read how it works</Link>.</p></div></div>
+              <div><i /><div><strong>Revlock MDM, for your own devices</strong><p className="rv-muted" style={{ fontSize: 14, marginTop: 2 }}>A tool that helps the owner, school or business keep track of the laptops they are responsible for. Revrica does not track your device without your agreement. <Link className="rv-link" href="/privacy#mdm">Read how it works</Link>.</p></div></div>
             )}
           </div>
         </div>
