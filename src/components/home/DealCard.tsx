@@ -13,7 +13,7 @@ import { whatsappLink } from "@/lib/contact";
  * Photo card for "Christmas deals" and "Popular laptops". The row grows the hovered card and shrinks the
  * rest (see .rv-dgrid in store.css). Details and Add to cart slide up on hover or keyboard focus, and are
  * always shown on touch screens. The −20% voucher tag only shows while the sale runs (discountPercent is
- * zero once it ends), so it goes off by itself on 22 December.
+ * zero once it ends), so it goes off by itself on 5 January.
  */
 export function DealCard({ product, blurb }: { product: Product; blurb?: string }) {
   const cart = useCart();

@@ -1,6 +1,6 @@
 # RevStore redesign: build handoff
 
-Written 7 December 2026. **The Christmas sale ends Tuesday 22 December 2026**, so build the sale path first.
+Written 7 December 2026. **The Christmas sale ends Tuesday 5 January 2027**, so build the sale path first.
 
 The owner has chosen the design below and wants to build it. No app code has been changed for the redesign yet.
 
@@ -64,7 +64,7 @@ Taste: the owner wants it to look designed by a person. Avoid numbered or tracke
 - The first 10 to register get a free Rev Tab (assumed: the 10″ Wi-Fi model).
 - Rev laptops come with Office. MDM tracking is offered.
 - Payment is by bank transfer, with the receipt sent on WhatsApp (details in `src/lib/contact.ts`).
-- Countdown target used in the screens: `2026-12-22T23:59:59+01:00`.
+- Countdown target used in the screens: `2027-01-05T23:59:59+01:00`.
 
 ## Build notes
 

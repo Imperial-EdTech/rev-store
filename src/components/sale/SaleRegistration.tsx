@@ -211,7 +211,7 @@ export function SalePage() {
             <p style={{ margin: 0, fontWeight: 700, color: "#F3C46B" }}>Revrica Christmas Sale</p>
             <h1 className={`${styles.title} ${styles.h1}`}>The first {FREE_TAB_SPOTS} to register get a Rev Tab, free</h1>
             <p style={{ margin: 0, color: "#EBD8D5", lineHeight: "28px", fontSize: 17 }}>
-              And Rev Orion and Rev Aelia are 20% off until Tuesday, 22 December.
+              And Rev Orion and Rev Aelia are 20% off until Tuesday, 5 January.
             </p>
             <p style={{ margin: 0, fontSize: 18 }}>
               <strong style={{ fontWeight: 800 }}>
@@ -268,7 +268,7 @@ export function SalePage() {
           <ul className={styles.rowBody} style={{ color: "#3F3835", lineHeight: "32px" }}>
             <li>20% off applies to Rev Orion 12″ and Rev Aelia 14″.</li>
             <li>One free Rev Tab per person, for the first {FREE_TAB_SPOTS} valid registrations.</li>
-            <li>The sale ends on 22 December 2026.</li>
+            <li>The sale ends on 5 January 2027.</li>
           </ul>
         </section>
       </main>

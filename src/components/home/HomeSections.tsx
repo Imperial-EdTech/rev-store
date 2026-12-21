@@ -306,7 +306,7 @@ function Counters() {
             <GiftIcon />
             <div>
             <h2>Christmas Sale closes in</h2>
-            <p>Ends Tuesday, 22 December 2026</p>
+            <p>Ends Tuesday, 5 January 2027</p>
             </div>
           </div>
           <div className="rv-cd-units" role="timer">

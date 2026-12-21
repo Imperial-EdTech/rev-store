@@ -8,8 +8,8 @@
  * the strip, countdown, badges and gold accents.
  */
 
-/** Tuesday 22 December 2026, 23:59:59 in Lagos (WAT, UTC+1). */
-export const SALE_ENDS_AT = Date.parse("2026-12-22T23:59:59+01:00");
+/** Tuesday 5 January 2027, 23:59:59 in Lagos (WAT, UTC+1). */
+export const SALE_ENDS_AT = Date.parse("2027-01-05T23:59:59+01:00");
 
 /**
  * The Christmas look (cap on the logo, lights, snow, gift tags, flip counters)
