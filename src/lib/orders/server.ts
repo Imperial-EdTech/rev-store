@@ -128,6 +128,15 @@ export async function listOrders(): Promise<Result<Order[]>> {
   return { ok: true, value: (data as unknown as OrderRow[]).map(toOrder) };
 }
 
+export async function getOrderByRef(ref: string): Promise<Result<Order>> {
+  const db = getDb();
+  if (!db) return notConfigured;
+  const { data, error } = await db.from("orders").select(ORDER_SELECT).eq("ref", ref).maybeSingle();
+  if (error) return dbFailure("orders: get by ref", error, "Could not load the order.");
+  if (!data) return { ok: false, status: 404, error: "Order not found." };
+  return { ok: true, value: toOrder(data as unknown as OrderRow) };
+}
+
 export async function getOrder(id: string): Promise<Result<Order>> {
   const db = getDb();
   if (!db) return notConfigured;

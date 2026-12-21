@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, CheckCircle2, Copy, Mail, MessageCircle } from "lucide-react";
+import { Check, CheckCircle2, Copy, Lock, Mail, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { StorefrontFooter } from "@/components/StorefrontFooter";
 import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { useCart } from "@/lib/cart/cart-context";
@@ -95,6 +95,37 @@ export default function CheckoutPage() {
   const [sent, setSent] = useState<Sent | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Online payment (Paystack) shows only when the server has it switched on.
+  const [payEnabled, setPayEnabled] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/paystack").then((r) => r.json()).then((b) => setPayEnabled(b?.enabled === true)).catch(() => {});
+  }, []);
+
+  /** Opens Paystack's payment page for the saved order. The amount is set by the server. */
+  async function payOnline() {
+    if (!order) return;
+    setPayError(null);
+    setPaying(true);
+    try {
+      const res = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: order.ref }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.url) {
+        setPayError(body?.error ?? "We couldn’t start the payment. Please try again or pay by bank transfer.");
+        setPaying(false);
+        return;
+      }
+      window.location.href = body.url;
+    } catch {
+      setPayError("We couldn’t reach our server. Check your connection and try again.");
+      setPaying(false);
+    }
+  }
 
   const buyer = sent?.buyer ?? checkout.buyer;
   const order = sent?.order ?? checkout.order;
@@ -313,7 +344,20 @@ export default function CheckoutPage() {
             {/* ── Step 2: payment ── */}
             {step === 1 && order && (
               <section className={styles.card}>
-                <h2 className={styles.h2}>Pay by bank transfer</h2>
+                {payEnabled && (
+                  <>
+                    <h2 className={styles.h2}>Pay online</h2>
+                    <p className={styles.lead}>Pay <strong>{formatNaira(order.total)}</strong> with your card, a bank transfer or USSD. Your order is confirmed as soon as the payment goes through.</p>
+                    <button className={styles.btnPay} disabled={paying} onClick={payOnline} type="button">
+                      <Lock aria-hidden size={17} />
+                      {paying ? "Opening Paystack…" : `Pay ${formatNaira(order.total)} securely`}
+                    </button>
+                    <small className={styles.payNote}>Secure payment by Paystack. We never see your card details.</small>
+                    {payError && <div className={styles.submitError} role="alert"><p>{payError}</p></div>}
+                    <hr className={styles.rule} />
+                  </>
+                )}
+                <h2 className={styles.h2}>{payEnabled ? "Or pay by bank transfer" : "Pay by bank transfer"}</h2>
                 {BANK_ACCOUNT ? (
                   <>
                     <p className={styles.lead}>

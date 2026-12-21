@@ -33,6 +33,11 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; }
 .copyLabel { margin: 0; color: #5F5755; font-size: 12.5px; font-weight: 400; }
 .copyValue { margin: 2px 0 0; font-weight: 700; font-size: 16px; word-break: break-word; }
 .copyBtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #111113; background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; color: #111113; flex-shrink: 0; }
+.btnPay { display: flex; align-items: center; justify-content: center; gap: 8px; background: #7A1820; color: #fff; font: inherit; font-weight: 800; font-size: 16px; padding: 17px; border: 0; border-radius: 999px; cursor: pointer; }
+.btnPay:hover:not(:disabled) { background: #5E1118; }
+.btnPay:disabled { opacity: 0.65; cursor: default; }
+.payNote { color: #5F5755; font-size: 12.5px; font-weight: 400; }
+.rule { border: 0; border-top: 1px solid #E7E2DF; margin: 8px 0; width: 100%; }
 .sendRow { display: flex; flex-direction: column; gap: 10px; }
 .btnWa { display: flex; align-items: center; justify-content: center; gap: 8px; background: #7A1820; color: #fff; font-weight: 800; font-size: 15px; padding: 16px; border-radius: 999px; text-align: center; }
 .btnGhost { border: 1px solid #111113; font-weight: 800; text-align: center; padding: 14px; border-radius: 999px; color: #111113; display: flex; align-items: center; justify-content: center; gap: 8px; }

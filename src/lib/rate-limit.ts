@@ -19,6 +19,7 @@ import { getDb } from "@/lib/db";
 const RULES = {
   login: { limit: 10, windowSeconds: 15 * 60 },
   order: { limit: 30, windowSeconds: 60 * 60 },
+  payment: { limit: 40, windowSeconds: 60 * 60 },
   lead: { limit: 20, windowSeconds: 60 * 60 },
   saleRegistration: { limit: 15, windowSeconds: 60 * 60 },
   nomination: { limit: 40, windowSeconds: 60 * 60 },
