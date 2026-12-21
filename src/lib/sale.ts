@@ -13,9 +13,9 @@ export const SALE_ENDS_AT = Date.parse("2027-01-05T23:59:59+01:00");
 
 /**
  * The Christmas look (cap on the logo, lights, snow, gift tags, flip counters)
- * stays on past the sale and switches itself off after New Year.
+ * stays on past the sale and switches itself off after 5 January.
  */
-export const CHRISTMAS_ENDS_AT = Date.parse("2027-01-01T00:00:00+01:00");
+export const CHRISTMAS_ENDS_AT = Date.parse("2027-01-06T00:00:00+01:00");
 
 export function isChristmas(now: number = Date.now()): boolean {
   return now < CHRISTMAS_ENDS_AT;

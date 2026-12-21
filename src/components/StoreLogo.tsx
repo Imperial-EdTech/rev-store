@@ -13,7 +13,7 @@ const R_PATH =
 /**
  * The Rev mark: a black R (white in dark mode) with a gold cart, drawn
  * straight on the page with no card. `cap` adds the Christmas cap, which is a
- * separate layer so it comes off after New Year.
+ * separate layer so it comes off after 5 January.
  */
 export function RevMark({ cap = false, width = 60 }: { cap?: boolean; width?: number }) {
   const uid = useId().replace(/:/g, "");
@@ -68,7 +68,7 @@ export function RevMark({ cap = false, width = 60 }: { cap?: boolean; width?: nu
   );
 }
 
-/** Header and footer logo: mark, "Revrica" and "STORE". The cap shows until New Year. */
+/** Header and footer logo: mark, "Revrica" and "STORE". The cap shows until 5 January. */
 export function StoreLogo({ compact = false, onDark = false }: { compact?: boolean; onDark?: boolean }) {
   const { christmas } = useSale();
   return (
