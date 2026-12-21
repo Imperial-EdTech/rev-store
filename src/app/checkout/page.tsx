@@ -9,6 +9,7 @@ import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { useCart } from "@/lib/cart/cart-context";
 import { useCheckoutSession, type OrderSnapshot } from "@/lib/checkout/use-checkout-session";
 import { displayName, formatNaira, getProduct, isMdmTracked } from "@/lib/catalog";
+import { DELIVERY_FEE, DELIVERY_FEE_ID } from "@/lib/orders/delivery";
 import { BANK_ACCOUNT, CONTACT, mailtoLink, whatsappLink } from "@/lib/contact";
 import { buyerSchema, type Buyer, type OrderLine } from "@/lib/orders/schema";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
@@ -171,7 +172,8 @@ export default function CheckoutPage() {
   const fallbackMessage = [
     "Hi Revrica! I'd like to order:",
     ...cart.items.map((i) => `• ${i.qty} × ${displayName(i.product)}`),
-    `Total: ${formatNaira(cart.subtotal)}`,
+    ...(buyer.fulfillment === "delivery" ? [`Delivery fee: ${formatNaira(DELIVERY_FEE)}`] : []),
+    `Total: ${formatNaira(cart.subtotal + (buyer.fulfillment === "delivery" ? DELIVERY_FEE : 0))}`,
     `Name: ${buyer.name.trim()}`,
   ].join("\n");
   const waHref = order ? whatsappLink(message) : "#";
@@ -203,7 +205,8 @@ export default function CheckoutPage() {
   }
 
   // What the summary shows: the frozen order once created, otherwise the live cart.
-  const summaryLines: OrderLine[] = order
+  // The delivery fee is kept out of the item list and shown on its own row below.
+  const summaryLines: OrderLine[] = (order
     ? order.lines
     : cart.items.map((i) => ({
         productId: i.product.id,
@@ -211,13 +214,16 @@ export default function CheckoutPage() {
         qty: i.qty,
         unitPrice: i.product.price ?? 0,
         lineTotal: i.lineTotal,
-      }));
-  const summaryTotal = order ? order.total : cart.subtotal;
+      }))
+  ).filter((l) => l.productId !== DELIVERY_FEE_ID);
+  const delivering = buyer.fulfillment === "delivery";
+  // Same rule as the server: delivery adds the fee, every time. After the order is saved its own total already has it.
+  const summaryTotal = order ? order.total : cart.subtotal + (delivering ? DELIVERY_FEE : 0);
+  const itemsTotal = summaryLines.reduce((sum, l) => sum + l.lineTotal, 0);
   const regularTotal = summaryLines.reduce((sum, l) => sum + (getProduct(l.productId)?.compareAtPrice ?? l.unitPrice) * l.qty, 0);
-  const discount = Math.max(0, regularTotal - summaryTotal);
+  const discount = Math.max(0, regularTotal - itemsTotal);
   const hasTracked = summaryLines.some((l) => isMdmTracked(l.productId));
   const hasSaleItem = discount > 0;
-  const delivering = buyer.fulfillment === "delivery";
 
   return (
     <div className={styles.page}>
@@ -254,7 +260,7 @@ export default function CheckoutPage() {
                     <legend className={styles.srOnly}>Delivery or pickup</legend>
                     <div className={styles.choices}>
                       {([
-                        ["delivery", "Deliver to me", "We confirm the fee and time with you on WhatsApp"],
+                        ["delivery", "Deliver to me", `${formatNaira(DELIVERY_FEE)} delivery fee. We confirm the time with you on WhatsApp`],
                         ["pickup", "I’ll pick up in Ikeja", CONTACT.address],
                       ] as const).map(([value, label, sub]) => (
                         <label className={`${styles.choice} ${buyer.fulfillment === value ? styles.choiceOn : ""}`} key={value}>
@@ -405,10 +411,10 @@ export default function CheckoutPage() {
             )}
             <div className={styles.row}>
               <span>{delivering ? "Delivery" : "Pickup"}</span>
-              <span>{delivering ? "Confirmed with you" : "Free"}</span>
+              <span>{delivering ? formatNaira(DELIVERY_FEE) : "Free"}</span>
             </div>
             <div className={styles.totalRow}>
-              <strong>{delivering ? "Total before delivery" : "Total"}</strong>
+              <strong>Total</strong>
               <strong className={styles.total}>{formatNaira(summaryTotal)}</strong>
             </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CartItem } from "@/lib/cart/cart-context";
+import { DELIVERY_FEE_ID } from "@/lib/orders/delivery";
 import type { Buyer, OrderLine } from "@/lib/orders/schema";
 
 /**
@@ -34,8 +35,10 @@ const EMPTY: CheckoutState = {
 
 /** A saved order is only shown again while the cart still holds exactly its items. */
 function matchesCart(order: OrderSnapshot, items: CartItem[]): boolean {
-  return order.lines.length === items.length &&
-    order.lines.every((l) => items.some((i) => i.product.id === l.productId && i.qty === l.qty));
+  // The delivery fee is a line on the saved order but never in the cart, so it is left out of the comparison.
+  const lines = order.lines.filter((l) => l.productId !== DELIVERY_FEE_ID);
+  return lines.length === items.length &&
+    lines.every((l) => items.some((i) => i.product.id === l.productId && i.qty === l.qty));
 }
 
 function read(items: CartItem[]): CheckoutState {

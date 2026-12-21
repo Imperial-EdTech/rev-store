@@ -2,6 +2,7 @@ import "server-only";
 import { displayName, getProduct, isMdmTracked, isPurchasable } from "@/lib/catalog";
 import { dbFailure, getDb, notConfigured, type Result } from "@/lib/db";
 import type { OrderStatus } from "@/lib/statuses";
+import { DELIVERY_FEE, DELIVERY_FEE_ID } from "./delivery";
 import type { Order, OrderLine, OrderRequest } from "./schema";
 
 /**
@@ -14,7 +15,7 @@ import type { Order, OrderLine, OrderRequest } from "./schema";
  */
 
 /** Prices the requested items from the catalogue. Rejects anything that can't be bought. */
-export function priceItems(items: OrderRequest["items"]): Result<{ lines: OrderLine[]; total: number }> {
+export function priceItems(items: OrderRequest["items"], fulfillment: "pickup" | "delivery" = "pickup"): Result<{ lines: OrderLine[]; total: number }> {
   const merged = new Map<string, number>();
   for (const { productId, qty } of items) merged.set(productId, (merged.get(productId) ?? 0) + qty);
 
@@ -30,6 +31,10 @@ export function priceItems(items: OrderRequest["items"]): Result<{ lines: OrderL
     }
     lines.push({ productId, name: displayName(product), qty, unitPrice: product.price, lineTotal: product.price * qty });
   }
+  // Delivery always costs the fixed fee, added here so it can't be skipped from the browser.
+  if (fulfillment === "delivery") {
+    lines.push({ productId: DELIVERY_FEE_ID, name: "Delivery fee", qty: 1, unitPrice: DELIVERY_FEE, lineTotal: DELIVERY_FEE });
+  }
   return { ok: true, value: { lines, total: lines.reduce((sum, l) => sum + l.lineTotal, 0) } };
 }
 
@@ -38,7 +43,7 @@ export async function saveOrder(request: OrderRequest): Promise<Result<{ ref: st
   const db = getDb();
   if (!db) return notConfigured;
 
-  const priced = priceItems(request.items);
+  const priced = priceItems(request.items, request.buyer.fulfillment);
   if (!priced.ok) return priced;
 
   const { buyer } = request;
