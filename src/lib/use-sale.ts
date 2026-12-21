@@ -26,7 +26,7 @@ export function useSale(tickMs = 30_000) {
     ready: now !== null,
     /** True until the end time; also true before mount (see above). */
     active: now === null ? true : isSaleActive(now),
-    /** The Christmas look: stays on until New Year, after the sale itself has ended. */
+    /** The Christmas look: stays on until the end of 5 January, same as the sale. */
     christmas: now === null ? true : isChristmas(now),
     left: timeLeft(now ?? Date.now()),
   };

@@ -87,7 +87,7 @@ function MobileMenu({ open, onClose, saleActive }: { open: boolean; onClose: () 
 /**
  * Shared storefront header: Christmas lights and sale strip, logo, links,
  * Christmas Sale pill, search, light/dark switch, account and cart. The
- * lights and sale parts come off on their own (sale: 22 Dec, lights: New Year).
+ * lights and sale parts come off on their own (sale and lights: 5 Jan).
  * The props are kept so existing pages still compile.
  */
 export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNav?: boolean } = {}) {

@@ -127,8 +127,8 @@ See board 5 for every slide.
 
 `src/lib/sale.ts` already handles timing, so build the new pieces behind the same flags:
 
-- **22 December 2026, 23:59:59 Lagos:** the sale ends. Prices, countdown, sale strip, badges and the −20% voucher tag go off (`isSaleActive()`).
-- **1 January 2027:** the Christmas look goes off (`isChristmas()`): lights, ornament, cap on the logo and the Christmas Sale button, snow, gift tags, flip counters. The owner says the Christmas-only pieces come off in January, which matches this.
+- **5 January 2027, 23:59:59 Lagos:** the sale ends. Prices, countdown, sale strip, badges and the −20% voucher tag go off (`isSaleActive()`).
+- **5 January 2027, end of day:** the Christmas look goes off (`isChristmas()`): lights, ornament, cap on the logo and the Christmas Sale button, snow, gift tags, flip counters. The owner says the Christmas-only pieces come off in January, which matches this.
 
 Board 4 shows the page with all of that off.
 
