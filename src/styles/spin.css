@@ -1,0 +1,84 @@
+/* Spin and win (/spin). */
+.sp{--sp-bg:#f4f2f1;--sp-card:#fff;--sp-ink:#111113;--sp-soft:#4f4744;--sp-red:#7a1820;--sp-tint:#fbe9d9;--sp-line:#8b7f7b;--sp-sky1:#4b0d14;--sp-sky2:#8a2029;--sp-hill:#a9525a;--sp-snowtop:#fdf8f6;--sp-error:#b3131b;
+min-height:100dvh;display:flex;flex-direction:column;background:var(--sp-bg);color:var(--sp-ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+[data-theme=dark] .sp{color-scheme:dark;--sp-bg:#0a0a0b;--sp-card:#17171a;--sp-ink:#f3eae7;--sp-soft:#c3b5b1;--sp-red:#f58d95;--sp-tint:#2b1b14;--sp-line:#77706f;--sp-sky1:#0b0508;--sp-sky2:#3a1017;--sp-hill:#451620;--sp-snowtop:#7d6b78;--sp-error:#ff9aa0}
+.sp *{min-width:0}
+.sp h1,.sp h2{font-family:Sora,"Plus Jakarta Sans",sans-serif;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;font-weight:800}
+.sp :focus-visible{outline:3px solid #f3c46b;outline-offset:3px}
+.sp h2:focus{outline:none}
+.sp-in{width:min(1240px,100%);margin-inline:auto;padding-inline:max(5vw,16px)}
+.sp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:99px;background:#7a1820;color:#fff;font-weight:800;text-align:center;cursor:pointer;transition:transform .2s}
+.sp-btn:hover{transform:translateY(-2px)}
+.sp-btn:disabled{opacity:.8;cursor:default;transform:none}
+.sp-btn-light{background:#fff;color:#7a1820}
+.sp-btn-line{background:none;color:var(--sp-red);box-shadow:inset 0 0 0 2px currentColor}
+
+.sp-stage{position:relative;flex:1;overflow:hidden;color:#fff;background:linear-gradient(var(--sp-sky1),var(--sp-sky2) 88%)}
+.sp-hills{position:absolute;inset:auto 0 0;width:100%;height:24%;display:block}
+.sp-flakes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sp-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px}
+.sp-head>a:last-child{min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.sp-play{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:1fr auto auto 2.2fr;column-gap:24px;padding-block:8px 72px}
+.sp-say{grid-area:2/1}
+.sp-say h1{font-size:clamp(34px,4.3vw,56px)}
+.sp-say p{margin-top:18px;font-size:19px;max-width:24em;color:#fdeeea}
+.sp-act{grid-area:3/1;display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:28px}
+.sp-act .sp-btn{box-shadow:0 10px 30px rgba(40,4,10,.28);min-width:250px;min-height:64px;font-size:19px}
+.sp-act p{font-size:15px;color:#fdeeea;max-width:26em}
+.sp-act .sp-oops{font-weight:700}
+.sp-ring{grid-area:1/2/5/3;position:relative;display:flex;justify-content:center;padding-right:13%}
+.sp-wheel{width:min(100%,560px);height:auto;display:block;font-family:Sora,sans-serif}
+.sp-b0{fill:#fff3cf}.sp-b1{fill:#f3c46b}
+.sp-man{position:absolute;right:0;bottom:-34px;width:31%;height:auto}
+.sp-arm{transform-origin:150px 176px}.sp-hand{transform-origin:0 -20px}
+
+.sp-dialog{width:min(480px,100%);max-width:100%;max-height:92dvh;margin:auto;overflow:auto;padding:0;border:0;border-radius:28px;background:var(--sp-card);color:var(--sp-ink);box-shadow:0 30px 80px rgba(20,2,6,.5)}
+.sp-dialog::backdrop{background:rgba(24,4,8,.62)}
+.sp-art{height:190px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#b4333e,#5e1118 75%);color:#fff;overflow:hidden}
+.sp-green{background:radial-gradient(circle at 50% 45%,#1e6b4f,#0e3b2b 75%)}
+.sp-art img{height:88%;width:auto;max-width:86%;object-fit:contain;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
+.sp-art b{font:800 62px/1 Sora,sans-serif;text-align:center}
+.sp-art small{display:block;font-size:20px;font-weight:600;margin-top:6px}
+.sp-x{position:absolute;z-index:2;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
+.sp-body{padding:26px 26px 28px;display:flex;flex-direction:column;gap:16px}
+.sp-body h2{font-size:28px}
+.sp-body>p{color:var(--sp-soft)}
+.sp-body form{display:flex;flex-direction:column;gap:14px}
+.sp-body label{font-weight:700;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.sp-body input,.sp-body select{width:100%;min-height:52px;padding:0 14px;border:1.5px solid var(--sp-line);border-radius:14px;background:var(--sp-bg);color:var(--sp-ink);font-size:17px;font-weight:600}
+.sp-body input::placeholder{color:var(--sp-soft);opacity:.75}
+.sp-body [aria-invalid=true]{border-color:var(--sp-error)}
+.sp-err{color:var(--sp-error);font-weight:700;font-size:15px}
+.sp-code{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sp-tint);border-radius:16px;padding:14px 18px}
+.sp-code strong{font:800 20px Sora,sans-serif}
+.sp-body .sp-small{font-size:14px;color:var(--sp-soft)}
+
+.sp-foot{background:#17171a;color:#d6d2d1;padding-block:26px;font-size:14px}
+.sp-foot .sp-in{display:grid;gap:8px}
+.sp-foot a{text-decoration:underline;text-underline-offset:3px;padding-block:12px}
+
+@media(prefers-reduced-motion:no-preference){
+.sp-b0{animation:sp-blink 1.2s steps(1) infinite}.sp-b1{animation:sp-blink 1.2s steps(1) -.6s infinite}
+.sp-spinning .sp-b0,.sp-spinning .sp-b1{animation-duration:.3s}
+.sp-spinning .sp-hand{animation:sp-tick .12s linear infinite alternate}
+.sp-won .sp-arm{animation:sp-wave .35s ease-in-out 8 alternate}
+.sp-dialog[open]{animation:sp-up .35s cubic-bezier(.2,.8,.2,1)}}
+@keyframes sp-blink{50%{opacity:.35}}@keyframes sp-tick{to{transform:rotate(-9deg)}}@keyframes sp-wave{to{transform:rotate(-22deg)}}@keyframes sp-up{from{transform:translateY(40px);opacity:0}}
+
+@media(max-width:860px){
+.sp-play{display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:0 40px}
+.sp-say p{margin:12px auto 0;font-size:17px}
+.sp-ring{width:100%;max-width:520px;padding:0 6% 0 0;margin-top:18px}
+.sp-man{width:27%;right:-3%;bottom:-18px}
+.sp-act{align-items:center;width:100%;margin-top:30px}
+.sp-act .sp-btn{width:min(100%,360px)}
+.sp-act p{color:var(--sp-soft)}
+.sp-act .sp-oops{color:var(--sp-error)}
+.sp-hills{height:27%}}
+@media(max-width:600px){
+.sp-dialog{margin:auto 0 0;width:100%;border-radius:28px 28px 0 0}
+.sp-art{height:160px}.sp-body{padding:22px 18px 24px}}
+/* Short phones: a smaller wheel keeps the button on the first screen. */
+@media(max-width:600px) and (max-height:720px){
+.sp-head{padding-block:8px}.sp-say h1{font-size:30px}.sp-say p{margin-top:8px;font-size:16px}
+.sp-ring{width:min(100%,46dvh);margin-top:10px}.sp-act{margin-top:20px;gap:10px}}

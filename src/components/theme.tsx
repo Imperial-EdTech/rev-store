@@ -9,7 +9,7 @@ export type ThemeChoice = "light" | "dark";
 const STORAGE_KEY = "rs-theme";
 
 /** Pages built for dark mode. Everything else (cart, checkout, admin) stays light. */
-export const DARK_READY: readonly string[] = ["/", "/gallery", "/products"];
+export const DARK_READY: readonly string[] = ["/", "/gallery", "/products", "/spin"];
 
 export function themeAppliesTo(pathname: string): boolean {
   return DARK_READY.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)));

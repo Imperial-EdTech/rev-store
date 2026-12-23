@@ -22,6 +22,8 @@ const RULES = {
   payment: { limit: 40, windowSeconds: 60 * 60 },
   lead: { limit: 20, windowSeconds: 60 * 60 },
   saleRegistration: { limit: 15, windowSeconds: 60 * 60 },
+  spin: { limit: 60, windowSeconds: 60 * 60 },
+  spinClaim: { limit: 40, windowSeconds: 60 * 60 },
   nomination: { limit: 40, windowSeconds: 60 * 60 },
   techAudit: { limit: 20, windowSeconds: 60 * 60 },
   post: { limit: 10, windowSeconds: 10 * 60 },

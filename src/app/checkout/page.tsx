@@ -13,6 +13,7 @@ import { DELIVERY_FEE, DELIVERY_FEE_ID } from "@/lib/orders/delivery";
 import { BANK_ACCOUNT, CONTACT, mailtoLink, whatsappLink } from "@/lib/contact";
 import { buyerSchema, type Buyer, type OrderLine } from "@/lib/orders/schema";
 import { NEW_LANDING } from "@/lib/landing";
+import { SPIN_OPEN } from "@/lib/spin/config";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 import { fieldErrors } from "@/lib/validation";
@@ -251,6 +252,8 @@ export default function CheckoutPage() {
   const delivering = buyer.fulfillment === "delivery";
   // Same rule as the server: delivery adds the fee, every time. After the order is saved its own total already has it.
   const summaryTotal = order ? order.total : cart.subtotal + (delivering ? DELIVERY_FEE : 0);
+  // A Spin and win prize can make delivery free; the server decides that when the order is saved.
+  const deliveryFee = order?.lines.find((l) => l.productId === DELIVERY_FEE_ID)?.lineTotal ?? DELIVERY_FEE;
   const itemsTotal = summaryLines.reduce((sum, l) => sum + l.lineTotal, 0);
   const regularTotal = summaryLines.reduce((sum, l) => sum + (getProduct(l.productId)?.compareAtPrice ?? l.unitPrice) * l.qty, 0);
   const discount = Math.max(0, regularTotal - itemsTotal);
@@ -456,7 +459,7 @@ export default function CheckoutPage() {
             )}
             <div className={styles.row}>
               <span>{delivering ? "Delivery" : "Pickup"}</span>
-              <span>{delivering ? formatNaira(DELIVERY_FEE) : "Free"}</span>
+              <span>{!delivering ? "Free" : deliveryFee === 0 ? "Free, your prize" : formatNaira(deliveryFee)}</span>
             </div>
             <div className={styles.totalRow}>
               <strong>Total</strong>
@@ -469,6 +472,9 @@ export default function CheckoutPage() {
                   ? `The first ${FREE_TAB_SPOTS} people to buy get a free Rev Tab. Your place is set when your payment is confirmed.`
                   : `If you registered among the first ${FREE_TAB_SPOTS}, use the same phone number to claim your Rev Tab.`}
               </p>
+            )}
+            {SPIN_OPEN && step === 0 && (
+              <p className={styles.note}>Won on Spin and win? Use the same phone number and we take your prize off when you place the order.</p>
             )}
             {order && <p className={styles.ref}>Order reference <strong>{order.ref}</strong></p>}
 
