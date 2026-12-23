@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, ClipboardCheck, GraduationCap, MessageSquare, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { Award, ClipboardCheck, Gift, GraduationCap, MessageSquare, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { ApplicationsView } from "@/components/admin/applications-view";
@@ -8,10 +8,12 @@ import { CommunityView } from "@/components/admin/community-view";
 import { LeadsView } from "@/components/admin/leads-view";
 import { NominationsView } from "@/components/admin/nominations-view";
 import { OrdersView } from "@/components/admin/orders-view";
+import { SpinView } from "@/components/admin/spin-view";
 import { TechAuditView } from "@/components/tech-audit-view";
 
 const TABS = [
   { id: "orders", label: "Orders", Icon: ShoppingBag, View: OrdersView },
+  { id: "spin", label: "Spin and win", Icon: Gift, View: SpinView },
   { id: "applications", label: "Applications", Icon: GraduationCap, View: ApplicationsView },
   { id: "leads", label: "Leads", Icon: Users, View: LeadsView },
   { id: "tech-audit", label: "Tech Audit", Icon: ClipboardCheck, View: TechAuditView },
@@ -52,7 +54,7 @@ export default function AdminPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-rev-orange">Revrica Admin</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold text-white md:text-5xl">Dashboard</h1>
           <p className="mt-2 text-sm text-white/55">
-            Orders, leads, tech audits, teacher nominations, community posts and past financing applications in one place.
+            Orders, Spin and win prizes, leads, tech audits, teacher nominations, community posts and past financing applications in one place.
           </p>
 
           <div

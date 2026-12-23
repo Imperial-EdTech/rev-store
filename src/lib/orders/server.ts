@@ -2,6 +2,7 @@ import "server-only";
 import { displayName, getProduct, isMdmTracked, isPurchasable } from "@/lib/catalog";
 import { dbFailure, getDb, notConfigured, type Result } from "@/lib/db";
 import type { OrderStatus } from "@/lib/statuses";
+import { applySpinPrize } from "@/lib/spin/server";
 import { DELIVERY_FEE, DELIVERY_FEE_ID } from "./delivery";
 import type { Order, OrderLine, OrderRequest } from "./schema";
 
@@ -47,6 +48,8 @@ export async function saveOrder(request: OrderRequest): Promise<Result<{ ref: st
   if (!priced.ok) return priced;
 
   const { buyer } = request;
+  const lines = await applySpinPrize(priced.value.lines, buyer.phone, request.clientKey);
+  const total = lines.reduce((sum, l) => sum + l.lineTotal, 0);
   const { data, error } = await db.rpc("place_web_order", {
     p: {
       client_key: request.clientKey,
@@ -59,7 +62,7 @@ export async function saveOrder(request: OrderRequest): Promise<Result<{ ref: st
         // Only recorded when the order really has a tracked device.
         mdm_consent: buyer.mdmConsent && request.items.some((i) => isMdmTracked(i.productId)),
       },
-      lines: priced.value.lines.map((l) => ({
+      lines: lines.map((l) => ({
         product_id: l.productId,
         product_name: l.name,
         unit_price: l.unitPrice,
@@ -69,7 +72,7 @@ export async function saveOrder(request: OrderRequest): Promise<Result<{ ref: st
   });
   if (error) return dbFailure("orders: save", error, "Could not save your order. Please try again.");
 
-  return { ok: true, value: { ref: data.ref as string, lines: priced.value.lines, total: priced.value.total } };
+  return { ok: true, value: { ref: data.ref as string, lines, total } };
 }
 
 // ─── Admin ────────────────────────────────────────────────────
