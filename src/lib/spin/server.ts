@@ -5,7 +5,7 @@ import { DELIVERY_FEE_ID } from "@/lib/orders/delivery";
 import type { OrderLine } from "@/lib/orders/schema";
 import { isSaleActive } from "@/lib/sale";
 import {
-  AGAIN_WEIGHT, PRIZES, PRIZES_END_AT, PRIZE_DISCOUNT, PRIZE_IDS, PRIZE_LAPTOPS, SPIN_ENDS_AT, SPIN_OPEN,
+  LANDINGS, ODDS, PRIZES_END_AT, PRIZE_DISCOUNT, PRIZE_LAPTOPS, SPIN_ENDS_AT, SPIN_OPEN, TABS_TO_WIN,
   type ClaimResult, type Landing, type PrizeId, type SpinClaim, type SpinClaimStatus, type SpinMode,
 } from "./config";
 
@@ -14,17 +14,19 @@ import {
  * chosen or changed there, and spinning again on the same device brings back the same prize.
  */
 
-export function spinMode(now = Date.now()): SpinMode {
-  if (now >= SPIN_ENDS_AT) return "ended";
-  if (SPIN_OPEN) return "open";
-  return process.env.VERCEL_ENV === "production" ? "soon" : "trial";
+export function spinMode(now = Date.now()): Exclude<SpinMode, "trial"> {
+  if (!SPIN_OPEN) return "closed";
+  return now >= SPIN_ENDS_AT ? "ended" : "open";
 }
 
 // ─── The signed cookie ────────────────────────────────────────
 
 export const SPIN_COOKIE = "rv-spin";
-/** One device's spin. `claimed` is set once a phone number has been given. */
-export type Spin = { id: string; landing: Landing; claimed?: ClaimResult };
+export const SPIN_COOKIE_OPTIONS = {
+  httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api/spin", maxAge: 60 * 86_400,
+} as const;
+/** One device's spin, and the day of it. `claimed` is set once a phone number has been given. */
+export type Spin = { id: string; landing: Landing; day: number; claimed?: ClaimResult };
 
 function sign(body: string): string | null {
   const secret = process.env.AUTH_SESSION_SECRET;
@@ -47,32 +49,43 @@ export function readSpin(request: Request): Spin | null {
 
 // ─── Picking and claiming ─────────────────────────────────────
 
-/** Midnight in Lagos (UTC+1 all year). */
-const startOfDay = () => new Date(Math.floor((Date.now() + 3_600_000) / 86_400_000) * 86_400_000 - 3_600_000).toISOString();
+/** The day in Lagos (UTC+1 all year), as a number that goes up by one each midnight. */
+const today = () => Math.floor((Date.now() + 3_600_000) / 86_400_000);
 
-/** Picks where the wheel lands. Prizes that have run out today are left out, and nobody gets "spin again" twice. */
-export async function pickLanding(mode: SpinMode, again: boolean): Promise<Result<Landing>> {
-  const today: Partial<Record<PrizeId, number>> = {};
-  if (mode === "open") {
-    const db = getDb();
-    if (!db) return notConfigured;
-    const { data, error } = await db.from("spin_claims").select("prize").gte("created_at", startOfDay()).limit(1000);
-    if (error) return dbFailure("spin: today", error, "The wheel isn't ready. Please try again in a moment.");
-    for (const { prize } of data as { prize: PrizeId }[]) today[prize] = (today[prize] ?? 0) + 1;
-  }
-  const options: [Landing, number][] = PRIZE_IDS.filter((p) => (today[p] ?? 0) < (PRIZES[p].perDay ?? Infinity)).map((p) => [p, PRIZES[p].weight]);
-  if (!again) options.push(["again", AGAIN_WEIGHT]);
-  let at = randomInt(options.reduce((sum, [, w]) => sum + w, 0));
-  for (const [landing, weight] of options) if ((at -= weight) < 0) return { ok: true, value: landing };
-  return { ok: true, value: options[0][0] };
+/** The spin this device should see again: a prize stays, and "try again tomorrow" lasts until midnight. */
+export function standing(last: Spin | null): Spin | null {
+  if (!last || last.landing === "again") return null;
+  return last.landing === "none" && last.day !== today() ? null : last;
 }
 
-export const newSpin = (landing: Landing): Spin => ({ id: randomUUID(), landing });
+function draw(leaveOut: Landing[]): Landing {
+  const options = LANDINGS.filter((l) => !leaveOut.includes(l));
+  let at = randomInt(options.reduce((sum, l) => sum + ODDS[l], 0));
+  return options.find((l) => (at -= ODDS[l]) < 0)!;
+}
 
-export async function claimPrize(spin: Spin, phone: string, network: string | undefined): Promise<Result<ClaimResult>> {
+/** Where the wheel lands in a trial. */
+export const trialLanding = () => draw([]);
+
+/** Picks where the wheel lands. Nobody gets "spin again" twice, and a Rev Tab only comes up if one can be held for them. */
+export async function newSpin(last: Spin | null): Promise<Result<Spin>> {
+  const spin: Spin = { id: randomUUID(), day: today(), landing: "none" };
+  const leaveOut: Landing[] = last?.landing === "again" ? ["again"] : [];
+  spin.landing = draw(leaveOut);
+  if (spin.landing === "tab") {
+    const db = getDb();
+    if (!db) return notConfigured;
+    const { data, error } = await db.rpc("hold_spin_tab", { p_spin: spin.id, p_limit: TABS_TO_WIN });
+    if (error) return dbFailure("spin: hold", error, "The wheel isn't ready. Please try again in a moment.");
+    if (!data) spin.landing = draw([...leaveOut, "tab"]);
+  }
+  return { ok: true, value: spin };
+}
+
+export async function claimPrize(spin: Spin, phone: string): Promise<Result<ClaimResult>> {
   const db = getDb();
   if (!db) return notConfigured;
-  const { data, error } = await db.rpc("claim_spin_prize", { p: { spin_id: spin.id, phone, prize: spin.landing, network: network ?? null } });
+  const { data, error } = await db.rpc("claim_spin_prize", { p: { spin_id: spin.id, phone, prize: spin.landing } });
   if (error) return dbFailure("spin: claim", error, "We couldn't save your prize. Please try again.");
   return { ok: true, value: data as ClaimResult };
 }
@@ -117,7 +130,7 @@ export async function applySpinPrize(lines: OrderLine[], phone: string, clientKe
 // ─── Admin ────────────────────────────────────────────────────
 
 type Row = {
-  id: string; phone: string; prize: PrizeId; network: string | null; code: string; status: SpinClaimStatus;
+  id: string; phone: string | null; prize: PrizeId; code: string; status: SpinClaimStatus;
   status_changed_at: string; order_key: string | null; created_at: string;
 };
 
@@ -129,7 +142,7 @@ async function toClaims(rows: Row[]): Promise<SpinClaim[]> {
     for (const o of data ?? []) refs.set(o.client_key, o.ref);
   }
   return rows.map((r) => ({
-    id: r.id, phone: r.phone, prize: r.prize, network: r.network, code: r.code, status: r.status,
+    id: r.id, phone: r.phone, prize: r.prize, code: r.code, status: r.status,
     statusChangedAt: r.status_changed_at, orderRef: (r.order_key && refs.get(r.order_key)) || null, createdAt: r.created_at,
   }));
 }

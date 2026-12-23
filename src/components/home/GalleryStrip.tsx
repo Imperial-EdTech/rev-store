@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GALLERY_VIDEOS, videoThumb, videoUrl } from "@/lib/gallery";
+import { GALLERY_VIDEOS, videoLink, videoThumb } from "@/lib/gallery";
 
 /** Rev Gallery strip: one big video in the middle, the others dimmed beside it. Hidden until there are videos. */
 export function GalleryStrip() {
@@ -43,13 +43,13 @@ export function GalleryStrip() {
           const Tag = centre ? "a" : "button";
           return (
             <Tag
-              aria-label={centre ? `Watch ${v.title} on YouTube` : `Show ${v.title}`}
               className="rv-vitem"
               data-pos={pos}
               key={v.id}
               {...(centre
-                ? { href: videoUrl(v), rel: "noopener noreferrer", target: "_blank", onMouseEnter: () => window.clearTimeout(hoverTimer.current) }
+                ? { ...videoLink(v), onMouseEnter: () => window.clearTimeout(hoverTimer.current) }
                 : {
+                    "aria-label": `Show ${v.title}`,
                     onClick: () => setC(i),
                     onMouseEnter: () => pos !== "far" && matchMedia("(hover: hover)").matches && hoverTo(i),
                     onMouseLeave: () => window.clearTimeout(hoverTimer.current),

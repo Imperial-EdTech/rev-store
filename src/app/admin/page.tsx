@@ -9,9 +9,10 @@ import { LeadsView } from "@/components/admin/leads-view";
 import { NominationsView } from "@/components/admin/nominations-view";
 import { OrdersView } from "@/components/admin/orders-view";
 import { SpinView } from "@/components/admin/spin-view";
+import { SPIN_OPEN } from "@/lib/spin/config";
 import { TechAuditView } from "@/components/tech-audit-view";
 
-const TABS = [
+const ALL_TABS = [
   { id: "orders", label: "Orders", Icon: ShoppingBag, View: OrdersView },
   { id: "spin", label: "Spin and win", Icon: Gift, View: SpinView },
   { id: "applications", label: "Applications", Icon: GraduationCap, View: ApplicationsView },
@@ -20,7 +21,9 @@ const TABS = [
   { id: "nominations", label: "Nominations", Icon: Award, View: NominationsView },
   { id: "community", label: "Community", Icon: MessageSquare, View: CommunityView },
 ] as const satisfies readonly { id: string; label: string; Icon: LucideIcon; View: () => ReactNode }[];
-type Tab = (typeof TABS)[number]["id"];
+type Tab = (typeof ALL_TABS)[number]["id"];
+/** Spin and win has nothing to show until the game is open. */
+const TABS = ALL_TABS.filter((t) => t.id !== "spin" || SPIN_OPEN);
 
 const isTab = (v: string): v is Tab => TABS.some((t) => t.id === v);
 
@@ -54,7 +57,7 @@ export default function AdminPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-rev-orange">Revrica Admin</p>
           <h1 className="mt-3 font-display text-4xl font-extrabold text-white md:text-5xl">Dashboard</h1>
           <p className="mt-2 text-sm text-white/55">
-            Orders, Spin and win prizes, leads, tech audits, teacher nominations, community posts and past financing applications in one place.
+            Orders, leads, tech audits, teacher nominations, community posts and past financing applications in one place.
           </p>
 
           <div

@@ -58,8 +58,9 @@ export type LeadStatus = z.infer<typeof LEAD_STATUS.schema>;
 
 /** Spin and win claims. Mirrors supabase/migrations/20261224000000_spin_claims.sql. */
 export const SPIN_STATUS = defineStatuses([
+  { value: "held", label: "Won, not claimed yet", tone: "neutral" },
   { value: "claimed", label: "Claimed", tone: "waiting" },
-  { value: "sent", label: "Data sent", tone: "success" },
+  { value: "given", label: "Rev Tab given", tone: "success" },
   { value: "used", label: "Used on an order", tone: "success" },
   { value: "cancelled", label: "Cancelled", tone: "danger" },
 ] as const);

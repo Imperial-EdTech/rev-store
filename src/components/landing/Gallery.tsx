@@ -4,14 +4,15 @@ import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { galleryRing } from "@/components/landing/gallery-ring";
-import { GALLERY_VIDEOS, videoThumb, videoUrl } from "@/lib/gallery";
+import { GALLERY_VIDEOS, videoLink, videoThumb } from "@/lib/gallery";
 
 /* eslint-disable @next/next/no-img-element -- YouTube thumbnails, moved by gallery-ring.ts */
 
 /** Rev Gallery: the videos on a turning ring. Hidden until there are at least two. */
 export function Gallery({ snow }: { snow: boolean }) {
   const root = useRef<HTMLElement>(null);
-  const videos = GALLERY_VIDEOS.slice(0, 5);
+  // The film already plays higher up this page, so here it comes after the YouTube videos.
+  const videos = [...GALLERY_VIDEOS.filter((v) => v.youtubeId), ...GALLERY_VIDEOS.filter((v) => !v.youtubeId)].slice(0, 5);
   const show = videos.length > 1;
   useEffect(() => (show ? galleryRing(root.current!, { snow }) : undefined), [show, snow]);
   if (!show) return null;
@@ -28,17 +29,7 @@ export function Gallery({ snow }: { snow: boolean }) {
       </div>
       <div className="ld-ring">
         {videos.map((v, i) => (
-          <a
-            aria-label={`Watch ${v.title} on YouTube`}
-            className="ld-card"
-            data-i={i}
-            data-title={v.title}
-            draggable={false}
-            href={videoUrl(v)}
-            key={v.id}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
+          <a {...videoLink(v)} className="ld-card" data-i={i} data-title={v.title} draggable={false} key={v.id}>
             <img alt="" draggable={false} loading="lazy" src={videoThumb(v)} />
             <span className="ld-shade" />
             <span className="ld-shine" />

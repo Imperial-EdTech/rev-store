@@ -1,14 +1,12 @@
-import { PRIZES, WHEEL, type Landing } from "@/lib/spin/config";
+import { WHEEL, type Landing } from "@/lib/spin/config";
 
-const COLOURS = [
-  ["#f3c46b", "#1d0b02"], ["#ffffff", "#7a1820"], ["#14573f", "#ffffff"], ["#fbe3d2", "#7a1820"],
-  ["#d9272e", "#ffffff"], ["#ffffff", "#7a1820"], ["#0e3b2b", "#ffffff"], ["#f6d999", "#1d0b02"],
-];
-const label = (landing: Landing) => {
-  if (landing === "again") return ["Spin", "again"];
-  if (landing === "off") return ["20% off", "a laptop"];
-  const p = PRIZES[landing];
-  return p.data ? [p.big, "data"] : [p.big, p.small];
+/** Colour, text colour and the two lines of text for each part of the wheel. */
+const LOOK: Record<Landing, [string, string, string, string]> = {
+  tab: ["#f3c46b", "#1d0b02", "Free", "Rev Tab"],
+  off: ["#d9272e", "#ffffff", "20% off", "a laptop"],
+  ship: ["#14573f", "#ffffff", "Free", "delivery"],
+  again: ["#fbe3d2", "#7a1820", "Spin again", "right now"],
+  none: ["#ffffff", "#7a1820", "Try again", "tomorrow"],
 };
 /** Rounded, so the server and the browser draw exactly the same numbers. */
 const at = (deg: number, r: number) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r].map((n) => n.toFixed(1));
@@ -16,7 +14,7 @@ const at = (deg: number, r: number) => [Math.sin((deg * Math.PI) / 180) * r, -Ma
 /** The prize wheel, with a mitten pointing at the winner. `angle` turns the disc. */
 export function Wheel({ angle, ms }: { angle: number; ms: number }) {
   return (
-    <svg aria-label="Prize wheel: 1 GB, 500 MB or 200 MB of data, 20% off a laptop, free delivery, or spin again" className="sp-wheel" role="img" viewBox="-184 -204 368 400">
+    <svg aria-label="Prize wheel: a free Rev Tab, 20% off a laptop, free delivery, spin again, or try again tomorrow" className="sp-wheel" role="img" viewBox="-184 -204 368 400">
       <defs>
         <radialGradient cx=".3" cy=".2" id="sp-shine" r="1">
           <stop offset="0" stopColor="#fff" stopOpacity=".22" />
@@ -33,15 +31,14 @@ export function Wheel({ angle, ms }: { angle: number; ms: number }) {
       })}
       <g style={{ transform: `rotate(${angle}deg)`, transition: ms ? `transform ${ms}ms cubic-bezier(.12,.72,.08,1)` : "none" }}>
         {WHEEL.map((landing, i) => {
-          const [fill, ink] = COLOURS[i];
-          const [big, small] = label(landing);
+          const [fill, ink, big, small] = LOOK[landing];
           const [x1, y1] = at(i * 45 - 22.5, 150);
           const [x2, y2] = at(i * 45 + 22.5, 150);
           return (
             <g key={i}>
               <path d={`M0 0L${x1} ${y1}A150 150 0 0 1 ${x2} ${y2}Z`} fill={fill} />
               <g fill={ink} textAnchor="middle" transform={`rotate(${i * 45})`}>
-                <text fontSize="19" fontWeight="800" y="-112">{big}</text>
+                <text fontSize={big.length > 8 ? 16 : 19} fontWeight="800" y="-112">{big}</text>
                 <text fontSize="13.5" fontWeight="600" y="-92">{small}</text>
               </g>
             </g>

@@ -2,8 +2,11 @@
 
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+/** When the "Shop now" button is on screen in the film, in seconds. */
+const SHOP_FROM = 22.6;
 const POSTER = "/promo/give-a-rev-wide-poster.jpg";
 
 /**
@@ -16,6 +19,8 @@ export function Film() {
   const stopped = useRef(false);
   const [paused, setPaused] = useState(true);
   const [muted, setMuted] = useState(true);
+
+  const [shop, setShop] = useState(false);
 
   const start = () => {
     const v = video.current!;
@@ -60,11 +65,13 @@ export function Film() {
             onPause={() => setPaused(true)}
             onPlay={() => setPaused(false)}
             onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+            onTimeUpdate={(e) => setShop(e.currentTarget.currentTime >= SHOP_FROM)}
             playsInline
             poster={POSTER}
             preload="none"
             ref={video}
           />
+          {shop && <Link aria-label="Shop now" className="ld-film-shop" href="/products?category=laptops" />}
           <div className="ld-ctl">
             <button aria-label={paused ? "Play" : "Pause"} onClick={toggle} type="button">
               {paused ? <Play aria-hidden fill="currentColor" size={20} /> : <Pause aria-hidden fill="currentColor" size={20} />}

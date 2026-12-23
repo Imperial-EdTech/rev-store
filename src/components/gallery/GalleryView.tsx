@@ -2,27 +2,52 @@
 
 import { Play } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-import { GALLERY_PHOTOS, GALLERY_VIDEOS, SOCIAL, VIDEO_CATEGORIES, videoThumb, videoUrl, type GalleryVideo } from "@/lib/gallery";
+import {
+  GALLERY_PHOTOS,
+  GALLERY_VIDEOS,
+  SOCIAL,
+  VIDEO_CATEGORIES,
+  videoLink,
+  videoThumb,
+  videoUrl,
+  type GalleryVideo,
+} from "@/lib/gallery";
 
 function VideoCard({ v, large = false }: { v: GalleryVideo; large?: boolean }) {
+  if (v.file) {
+    return (
+      <video
+        aria-label={v.title}
+        className="rv-video"
+        controls
+        id={v.id}
+        playsInline
+        poster={v.poster}
+        preload="none"
+        src={v.file}
+        style={{ borderRadius: large ? 24 : 20, scrollMarginTop: 100 }}
+      />
+    );
+  }
   return (
-    <a
-      aria-label={`Watch ${v.title} on YouTube`}
-      href={videoUrl(v)}
-      rel="noopener noreferrer"
-      style={{ display: "flex", flexDirection: "column", gap: 12 }}
-      target="_blank"
-    >
+    <a {...videoLink(v)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <span className="rv-video" style={{ background: `center/cover url(${videoThumb(v)})`, borderRadius: large ? 24 : 20 }}>
-        <span className="rv-play" style={{ width: large ? 72 : 52, height: large ? 72 : 52, margin: large ? "-36px 0 0 -36px" : "-26px 0 0 -26px" }}>
+        <span
+          className="rv-play"
+          style={{ width: large ? 72 : 52, height: large ? 72 : 52, margin: large ? "-36px 0 0 -36px" : "-26px 0 0 -26px" }}
+        >
           <Play aria-hidden fill="currentColor" size={large ? 32 : 22} />
         </span>
       </span>
       {!large && (
         <>
           <strong style={{ fontSize: 17, lineHeight: 1.35 }}>{v.title}</strong>
-          <span className="rv-note">{v.category}{v.length ? ` · ${v.length}` : ""}</span>
+          <span className="rv-note">
+            {v.category}
+            {v.length ? ` · ${v.length}` : ""}
+          </span>
         </>
       )}
     </a>
@@ -49,7 +74,9 @@ export function GalleryView() {
         {empty && (
           <section className="rv-youtube" style={{ flexDirection: "column", alignItems: "flex-start" }}>
             <h2 style={{ fontSize: 28 }}>Videos and photos are on the way</h2>
-            <p className="rv-muted">We are filming unboxings, classroom visits and how-to guides. Ask us anything about Rev in the meantime.</p>
+            <p className="rv-muted">
+              We are filming unboxings, classroom visits and how-to guides. Ask us anything about Rev in the meantime.
+            </p>
           </section>
         )}
 
@@ -60,9 +87,15 @@ export function GalleryView() {
               <span style={{ color: "var(--link)", fontWeight: 800, fontSize: 14 }}>Featured film</span>
               <h2 style={{ fontSize: 34, lineHeight: 1.15 }}>{featured.title}</h2>
               <div>
-                <a className="rv-btn" href={videoUrl(featured)} rel="noopener noreferrer" target="_blank">
-                  Watch on YouTube
-                </a>
+                {featured.file ? (
+                  <Link className="rv-btn" href="/products?category=laptops">
+                    Shop now
+                  </Link>
+                ) : (
+                  <a className="rv-btn" href={videoUrl(featured)} rel="noopener noreferrer" target="_blank">
+                    Watch on YouTube
+                  </a>
+                )}
               </div>
             </div>
           </section>
@@ -91,7 +124,14 @@ export function GalleryView() {
             <div className="rv-masonry">
               {GALLERY_PHOTOS.map((p) => (
                 <div key={p.id}>
-                  <Image alt={p.alt} height={p.height} sizes="(max-width: 900px) 50vw, 25vw" src={p.src} style={{ width: "100%", height: "auto" }} width={p.width} />
+                  <Image
+                    alt={p.alt}
+                    height={p.height}
+                    sizes="(max-width: 900px) 50vw, 25vw"
+                    src={p.src}
+                    style={{ width: "100%", height: "auto" }}
+                    width={p.width}
+                  />
                 </div>
               ))}
             </div>
@@ -102,7 +142,9 @@ export function GalleryView() {
           <section className="rv-youtube">
             <div>
               <h2 style={{ fontSize: 28 }}>Follow Revrica on Instagram</h2>
-              <p className="rv-muted" style={{ marginTop: 6 }}>Photos from classrooms and offices at {SOCIAL.instagramHandle}.</p>
+              <p className="rv-muted" style={{ marginTop: 6 }}>
+                Photos from classrooms and offices at {SOCIAL.instagramHandle}.
+              </p>
             </div>
             <a className="rv-btn" href={SOCIAL.instagramUrl} rel="noopener noreferrer" target="_blank">
               Follow on Instagram
@@ -114,9 +156,17 @@ export function GalleryView() {
           <section className="rv-youtube">
             <div>
               <h2 style={{ fontSize: 28 }}>More on our YouTube channel</h2>
-              <p className="rv-muted" style={{ marginTop: 6 }}>More films from Revrica.</p>
+              <p className="rv-muted" style={{ marginTop: 6 }}>
+                More films from Revrica.
+              </p>
             </div>
-            <a className="rv-btn" href={SOCIAL.youtubeChannelUrl} rel="noopener noreferrer" style={{ background: "#E5383B", color: "#fff" }} target="_blank">
+            <a
+              className="rv-btn"
+              href={SOCIAL.youtubeChannelUrl}
+              rel="noopener noreferrer"
+              style={{ background: "#E5383B", color: "#fff" }}
+              target="_blank"
+            >
               Subscribe on YouTube
             </a>
           </section>

@@ -9,20 +9,36 @@ import { formatNaira } from "@/lib/catalog";
 import { DELIVERY_FEE } from "@/lib/orders/delivery";
 import { isSaleActive } from "@/lib/sale";
 import {
-  claimSchema, NETWORKS, PRIZES, PRIZES_END_TEXT, WHEEL,
-  type ClaimResult, type Landing, type PrizeId, type SpinMode, type SpinResult,
+  claimSchema,
+  PRIZES,
+  PRIZES_END_TEXT,
+  WHEEL,
+  type ClaimResult,
+  type Landing,
+  type PrizeId,
+  type SpinMode,
+  type SpinResult,
 } from "@/lib/spin/config";
 import { startSnowfall } from "./snowfall";
 import { Wheel, WheelSnowman } from "./Wheel";
 
+/** The team preview can choose where the wheel lands, to see every result. */
+const TRY: [Landing, string][] = [
+  ["tab", "Free Rev Tab"],
+  ["ship", "Free delivery"],
+  ["off", "20% off"],
+  ["again", "Spin again"],
+  ["none", "Try again"],
+];
 const SPIN_MS = 5000;
 const OFFLINE = "We couldn’t reach our server. Check your connection and try again.";
 
 /** What the dialog shows. `had`: the number typed already had a prize. */
 type View =
   | { step: "again" }
+  | { step: "none" }
   | { step: "win"; prize: PrizeId }
-  | { step: "claimed" | "had"; prize: PrizeId; won: PrizeId; code: string; used: boolean; phone: string; network?: string };
+  | { step: "claimed" | "had"; prize: PrizeId; won: PrizeId; code: string; used: boolean; phone: string };
 
 async function post<T>(url: string, body: unknown): Promise<{ value: T } | { error: string }> {
   try {
@@ -35,6 +51,7 @@ async function post<T>(url: string, body: unknown): Promise<{ value: T } | { err
 }
 
 export function SpinGame({ mode }: { mode: SpinMode }) {
+  const trial = mode === "trial";
   const [angle, setAngle] = useState(0);
   const [ms, setMs] = useState(0);
   const [stage, setStage] = useState<"" | "busy" | "spin" | "won">("");
@@ -64,14 +81,12 @@ export function SpinGame({ mode }: { mode: SpinMode }) {
     }
   }, [view]);
 
-  async function spin() {
+  async function spin(prize?: Landing) {
     if (stage === "busy" || stage === "spin") return;
     setView(null);
     setError("");
     setStage("busy");
-    // In a trial, /spin?prize=off (or d1, d500, d200, ship, again) chooses the prize.
-    const prize = mode === "trial" ? new URLSearchParams(window.location.search).get("prize") : null;
-    const result = await post<SpinResult>("/api/spin", prize ? { prize } : {});
+    const result = await post<SpinResult>("/api/spin", trial ? { trial, prize } : {});
     if ("error" in result) {
       setStage("");
       setError(result.error);
@@ -92,117 +107,143 @@ export function SpinGame({ mode }: { mode: SpinMode }) {
   }
 
   const playing = stage === "busy" || stage === "spin";
-  const open = mode === "open" || mode === "trial";
+  const open = mode === "open" || trial;
 
   return (
-    <section className={`sp-stage ${stage === "spin" ? "sp-spinning" : stage === "won" ? "sp-won" : ""}`}>
-      <svg aria-hidden className="sp-hills" preserveAspectRatio="none" viewBox="0 0 1440 300">
-        <defs>
-          <linearGradient id="sp-ground" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--sp-snowtop)" />
-            <stop offset=".75" stopColor="var(--sp-bg)" />
-          </linearGradient>
-        </defs>
-        <path d="M0 120C240 20 420 90 700 70S1180 0 1440 60V300H0Z" fill="var(--sp-hill)" />
-        <path d="M0 170C260 100 520 150 780 130S1240 90 1440 130V300H0Z" fill="url(#sp-ground)" />
-      </svg>
-      <canvas aria-hidden className="sp-flakes" ref={canvas} />
+    <>
+      <section className={`sp-stage ${stage === "spin" ? "sp-spinning" : stage === "won" ? "sp-won" : ""}`}>
+        <svg aria-hidden className="sp-hills" preserveAspectRatio="none" viewBox="0 0 1440 300">
+          <defs>
+            <linearGradient id="sp-ground" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--sp-snowtop)" />
+              <stop offset=".75" stopColor="var(--sp-bg)" />
+            </linearGradient>
+          </defs>
+          <path d="M0 120C240 20 420 90 700 70S1180 0 1440 60V300H0Z" fill="var(--sp-hill)" />
+          <path d="M0 170C260 100 520 150 780 130S1240 90 1440 130V300H0Z" fill="url(#sp-ground)" />
+        </svg>
+        <canvas aria-hidden className="sp-flakes" ref={canvas} />
 
-      <div className="sp-in">
-        <header className="sp-head">
-          <StoreLogo compact onDark />
-          <Link href="/">Visit the shop</Link>
-        </header>
-        <main className="sp-play">
-          <div className="sp-say">
-            <h1>This Christmas, spin and win</h1>
-            <p>Free data, free delivery or 20% off a Rev laptop. One tap and the wheel decides.</p>
-          </div>
-          <div className="sp-ring" ref={ring}>
-            <Wheel angle={angle} ms={ms} />
-            <WheelSnowman />
-          </div>
-          <div className="sp-act">
-            {open ? (
-              <button className="sp-btn sp-btn-light" disabled={playing} onClick={spin} type="button">
-                {playing ? "Good luck…" : "Spin the wheel"}
-              </button>
-            ) : (
-              <Link className="sp-btn sp-btn-light" href="/">
-                {mode === "soon" ? "Visit the shop" : "See Rev laptops"}
-              </Link>
-            )}
-            <p aria-live="polite" className={error ? "sp-oops" : undefined}>
-              {error ||
-                (mode === "soon"
-                  ? "The game opens soon. Come back and spin."
-                  : mode === "ended"
+        <div className="sp-in">
+          <header className="sp-head">
+            <StoreLogo compact onDark />
+            <Link href="/">Visit the shop</Link>
+          </header>
+          <main className="sp-play">
+            <div className="sp-say">
+              <h1>This Christmas, spin and win</h1>
+              <p>A free Rev Tab, free delivery or 20% off a Rev laptop. One tap and the wheel decides.</p>
+            </div>
+            <div className="sp-ring" ref={ring}>
+              <Wheel angle={angle} ms={ms} />
+              <WheelSnowman />
+            </div>
+            <div className="sp-act">
+              {open ? (
+                <button className="sp-btn sp-btn-light" disabled={playing} onClick={() => spin()} type="button">
+                  {playing ? "Good luck…" : "Spin the wheel"}
+                </button>
+              ) : (
+                <Link className="sp-btn sp-btn-light" href="/">
+                  See Rev laptops
+                </Link>
+              )}
+              <p aria-live="polite" className={error ? "sp-oops" : undefined}>
+                {error ||
+                  (mode === "ended"
                     ? "The game has ended. Thank you for playing."
-                    : mode === "trial"
-                      ? "This is a trial. Prizes are not real and nothing is saved."
+                    : trial
+                      ? "Team preview. Prizes are not real and nothing is saved."
                       : "One prize per phone number.")}
-            </p>
-          </div>
-        </main>
-      </div>
+              </p>
+            </div>
+          </main>
+        </div>
 
-      <dialog
-        aria-labelledby="sp-title"
-        className="sp-dialog"
-        onClick={(e) => e.target === e.currentTarget && setView(null)}
-        onClose={() => {
-          setView(null);
-          setStage((s) => (s === "won" ? "" : s));
-        }}
-        ref={dialog}
-      >
-        {view && (
-          <>
-            <button aria-label="Close" className="sp-x" onClick={() => setView(null)} type="button">
-              <X aria-hidden size={20} />
+        <dialog
+          aria-labelledby="sp-title"
+          className="sp-dialog"
+          onClick={(e) => e.target === e.currentTarget && setView(null)}
+          onClose={() => {
+            setView(null);
+            setStage((s) => (s === "won" ? "" : s));
+          }}
+          ref={dialog}
+        >
+          {view && (
+            <>
+              <button aria-label="Close" className="sp-x" onClick={() => setView(null)} type="button">
+                <X aria-hidden size={20} />
+              </button>
+              {view.step === "again" ? (
+                <>
+                  <Art landing="again" />
+                  <div className="sp-body">
+                    <h2 id="sp-title" tabIndex={-1}>
+                      You get another spin
+                    </h2>
+                    <p>Not a prize yet, but this one is on us.</p>
+                    <button className="sp-btn" onClick={() => spin()} type="button">
+                      Spin again
+                    </button>
+                  </div>
+                </>
+              ) : view.step === "none" ? (
+                <>
+                  <Art landing="none" />
+                  <div className="sp-body">
+                    <h2 id="sp-title" tabIndex={-1}>
+                      Not this time
+                    </h2>
+                    <p>Come back and try again tomorrow. The wheel is here until 5 January.</p>
+                    <Link className="sp-btn" href="/#deals">
+                      See the Christmas deals
+                    </Link>
+                  </div>
+                </>
+              ) : view.step === "win" ? (
+                <Claim key={view.prize} onDone={setView} prize={view.prize} trial={trial} />
+              ) : (
+                <Prize view={view} onOther={() => setView({ step: "win", prize: view.won })} trial={trial} />
+              )}
+            </>
+          )}
+        </dialog>
+      </section>
+      {trial && (
+        <div className="sp-pick sp-in">
+          <span>For the team: choose a result to see</span>
+          {TRY.map(([landing, label]) => (
+            <button disabled={playing} key={landing} onClick={() => spin(landing)} type="button">
+              {label}
             </button>
-            {view.step === "again" ? (
-              <>
-                <Art landing="again" />
-                <div className="sp-body">
-                  <h2 id="sp-title" tabIndex={-1}>You get another spin</h2>
-                  <p>Not a prize yet, but this one is on us.</p>
-                  <button className="sp-btn" onClick={spin} type="button">Spin again</button>
-                </div>
-              </>
-            ) : view.step === "win" ? (
-              <Claim key={view.prize} onDone={setView} prize={view.prize} trial={mode === "trial"} />
-            ) : (
-              <Prize view={view} onOther={() => setView({ step: "win", prize: view.won })} trial={mode === "trial"} />
-            )}
-          </>
-        )}
-      </dialog>
-    </section>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
 function land(landing: Landing, claimed?: ClaimResult): View {
-  if (landing === "again") return { step: "again" };
+  if (landing === "again" || landing === "none") return landing === "again" ? { step: "again" } : { step: "none" };
   if (!claimed) return { step: "win", prize: landing };
   return { step: "claimed", prize: landing, won: landing, code: claimed.code, used: false, phone: "" };
 }
 
 function Art({ landing }: { landing: Landing }) {
-  if (landing === "off" || landing === "ship") {
-    const [src, width, height] = landing === "off" ? ["/design/hero-orion.webp", 300, 200] : ["/landing/rev-tab-back.webp", 300, 200];
-    return (
-      <div className={`sp-art ${landing === "ship" ? "sp-green" : ""}`}>
-        <Image alt="" height={height as number} src={src as string} width={width as number} />
-      </div>
-    );
-  }
+  const words = landing === "again" || landing === "none";
   return (
-    <div className={`sp-art ${landing === "again" ? "sp-green" : ""}`}>
-      <b>
-        {landing === "again" ? "Again!" : PRIZES[landing].big}
-        {landing !== "again" && <small>{PRIZES[landing].small}</small>}
-      </b>
+    <div className={`sp-art ${landing === "ship" || landing === "again" ? "sp-green" : ""}`}>
+      {words ? (
+        <b>{landing === "again" ? "Again!" : "So close"}</b>
+      ) : (
+        <Image
+          alt=""
+          height={landing === "off" ? 225 : 270}
+          src={landing === "off" ? "/design/hero-orion.webp" : "/landing/rev-tab-back.webp"}
+          width={landing === "off" ? 300 : 180}
+        />
+      )}
     </div>
   );
 }
@@ -211,63 +252,66 @@ function Art({ landing }: { landing: Landing }) {
 function Claim({ prize, trial, onDone }: { prize: PrizeId; trial: boolean; onDone: (v: View) => void }) {
   const p = PRIZES[prize];
   const [phone, setPhone] = useState("");
-  const [network, setNetwork] = useState("");
-  const [error, setError] = useState<{ on: "phone" | "network" | "form"; text: string } | null>(null);
+  const [error, setError] = useState<{ on: "phone" | "form"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const phoneInput = useRef<HTMLInputElement>(null);
-  const networkInput = useRef<HTMLSelectElement>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (saving) return;
-    const parsed = claimSchema.safeParse({ phone, network: network || undefined });
+    const parsed = claimSchema.safeParse({ phone });
     if (!parsed.success) {
       setError({ on: "phone", text: `${parsed.error.issues[0].message}.` });
       phoneInput.current?.focus();
       return;
     }
-    if (p.data && !network) {
-      setError({ on: "network", text: "Choose the network this number is on." });
-      networkInput.current?.focus();
-      return;
-    }
     setError(null);
     setSaving(true);
-    const result = await post<ClaimResult>("/api/spin/claim", { ...parsed.data, ...(trial ? { prize } : {}) });
+    const result = await post<ClaimResult>("/api/spin/claim", { ...parsed.data, ...(trial ? { trial, prize } : {}) });
     setSaving(false);
     if ("error" in result) return setError({ on: "form", text: result.error });
     const r = result.value;
-    onDone({ step: r.new ? "claimed" : "had", prize: r.prize, won: prize, code: r.code, used: r.status !== "claimed", phone, network });
+    onDone({ step: r.new ? "claimed" : "had", prize: r.prize, won: prize, code: r.code, used: r.status !== "claimed", phone });
   }
 
   return (
     <>
       <Art landing={prize} />
       <div className="sp-body">
-        <h2 id="sp-title" tabIndex={-1}>You’ve won {p.name}</h2>
-        <p>{p.data ? "Tell us the number to send it to." : "Enter your phone number to claim it. Use the same number when you order."}</p>
+        <h2 id="sp-title" tabIndex={-1}>
+          You’ve won {p.name}
+        </h2>
+        <p>
+          {prize === "tab"
+            ? "Enter your phone number to claim it. We will call you on it."
+            : "Enter your phone number to claim it. Use the same number when you order."}
+        </p>
         <form noValidate onSubmit={submit}>
           <label>
             Phone number
             <input
-              aria-describedby={error ? "sp-err" : undefined} aria-invalid={error?.on === "phone"} autoComplete="tel" inputMode="tel"
-              onChange={(e) => { setPhone(e.target.value); setError(null); }} placeholder="0801 234 5678" ref={phoneInput} type="tel" value={phone}
+              aria-describedby={error ? "sp-err" : undefined}
+              aria-invalid={error?.on === "phone"}
+              autoComplete="tel"
+              inputMode="tel"
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setError(null);
+              }}
+              placeholder="0801 234 5678"
+              ref={phoneInput}
+              type="tel"
+              value={phone}
             />
           </label>
-          {p.data && (
-            <label>
-              Network
-              <select
-                aria-describedby={error ? "sp-err" : undefined} aria-invalid={error?.on === "network"}
-                onChange={(e) => { setNetwork(e.target.value); setError(null); }} ref={networkInput} value={network}
-              >
-                <option disabled value="">Choose your network</option>
-                {NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
-              </select>
-            </label>
+          {error && (
+            <p className="sp-err" id="sp-err" role="alert">
+              {error.text}
+            </p>
           )}
-          {error && <p className="sp-err" id="sp-err" role="alert">{error.text}</p>}
-          <button className="sp-btn" disabled={saving}>{saving ? "Saving…" : "Claim my prize"}</button>
+          <button className="sp-btn" disabled={saving}>
+            {saving ? "Saving…" : "Claim my prize"}
+          </button>
           <p className="sp-small">We only use your number for this prize and your order.</p>
         </form>
       </div>
@@ -279,15 +323,15 @@ function Prize({ view, trial, onOther }: { view: Extract<View, { step: "claimed"
   const p = PRIZES[view.prize];
   const sale = isSaleActive();
   const had = view.step === "had";
-  const shop = view.prize === "ship" ? "/products" : "/#deals";
+  const shop = view.prize === "off" ? "/#deals" : "/products";
 
-  let title = `Your ${p.data ? p.big : view.prize === "ship" ? "free delivery" : "20% off"} is saved`;
+  let title = `Your ${{ tab: "Rev Tab", ship: "free delivery", off: "20% off" }[view.prize]} is saved`;
   let text = "";
   if (had) {
     title = "This number already has a prize";
-    text = `It won ${p.name}. It is one prize per phone number, ${view.used ? "and that one has been used or sent" : "so that one is still yours"}.`;
-  } else if (p.data) {
-    text = `${view.phone ? `We will send it to ${view.phone} on ${NETWORKS.find((n) => n.id === view.network)?.label}.` : "We will send it to the number you gave us."}${sale ? " While you wait, Rev laptops are 20% off until 5 January." : ""}`;
+    text = `It won ${p.name}. It is one prize per phone number, ${view.used ? "and that one has been used" : "so that one is still yours"}.`;
+  } else if (view.prize === "tab") {
+    text = `We will call you${view.phone ? ` on ${view.phone}` : ""} to arrange how you get it. Keep your prize code.`;
   } else if (view.prize === "ship") {
     text = `Order with the same phone number and we take the ${formatNaira(DELIVERY_FEE)} delivery fee off. Use it by ${PRIZES_END_TEXT}.`;
   } else {
@@ -305,20 +349,28 @@ function Prize({ view, trial, onOther }: { view: Extract<View, { step: "claimed"
     <>
       <Art landing={view.prize} />
       <div className="sp-body">
-        <h2 id="sp-title" tabIndex={-1}>{title}</h2>
+        <h2 id="sp-title" tabIndex={-1}>
+          {title}
+        </h2>
         <p>{text}</p>
-        {trial && <p className="sp-small">This is a trial, so nothing was saved or sent.</p>}
+        {trial && <p className="sp-small">Team preview: nothing was saved.</p>}
         {!had && (
           <div className="sp-code">
             <span>Your prize code</span>
             <strong>{view.code}</strong>
           </div>
         )}
-        <Link className="sp-btn" href={shop}>{p.data ? "Shop Rev laptops" : "Shop now"}</Link>
+        <Link className="sp-btn" href={shop}>
+          Shop now
+        </Link>
         {had ? (
-          <button className="sp-btn sp-btn-line" onClick={onOther} type="button">Try another number</button>
+          <button className="sp-btn sp-btn-line" onClick={onOther} type="button">
+            Try another number
+          </button>
         ) : (
-          <button className="sp-btn sp-btn-line" onClick={share} type="button">Tell a friend on WhatsApp</button>
+          <button className="sp-btn sp-btn-line" onClick={share} type="button">
+            Tell a friend on WhatsApp
+          </button>
         )}
       </div>
     </>

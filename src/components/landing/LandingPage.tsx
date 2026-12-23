@@ -1,6 +1,7 @@
 "use client";
 
 import { Carousel, Deals as PopularLaptops } from "@/components/home/HomeSections";
+import { Support360 } from "@/components/home/SupportSections";
 import { CategoryTiles } from "@/components/landing/CategoryTiles";
 import { Deals } from "@/components/landing/Deals";
 import { Film } from "@/components/landing/Film";
@@ -9,7 +10,6 @@ import { RevlockMap } from "@/components/landing/RevlockMap";
 import { SaleCountdown } from "@/components/landing/SaleCountdown";
 import { ShareLine } from "@/components/landing/ShareLine";
 import { SnowHero } from "@/components/landing/SnowHero";
-import { Support } from "@/components/landing/Support";
 import { useFreeTabsLeft } from "@/lib/use-free-tabs";
 import { useSale } from "@/lib/use-sale";
 
@@ -36,7 +36,7 @@ export function LandingPage() {
         </>
       )}
       <CategoryTiles />
-      <Support />
+      <Support360 />
       <RevlockMap />
       <Gallery snow={christmas} />
       <ShareLine />
