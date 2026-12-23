@@ -35,7 +35,7 @@ const FAQS = [
   { q: "Can I nominate more than one teacher?", a: "Yes. You can nominate as many different teachers as you like, but each teacher only once." },
   { q: "Does it help if a teacher is nominated many times?", a: "Every nomination is counted and helps our team decide who to spotlight. The winner is then decided by public votes." },
   { q: "When does voting start?", a: "Once nominations close and nominees have been verified. We'll announce the voting dates on this page and on our social channels." },
-  { q: "What happens to the details I share?", a: "We use them only to run this programme: to verify the nomination with you and the teacher, and to feature the teacher only if they agree. We tell every nominated teacher how we got their details, and they can opt out. Phone numbers are never published, and we delete nominations after the campaign. Our privacy policy (revstore.revrica.com/privacy) has the details." },
+  { q: "What happens to the details I share?", a: "We use them only to run this programme: to verify the nomination with you and the teacher, and to feature the teacher only if they agree. We tell every nominated teacher how we got their details, and they can opt out. Phone numbers are never published, and we delete nominations after the campaign. Our privacy policy (shop.revrica.com/privacy) has the details." },
 ];
 
 export default function NominateATeacherPage() {

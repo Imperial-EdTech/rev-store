@@ -52,8 +52,8 @@ function MotivationalQuote({ name }: { name?: string }) {
 
 // ── RevStore carousel ──────────────────────────────────────────
 const AD_SLIDES = [
-  { id: "laptops", kicker: "RevStore", headline: "Rev laptops for the classroom", sub: "Light, splash-resistant laptops for teachers and students.", cta: "Shop laptops", href: "https://revstore.revrica.com/products?category=laptops", bg: "linear-gradient(135deg,#1a0507 0%,#4a0e10 55%,#6b1518 100%)" },
-  { id: "store", kicker: "RevStore", headline: "Tablets. Smartboards. Servers.", sub: "Browse the full range of Revrica hardware.", cta: "Browse devices", href: "https://revstore.revrica.com", bg: "linear-gradient(135deg,#061510 0%,#0d2a18 55%,#1a4a2a 100%)" },
+  { id: "laptops", kicker: "RevStore", headline: "Rev laptops for the classroom", sub: "Light, splash-resistant laptops for teachers and students.", cta: "Shop laptops", href: "https://shop.revrica.com/products?category=laptops", bg: "linear-gradient(135deg,#1a0507 0%,#4a0e10 55%,#6b1518 100%)" },
+  { id: "store", kicker: "RevStore", headline: "Tablets. Smartboards. Servers.", sub: "Browse the full range of Revrica hardware.", cta: "Browse devices", href: "https://shop.revrica.com", bg: "linear-gradient(135deg,#061510 0%,#0d2a18 55%,#1a4a2a 100%)" },
 ];
 
 function RevStoreCarousel() {

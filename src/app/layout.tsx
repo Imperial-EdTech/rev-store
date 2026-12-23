@@ -5,7 +5,7 @@ import "@/styles/landing.css";
 import { THEME_BOOT_SCRIPT } from "@/components/theme";
 import { Providers } from "./providers";
 
-const siteUrl = "https://revstore.revrica.com";
+const siteUrl = "https://shop.revrica.com";
 
 const title = "RevStore by Revrica | Laptops, Tablets and Computers";
 const description =
