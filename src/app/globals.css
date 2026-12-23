@@ -15,7 +15,8 @@
 
 @font-face {
   font-family: "Inter Variable";
-  src: url("/fonts/Inter.ttf") format("truetype-variations");
+  /* Only for the signs the brand fonts lack, such as the naira sign: Latin, punctuation, currency and arrows. */
+  src: url("/fonts/Inter-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }

@@ -1823,15 +1823,17 @@
   height: 100%;
   max-width: none;
 }
+/* The same place snow-scene.ts puts it, so it does not jump when the scene starts. */
 .ld-hero-laptop {
   position: absolute;
-  left: 51%;
-  top: 24%;
-  width: 480px;
+  left: 49.1%;
+  top: calc(640px - 31.8vw);
+  width: 34.5%;
   max-width: none;
   height: auto;
 }
 .ld-hero-rays {
+  will-change: transform, opacity;
   position: absolute;
   opacity: 0;
   border-radius: 50%;
@@ -1935,4 +1937,54 @@
   .ld-hero-replay {
     left: 20px;
   }
+}
+
+/* Phones */
+@media (max-width: 819px) {
+  .ld-hero-laptop {
+    left: 8.8%;
+    top: calc(688px - 59.55vw);
+    width: 64.5%;
+  }
+}
+@media (max-width: 480px) {
+  .ld-hero {
+    min-height: 660px;
+  }
+  .ld-hero-laptop {
+    top: calc(608px - 59.55vw);
+  }
+  .ld-hero-text {
+    padding-top: 28px;
+    gap: 14px;
+  }
+  .ld-hero-links {
+    gap: 4px 20px;
+  }
+  .ld-deal-deals .rv-sec-head {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .rv-land .ld-deal-deals .rv-sec-head .rv-h2 {
+    font-size: 28px;
+  }
+  .ld-deal-deals .rv-link {
+    flex: none;
+  }
+  .ld-deal-row,
+  .ld-cat-cats {
+    margin-top: 20px;
+  }
+  .ld-sup-shot {
+    height: 250px;
+  }
+  /* The device list covers this part of the map, so only the chosen pin shows. */
+  .ld-pin[data-on="false"] {
+    visibility: hidden;
+  }
+}
+.rv-land .rv-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

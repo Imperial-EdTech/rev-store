@@ -89,6 +89,10 @@ export function snowScene({ root, back, front, img, rays, night }: Parts): SnowS
     pile = 0,
     seen = true,
     dead = false;
+  // How finely the canvases are drawn. A device that can't keep up gets a softer picture, so the movement stays smooth.
+  let sharp = 1.75,
+    slow = 0,
+    timed = 0;
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const io = (v: number) => {
     v = clamp(v);
@@ -508,9 +512,21 @@ export function snowScene({ root, back, front, img, rays, night }: Parts): SnowS
         }
     });
   }
+  function keepUp(ms: number) {
+    if (ms > 250) return; // Coming back to the tab, not a slow frame.
+    timed++;
+    if (ms > 24) slow++;
+    if (timed < 24) return;
+    if (slow > 12 && dpr > 0.75) {
+      sharp = Math.max(0.75, dpr * 0.7);
+      size();
+    }
+    timed = slow = 0;
+  }
   function frame(now: number) {
     raf = 0;
     if (dead) return;
+    keepUp(now - last);
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (calm.matches) return paint(STILL, 0);
@@ -782,9 +798,9 @@ export function snowScene({ root, back, front, img, rays, night }: Parts): SnowS
   function size() {
     W = root.clientWidth;
     H = root.clientHeight;
-    if (!W || !H) return;
+    if (W < 100 || !H) return;
     const phone = W < 820;
-    dpr = Math.min(1.75, devicePixelRatio || 1);
+    dpr = Math.min(sharp, phone ? 1.5 : 1.75, devicePixelRatio || 1);
     s = phone ? Math.min(W / 806, 0.82) : Math.min(H / SH, (W * 0.57) / SW);
     ox = phone ? W / 2 - 462 * s : W - SW * s - Math.max(0, (W - 1440) / 2) - W * 0.025;
     oy = H - SH * s - (phone ? 52 : 0);
@@ -804,19 +820,20 @@ export function snowScene({ root, back, front, img, rays, night }: Parts): SnowS
       rays.style.top = Y(320) + "px";
       rays.style.width = rays.style.height = 1000 * s + "px";
     }
-    const n = Math.round(Math.min(230, (W * H) / 4200));
-    flakes = Array.from({ length: n }, (_, i) => {
-      const z = i / n;
-      return {
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: 0.9 + z * z * 3.4,
-        v: 26 + z * 78,
-        a: Math.random() * 7,
-        w: 0.4 + Math.random(),
-        o: 0.45 + z * 0.5,
-      };
-    });
+    const n = Math.round(Math.min(230, (W * H) / (phone ? 5200 : 4200)));
+    if (flakes.length !== n)
+      flakes = Array.from({ length: n }, (_, i) => {
+        const z = i / n;
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.9 + z * z * 3.4,
+          v: 26 + z * 78,
+          a: Math.random() * 7,
+          w: 0.4 + Math.random(),
+          o: 0.45 + z * 0.5,
+        };
+      });
     redraw();
   }
   function redraw() {
