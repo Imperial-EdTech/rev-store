@@ -8,6 +8,7 @@ import { StorefrontHeader } from "@/components/StorefrontHeader";
 import { MAX_QTY_PER_LINE, useCart } from "@/lib/cart/cart-context";
 import { displayName, formatNaira, isMdmTracked } from "@/lib/catalog";
 import { BANK_ACCOUNT } from "@/lib/contact";
+import { NEW_LANDING } from "@/lib/landing";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 import styles from "./cart.module.css";
@@ -101,7 +102,9 @@ export default function CartPage() {
               </div>
               {sale.active && hasTracked && (
                 <p className={styles.note}>
-                  Registered among the first {FREE_TAB_SPOTS}? Use the same phone number at checkout to claim your free Rev Tab.
+                  {NEW_LANDING
+                    ? `The first ${FREE_TAB_SPOTS} people to buy a Rev Orion or Rev Aelia also get a free Rev Tab.`
+                    : `Registered among the first ${FREE_TAB_SPOTS}? Use the same phone number at checkout to claim your free Rev Tab.`}
                 </p>
               )}
               <Link className={styles.checkout} href="/checkout">Continue to checkout</Link>
