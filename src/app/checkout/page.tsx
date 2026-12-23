@@ -12,6 +12,7 @@ import { displayName, formatNaira, getProduct, isMdmTracked } from "@/lib/catalo
 import { DELIVERY_FEE, DELIVERY_FEE_ID } from "@/lib/orders/delivery";
 import { BANK_ACCOUNT, CONTACT, mailtoLink, whatsappLink } from "@/lib/contact";
 import { buyerSchema, type Buyer, type OrderLine } from "@/lib/orders/schema";
+import { NEW_LANDING } from "@/lib/landing";
 import { FREE_TAB_SPOTS } from "@/lib/sale";
 import { useSale } from "@/lib/use-sale";
 import { fieldErrors } from "@/lib/validation";
@@ -464,7 +465,9 @@ export default function CheckoutPage() {
 
             {saleActive && hasSaleItem && hasTracked && (
               <p className={styles.note}>
-                If you registered among the first {FREE_TAB_SPOTS}, use the same phone number to claim your Rev Tab.
+                {NEW_LANDING
+                  ? `The first ${FREE_TAB_SPOTS} people to buy get a free Rev Tab. Your place is set when your payment is confirmed.`
+                  : `If you registered among the first ${FREE_TAB_SPOTS}, use the same phone number to claim your Rev Tab.`}
               </p>
             )}
             {order && <p className={styles.ref}>Order reference <strong>{order.ref}</strong></p>}

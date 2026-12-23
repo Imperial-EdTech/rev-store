@@ -150,7 +150,7 @@ function slides(sale: boolean): Slide[] {
   ];
 }
 
-function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
+export function Carousel({ sale, christmas }: { sale: boolean; christmas: boolean }) {
   const list = slides(sale);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -388,7 +388,7 @@ function Categories() {
 }
 
 /** Christmas deals (three cards) or Popular laptops (four cards). Same photo-card row, same hover. */
-function Deals({ sale }: { sale: boolean }) {
+export function Deals({ sale }: { sale: boolean }) {
   const laptops = ["orion", "aelia", "pr5-14r5", "dn21c-140p3-cs-n02"].map((id) => getProduct(id)).filter((p) => !!p);
   const shown = sale ? laptops.slice(0, 2) : laptops;
   return (

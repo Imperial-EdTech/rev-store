@@ -131,7 +131,7 @@ const CATALOGUE: readonly Product[] = [
       { label: "Connectivity", value: "Wi-Fi 802.11 b/g/n + Bluetooth 5.0" },
       { label: "Ports", value: "USB-C charging, 3.5mm audio, MicroSD" },
       { label: "Weight", value: "480 g" },
-      { label: "Warranty", value: "1 year, local support" },
+      { label: "Warranty", value: "2 years, local support" },
     ],
   },
   {
@@ -153,7 +153,7 @@ const CATALOGUE: readonly Product[] = [
       { label: "Connectivity", value: "4G LTE + Wi-Fi 6 + Bluetooth 5.0, dual nano SIM" },
       { label: "Ports", value: "USB-C, 3.5mm audio, MicroSD, SIM tray" },
       { label: "Weight", value: "510 g" },
-      { label: "Warranty", value: "1 year, local support" },
+      { label: "Warranty", value: "2 years, local support" },
     ],
   },
 

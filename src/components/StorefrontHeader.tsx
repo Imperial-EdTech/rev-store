@@ -6,10 +6,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { Lights, SantaCap } from "@/components/Festive";
+import { TopStrip } from "@/components/landing/TopStrip";
 import { StoreLogo } from "@/components/StoreLogo";
 import { ThemeToggle } from "@/components/theme";
 import { useCart } from "@/lib/cart/cart-context";
 import { CATEGORIES } from "@/lib/catalog";
+import { NEW_LANDING } from "@/lib/landing";
 import { useSale } from "@/lib/use-sale";
 
 const NAV: { label: string; href: string; category?: string }[] = [
@@ -109,7 +111,8 @@ export function StorefrontHeader(_props: { showInfoBar?: boolean; showCategoryNa
 
   return (
     <>
-      {(christmas || saleActive) && (
+      {NEW_LANDING && saleActive && <TopStrip />}
+      {!NEW_LANDING && (christmas || saleActive) && (
         <div className="rv-topstrip">
           {christmas && (
             <>

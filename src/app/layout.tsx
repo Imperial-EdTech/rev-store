@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "@/styles/store.css";
+import "@/styles/landing.css";
 import { THEME_BOOT_SCRIPT } from "@/components/theme";
 import { Providers } from "./providers";
 

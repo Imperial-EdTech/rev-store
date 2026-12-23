@@ -227,7 +227,7 @@ export function SalePage() {
                 <li>10.1″ IPS display</li>
                 <li>Android 13 with Play Store</li>
                 <li>Up to 10 hours of battery</li>
-                <li>1 year warranty, local support</li>
+                <li>2 years warranty, local support</li>
               </ul>
             </div>
           </div>
